@@ -25,6 +25,7 @@
             inviteCodeMode: { type: String, default: 'registration' },
             showSmsLogin: { type: Boolean, default: false },
             showRememberMe: { type: Boolean, default: false },
+            remember: { type: Boolean, default: true },
             showForgot: { type: Boolean, default: true },
             sdk: { type: Object, default: null },
             showTerms: { type: Boolean, default: true },
@@ -54,7 +55,7 @@
             const localError = Vue.ref('');
             const showPassword = Vue.ref(false);
             const showConfirmPassword = Vue.ref(false);
-            const rememberMe = Vue.ref(false);
+            const rememberMe = Vue.ref(props.remember);
             const agreed = Vue.ref(false);
             const submitted = Vue.ref(false);
             const age = Vue.ref(10);
@@ -186,7 +187,7 @@
                 if (!requireAgreed()) return;
                 try {
                     var ident = props.phoneLogin ? (form.phone || '').trim() : (form.username || '').trim();
-                    if (ident && (rememberMe.value || !props.showRememberMe)) localStorage.setItem(H.REMEMBER_KEY, ident);
+                    if (ident && rememberMe.value) localStorage.setItem(H.REMEMBER_KEY, ident);
                     else localStorage.removeItem(H.REMEMBER_KEY);
                 } catch (e) {}
                 var captcha = captchaPayload();
@@ -347,7 +348,7 @@
                         refCode: payload.refCode,
                         captcha: captcha,
                         age: payload.age, guardianConsent: payload.guardianConsent
-                    });
+                    }, rememberMe.value);
                     if (!res || !res.success) { localError.value = (res && res.message) || '注册失败，请重试'; return; }
                     emit('registered', res);
                 } catch (e) {

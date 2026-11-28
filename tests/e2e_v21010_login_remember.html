@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>v2.101.0 登录 7 天免登录语义走查</title>
+<link rel="stylesheet" href="/css/nexus-tokens.css">
+<link rel="stylesheet" href="/css/nexus-base.css">
+<link rel="stylesheet" href="/css/nexus-components-form.css">
+<script src="https://registry.npmmirror.com/vue/3.4.21/files/dist/vue.global.prod.js"></script>
+<script src="/js/components/nux-login-page-helpers.js"></script>
+<script src="/js/components/nux-login-page-template.js"></script>
+<script src="/js/user-center-sdk.js"></script>
+<script src="/js/components/nux-login-page.js"></script>
+<style>
+    body { padding: 28px 32px; font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 0 auto; }
+    h3 { margin: 26px 0 10px; font-size: 15px; color: var(--nx-text-secondary, #667); border-bottom: 1px solid var(--nx-border, #e5e8ef); padding-bottom: 6px; }
+    .nux-login-page { display: block; min-height: 0; width: 100%; }
+    .nux-login-form-side { padding: 0; background: transparent; }
+</style>
+</head>
+<body>
+<div id="app">
+    <h3>A. 勾选框隐藏（showRememberMe 不传，舰队默认形态）→ 应静默记住（localStorage）</h3>
+    <nux-login-page id="lp-hidden" app-name="隐藏勾选框" auto-login :show-register="false" :show-forgot="false" :captcha-enabled="false" variant="minimal"></nux-login-page>
+
+    <h3>B/C. 勾选框显示（showRememberMe=true）→ 默认应勾选；取消勾选 = 仅本次会话（sessionStorage）</h3>
+    <nux-login-page id="lp-shown" app-name="显示勾选框" auto-login :show-register="false" :show-forgot="false" :captcha-enabled="false" :show-remember-me="true" variant="minimal"></nux-login-page>
+
+    <h3>D. 逃生门（:remember="false"，隐私敏感应用声明式 opt-out）→ token 落 sessionStorage</h3>
+    <nux-login-page id="lp-priv" app-name="会话级" auto-login :remember="false" :show-register="false" :show-forgot="false" :captcha-enabled="false" variant="minimal"></nux-login-page>
+</div>
+<script>
+(function() {
+    var sdk = new UserCenterSDK({ baseUrl: '/fake-uc', appKey: 'probe', silent: true });
+    sdk._request = function(method, path) {
+        if (path === '/api/auth/login') {
+            return Promise.resolve({ success: true, message: 'ok', data: {
+                access_token: 'at_' + Date.now(), refresh_token: 'rt_' + Date.now(), expires_in: 86400 } });
+        }
+        return Promise.resolve({ success: false, message: 'stub' });
+    };
+    window.ucSDK = sdk;
+    window.__loginCalls = [];
+    var origLogin = sdk.login.bind(sdk);
+    sdk.login = function(u, p, i, c, r) {
+        window.__loginCalls.push({ u: u, rememberMe: r });
+        return origLogin(u, p, i, c, r);
+    };
+
+    // prove-red：仿真旧默认（rememberMe=false），核心断言应转红（判红力自证）
+    if (new URLSearchParams(location.search).has('prove_red')) {
+        var origSetup = window.NuxLoginPage.setup;
+        window.NuxLoginPage.setup = function(props, ctx) {
+            var b = origSetup.call(this, props, ctx);
+            b.rememberMe.value = false;
+            return b;
+        };
+    }
+
+    Vue.createApp({}).component('nux-login-page', window.NuxLoginPage).mount('#app');
+})();
+</script>
+</body>
+</html>
