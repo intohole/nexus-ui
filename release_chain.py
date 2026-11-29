@@ -201,6 +201,16 @@ def c7_closure() -> Check:
     return c
 
 
+def c9_contract_freshness() -> Check:
+    c = Check("C9", "发版必重生成契约：contract version 对齐 deps.json+组件/工具/事件面重生成幂等")
+    code, out = sh([sys.executable, "-m", "pytest", "tests/test_s225_contract_freshness.py", "-q", "-p", "no:cacheprovider"], REPO)
+    m = re.search(r"(\d+) passed", out)
+    n_pass = int(m.group(1)) if m else 0
+    c.ok = code == 0 and n_pass == 2
+    c.detail = f"contract freshness pytest exit={code}, passed {n_pass}/2"
+    return c
+
+
 def plan_distribution(version: str) -> list[str]:
     lines = [
         "分发配方（安全形态：快照本地直传，结构上无自拷贝可能；live 面只 git pull）:",
@@ -329,6 +339,7 @@ def run_checks(with_closure: bool) -> tuple[int, list[Check], list[str]]:
     checks.append(c5)
     checks.append(c6_external_gates())
     checks.append(sri_link.c8_sri_guard())
+    checks.append(c9_contract_freshness())
     if with_closure:
         checks.append(c7_closure())
     failed = sum(0 if c.ok else 1 for c in checks)

@@ -1,5 +1,5 @@
 {
- "version": "2.99.2",
+ "version": "2.101.0",
  "registryCount": 78,
  "components": [
   {
@@ -836,6 +836,7 @@
     "inviteCodeMode": "String",
     "showSmsLogin": "Boolean",
     "showRememberMe": "Boolean",
+    "remember": "Boolean",
     "showForgot": "Boolean",
     "sdk": "Object",
     "showTerms": "Boolean",
