@@ -1,5 +1,5 @@
 {
- "version": "2.101.0",
+ "version": "2.102.0",
  "registryCount": 78,
  "components": [
   {
@@ -1687,13 +1687,9 @@
      "applyActivity",
      "applyActivityDelta",
      "applyJsonPatch",
-     "ensure",
      "fail",
      "finish",
-     "hasSubagentRunId",
-     "normalizeStatus",
      "routeAttributed",
-     "runId",
      "start"
     ]
    }

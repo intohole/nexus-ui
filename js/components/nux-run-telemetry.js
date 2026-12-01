@@ -14,6 +14,9 @@
         return 'done';
     }
 
+    // 三段式（ms/s/m+s）自出生即带分钟档（708a0a4 原语三件轮）——run 级时长可分钟级，
+    // 场景有意非漂移；nux-tool-call/nux-subagent-track 工具/席级无分钟语义保持两段式
+    // （判留互认，v2.102.0 blame 定谳）。
     function formatDuration(ms) {
         var n = Number(ms) || 0;
         if (n <= 0) return '';

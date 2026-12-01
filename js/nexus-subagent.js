@@ -28,10 +28,6 @@
         return String((payload && (payload.subagentRunId || payload.subagent_run_id)) || '');
     }
 
-    function hasSubagentRunId(payload) {
-        return !!runId(payload);
-    }
-
     // list 必须是调用方持有的数组引用（msg.subagents）；缺条目时按 running 态新建。
     // 同 id 重复 start 幂等：只补 label，不重复 push。
     function ensure(list, payload) {
@@ -170,11 +166,10 @@
         return null;
     }
 
+    // v2.102.0 优胜劣汰撤面：normalizeStatus/runId/ensure 仅数据层内部使用，从公开面撤下
+    // （llms.txt 数据层段历来只列 6 方法，零外部消费）；hasSubagentRunId 全工作区零调用，删除。
+    // applyJsonPatch 保留公开（tests H8 直调）。
     window.NexusSubagent = {
-        normalizeStatus: normalizeStatus,
-        runId: runId,
-        hasSubagentRunId: hasSubagentRunId,
-        ensure: ensure,
         start: start,
         finish: finish,
         fail: fail,

@@ -344,21 +344,23 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 ### AI 事件面 ↔ AG-UI 1.0 对照表（v2.98.0，舰队后端建议词汇单源）
 
-协议参照：[ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui)（AG-UI，Agent-User Interaction Protocol）spec/1.0 schema.json。**EventType 共 31 个**（TEXT 4 + TOOL 4 + RUN 3 + REASONING 7 + SUBAGENT 3 + STATE 2 + STEP 2 + ACTIVITY 2 + CUSTOM/MESSAGES_SNAPSHOT/RAW 3）。nexus-ui 事件路由单源 `NexusChat.routeRichEvent(msg, event, data)`，事件名归一 `String(event || payload.type).toLowerCase()`——后端发 AG-UI wire 原名（SCREAMING_SNAKE）或 nexus snake_case 均可路由。
+协议参照：[ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui)（AG-UI，Agent-User Interaction Protocol）spec/1.0 schema.json。**EventType 共 31 个**（TEXT 4 + TOOL 5 + RUN 3 + REASONING 7 + SUBAGENT 3 + STATE 2 + STEP 2 + ACTIVITY 2 + CUSTOM/MESSAGES_SNAPSHOT/RAW 3，分族合计 31；v2.102.0 勘误：TOOL 族实为 5 件含 TOOL_CALL_CHUNK，此前「TOOL 4」为笔误）。nexus-ui 事件路由单源 `NexusChat.routeRichEvent(msg, event, data)`，事件名归一 `String(event || payload.type).toLowerCase()`——后端发 AG-UI wire 原名（SCREAMING_SNAKE）或 nexus snake_case 均可路由。
 
 | nexus snake_case 事件 | AG-UI 1.0 EventType | 落点（msg 字段） | 说明 |
 | --- | --- | --- | --- |
 | `delta`/`content`/`message`/eventKey | TEXT_MESSAGE_*（4 件） | `msg.content` | 正文流式（既有通道，不变） |
 | `thinking` / `thinking_start` / `reasoning_start` | REASONING_START / REASONING_MESSAGE_* | `msg.thinking`（累加） | v2.98.0 起 start 别名并入累积分支；自动展开走 reasoningAuto 既有机制 |
 | `thinking_end` / `reasoning_end` | REASONING_END / REASONING_MESSAGE_END | `msg.showReasoning=false` | 收束信号：自动展开态收起（`_reasoningManual` 手动展开尊重不动；`_reasoningEnded` 挡 routed 自动重展开） |
-| `tool` / `tool_executed` / `tool_update` / `tool_result` | TOOL_CALL_START/ARGS/END/RESULT（4 件） | `msg.toolCalls` / `msg.tools` | 既有通道（v2.87.0 起） |
-| `interrupt` / `interrupt_request` / `interrupt_resolve` | INTERRUPT（Interrupt 对象） | `msg.interrupt` | 消息级 human-in-loop 卡（v2.89.0 起） |
+| `tool` / `tool_executed` / `tool_update` / `tool_result` | TOOL_CALL_START/ARGS/END/RESULT（4 件） | `msg.toolCalls` / `msg.tools` | 既有通道（v2.87.0 起）。**TOOL_CALL_CHUNK（TOOL 族第 5 件）未路由**：wire 名 `tool_call_chunk` 小写后不在别名表，落 handled=false——流式参数增量形态 nexus 词汇无对应别名，正道=后端攒帧后发完整 `tool`/`tool_update` 帧 |
+| `interrupt` / `interrupt_request` / `interrupt_resolve` | INTERRUPT（Interrupt 对象） | `msg.interrupt` | 消息级 human-in-loop 卡（v2.89.0 起）。带 subagentRunId 的挂起记席 `interrupts[]`+suspended；**resolve 归因恢复挂账未落码**——AG-UI 恢复模型=later-run 同 id 重 START（spec/1.0 events/subagents.mdx「id MAY reappear in a later run」「MUST NOT reuse finished id in this run」），非同流 resolve 恢复；将来实现须只解除 outcome 为空的挂起席（禁复活 outcome=suspended 终态席）；触发器=首个带 subagentRunId 的 interrupt 帧实证出现 |
 | `subagent_start` / `subagent_started` | SUBAGENT_STARTED | `msg.subagents[]` push（同 id 幂等） | v2.98.0 起。字段：`subagentRunId`（必）+ `parentSubagentRunId`（可选，仅平铺记录） |
 | `subagent_finish` / `subagent_finished` | SUBAGENT_FINISHED | 条目 status：outcome=success→`done`、outcome=suspended→`suspended` | **suspended=挂起等人工输入，非失败**；`interrupt_ids` 落条目 `interrupts[]` |
 | `subagent_error` / `subagent_failed` | SUBAGENT_ERROR | 条目 status=`error` + message | 子代理失败不终止 run（父 agent 可处理），仅标红该席 |
 | `widget` / `widget_update` / `component*` | CUSTOM（约定键） | `msg.widgets[]` | 既有通道（nux-ai-widgets） |
 | `meta` | （自由） | `msg.meta` 整包透传+emit | runId/threadId 等随包携带，宿主自取 |
 | `references` / `credibility` / `warning` | CUSTOM（约定键） | 各自字段 | 既有通道 |
+| —（无 nexus 别名） | STEP_STARTED / STEP_FINISHED | — | **未支持候选**：步骤边界事件落 handled=false，nexus 词汇无对应形态；首个真实动线出现时评估（候选落点=nux-ai-task-progress stages），零消费方不预造 |
+| —（无 nexus 别名） | RAW | — | **透传判留**：原始事件自由透传，呈现层不消费落 handled=false，业务自取（meta 通道已覆盖自由载荷场景） |
 
 **归因形状（AG-UI Attributable）**：subagentRunId 长在**内容/进度事件**上（thinking/tool/interrupt 均可携带），非仅生命周期事件。routeRichEvent 的 `thinking`/`tool`/`interrupt` 分支头部按 `payload.subagentRunId` 分流：条目存在→内容写 `msg.subagents[匹配].thinking/toolCalls/interrupts`；**无 id 或条目缺席→走母消息原逻辑**（v2.97.1 行为零漂移）。
 

@@ -90,7 +90,7 @@
     {
       "event": "interrupt_resolve",
       "agui": "INTERRUPT resolution",
-      "landsOn": "msg.interrupt=null（id 匹配或缺省）",
+      "landsOn": "msg.interrupt=null（id 匹配或缺省）。消息级卡解除；子代理席恢复不联动（v1 只渲染不联动）——归因恢复挂账：AG-UI 恢复模型=later-run 同 id 重 START（spec/1.0 events/subagents.mdx），非同流 resolve；将来实现须只解除 outcome 为空的挂起席（禁复活 outcome=suspended 终态席），触发器=首个带 subagentRunId 的 interrupt 帧实证出现",
       "payload": { "type": "object", "properties": { "id": { "type": "string" } } }
     },
     {
@@ -198,7 +198,7 @@
         "type": "object",
         "properties": {
           "messageId": { "type": "string" },
-          "patch": { "type": "array", "description": "RFC 6902 operations：add/remove/replace/move/copy/test。" },
+          "patch": { "type": "array", "description": "RFC 6902 operations：实现只认 add/remove/replace 三 op（v2.102.0 描述诚实化，此前误列 move/copy/test）；move/copy/test 及未知 op/失配路径 fail-soft 忽略（零副作用）。" },
           "subagentRunId": { "type": "string" }
         },
         "required": ["messageId", "patch"]
@@ -211,7 +211,7 @@
     "agui": "TEXT_MESSAGE_START / TEXT_MESSAGE_CONTENT / TEXT_MESSAGE_END / RUN_FINISHED（近似）"
   },
   "explicitlyUnsupported": {
-    "description": "显式不做（与 AG-UI 对照表一致）：STATE_SNAPSHOT/STATE_DELTA（Json-RFC6902 全量状态同步）、MESSAGES_SNAPSHOT、二进制 wire。归因形状=Attributable（subagentRunId 长在内容/进度事件上），非独立事件。",
-    "agui": ["STATE_SNAPSHOT", "STATE_DELTA", "MESSAGES_SNAPSHOT"]
+    "description": "显式不做（与 AG-UI 对照表一致）：STATE_SNAPSHOT/STATE_DELTA（Json-RFC6902 全量状态同步）、MESSAGES_SNAPSHOT、二进制 wire。STEP_STARTED/STEP_FINISHED=未支持候选（步骤边界，首个真实动线出现时评估，零消费方不预造）；RAW=透传判留（呈现层不消费，业务自取）。TOOL_CALL_CHUNK=未路由（流式参数增量形态无对应别名，正道=后端攒帧发完整 tool/tool_update 帧）。归因形状=Attributable（subagentRunId 长在内容/进度事件上），非独立事件。",
+    "agui": ["STATE_SNAPSHOT", "STATE_DELTA", "MESSAGES_SNAPSHOT", "STEP_STARTED", "STEP_FINISHED", "RAW"]
   }
 }

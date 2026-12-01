@@ -185,6 +185,28 @@ test('B5: 带不存在的 subagentRunId 落母消息且既有条目零串扰', (
     assert.ok(!msg.subagents[0].thinking && msg.subagents[0].toolCalls.length === 0, '既有条目零串扰');
 });
 
+// R3（v2.102.0 法官修订点3）：母消息路径 hasDetail 早退分支此前零覆盖——裸 tool 帧
+// （仅 name，无 status/args/result 等任何 detail 键）应 push 进 msg.tools 简名单而非建 toolCalls 条目。
+test('B6: 裸 tool 帧（仅 name 无 detail 键）push msg.tools 简名单不建 toolCalls 条目', () => {
+    const msg = { subagents: [subEntry('sa1')] };
+    const r = NC.routeRichEvent(msg, 'tool', { name: 'bare_tool' });
+    assert.strictEqual(r, true);
+    assert.deepStrictEqual(msg.tools, ['bare_tool'], '裸帧 push msg.tools 简名单');
+    assert.strictEqual(msg.toolCalls.length, 0, '无 detail 不 push toolCalls 条目（早退前空数组初始化为实现现状，钉住不回填）');
+    assert.strictEqual(msg.subagents[0].toolCalls.length, 0, '子代理条目零串扰');
+});
+
+// R3 对偶：带归因的裸 tool 帧——席路径无 hasDetail 早退（v2.98.0 设计内：无条件 push 完整形状），
+// 两路径行为差异点钉进守底（将来若收归重构误并 hasDetail 判定，在此变红）。
+test('B7: 带 subagentRunId 的裸 tool 帧无条件 push 席 toolCalls（席路径无 hasDetail 早退）', () => {
+    const msg = { subagents: [subEntry('sa1')] };
+    const r = NC.routeRichEvent(msg, 'tool', { subagentRunId: 'sa1', name: 'bare_sa_tool' });
+    assert.strictEqual(r, true);
+    assert.strictEqual(msg.subagents[0].toolCalls.length, 1, '席路径无条件 push 完整形状');
+    assert.strictEqual(msg.subagents[0].toolCalls[0].name, 'bare_sa_tool');
+    assert.ok(!msg.tools, '母消息 msg.tools 不被写入');
+});
+
 /* ---------- C. thinking_end 收起与手动展开保护 ---------- */
 
 test('C1: thinking_end 置 showReasoning=false 且 handled=true', () => {
@@ -407,4 +429,20 @@ test('H8: NexusSubagent.applyJsonPatch 直调三 op 等价 + 非法入参 false'
     assert.deepStrictEqual(t, { a: { b: [9] } });
     assert.strictEqual(SA.applyJsonPatch(t, 'not-array'), false);
     assert.strictEqual(SA.applyJsonPatch(t, [{ op: 'move', path: '/x', from: '/y' }]), false);
+});
+
+/* ---------- J. v2.102.0 优胜劣汰撤面守底 ----------
+ * llms.txt 数据层段公开面=7 键（start/finish/fail/routeAttributed/applyJsonPatch/applyActivity/applyActivityDelta）；
+ * normalizeStatus/runId/ensure 撤公开面（内部保留），hasSubagentRunId 死码删除（全工作区零调用）。
+ */
+
+test('J1: NexusSubagent 公开面收敛 7 键（撤 normalizeStatus/runId/ensure + 删 hasSubagentRunId）', () => {
+    const SA = window.NexusSubagent;
+    assert.ok(SA, 'NexusSubagent 在位');
+    const keys = Object.keys(SA).sort();
+    assert.deepStrictEqual(keys, ['applyActivity', 'applyActivityDelta', 'applyJsonPatch', 'fail', 'finish', 'routeAttributed', 'start'], '公开面恰为 7 键');
+    assert.strictEqual(SA.hasSubagentRunId, undefined, '死码已删');
+    assert.strictEqual(SA.normalizeStatus, undefined, '内部函数已撤公开面');
+    assert.strictEqual(SA.runId, undefined, '内部函数已撤公开面');
+    assert.strictEqual(SA.ensure, undefined, '内部函数已撤公开面');
 });

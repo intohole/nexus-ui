@@ -5,7 +5,10 @@
     var SUSPENDED_SET = { suspended: 1, waiting: 1, awaiting_input: 1 };
     var ERROR_SET = { error: 1, failed: 1, failure: 1 };
 
-    // 与 js/nexus-subagent.js 同词表（组件按需独立引入时不依赖其加载）。
+    // 与 js/nexus-subagent.js 词表同源（组件按需独立引入时不依赖其加载）——判留有意双份，
+    // 非债：goldenStock 等消费方只引本组件文件，自包含是 CDN 零依赖链前提。
+    // 语义差异（互认披露）：本组件版缺省归 'done'（渲染兜底），数据层版缺省归 ''（状态机不猜，
+    // finish 落点再兜 'done'）；四组词表本体一致，改动须两处同步。
     // suspended = 中性「等待输入」，不是 error。
     function normalizeStatus(status) {
         var s = String(status || '').toLowerCase();
@@ -15,6 +18,8 @@
         return 'done';
     }
 
+    // 两段式（ms/s）与 nux-tool-call 同形；nux-run-telemetry 为三段式含分钟档（run 级时长
+    // 可分钟级，场景有意，v2.102.0 互认定谳）——本组件席/工具级调用无分钟语义，判留两段式。
     function formatDuration(ms) {
         var n = Number(ms) || 0;
         if (n <= 0) return '';

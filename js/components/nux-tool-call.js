@@ -12,6 +12,8 @@
         return 'done';
     }
 
+    // 两段式（ms/s）与 nux-subagent-track 同形；nux-run-telemetry 三段式含分钟档（run 级时长
+    // 场景有意）——工具级调用无分钟语义，判留两段式（组件自包含，互认注释 v2.102.0）。
     function formatDuration(ms) {
         var n = Number(ms) || 0;
         if (n <= 0) return '';
@@ -19,6 +21,7 @@
         return (n / 1000).toFixed(1).replace(/\.0$/, '') + 's';
     }
 
+    // 与 nux-subagent-track.js 字面同形（组件自包含有意双份，改动须两处同步）。
     function truncate(text, max) {
         var s = String(text == null ? '' : text);
         return s.length > max ? s.slice(0, max) + '…（已截断）' : s;
