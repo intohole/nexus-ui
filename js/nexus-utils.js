@@ -826,7 +826,7 @@
                 const refresh = readStorage('uc_refresh_token');
                 const expires = readStorage('uc_token_expires_at');
                 const payload = encodeURIComponent(JSON.stringify({ a: access, r: refresh, e: expires ? parseInt(expires) : null }));
-                const maxAge = preferSession() ? '' : ';Max-Age=' + (30 * 24 * 3600);
+                const maxAge = preferSession() ? '' : ';Max-Age=' + (7 * 24 * 3600);
                 try {
                     document.cookie = SSO_COOKIE + '=' + payload + ';Domain=' + domain + ';Path=/;SameSite=Lax' + maxAge;
                 } catch (e) {}

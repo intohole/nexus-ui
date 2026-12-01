@@ -821,7 +821,7 @@
                 const refresh = readStorage('uc_refresh_token');
                 const expires = readStorage('uc_token_expires_at');
                 const payload = encodeURIComponent(JSON.stringify({ a: access, r: refresh, e: expires ? parseInt(expires) : null }));
-                const maxAge = preferSession() ? '' : ';Max-Age=' + (30 * 24 * 3600);
+                const maxAge = preferSession() ? '' : ';Max-Age=' + (7 * 24 * 3600);
                 try {
                     document.cookie = SSO_COOKIE + '=' + payload + ';Domain=' + domain + ';Path=/;SameSite=Lax' + maxAge;
                 } catch (e) {}
@@ -6627,8 +6627,8 @@ function readCookieBridge() {
 function writeCookieBridge(tokens, rememberMe) {
     const domain = ssoCookieDomain();
     if (!domain || !tokens || !tokens.a) return;
-    const payload = encodeURIComponent(JSON.stringify({ a: tokens.a, r: tokens.r, e: tokens.e }));
-    const maxAge = rememberMe !== false ? ';Max-Age=' + (30 * 24 * 3600) : '';
+    const payload = encodeURIComponent(JSON.stringify({ a: tokens.a, r: tokens.r, e: tokens.e, s: rememberMe === false ? 1 : undefined }));
+    const maxAge = rememberMe !== false ? ';Max-Age=' + (7 * 24 * 3600) : '';
     try {
         document.cookie = SSO_COOKIE + '=' + payload + ';Domain=' + domain + ';Path=/;SameSite=Lax' + maxAge;
     } catch (e) {}
@@ -6698,7 +6698,7 @@ class UserCenterSDK {
                     this._accessToken = bridge.a;
                     this._refreshToken = bridge.r || null;
                     this._tokenExpiresAt = bridge.e ? parseInt(bridge.e) : null;
-                    this._persistTokens(true);
+                    this._persistTokens(bridge.s !== 1);
                 }
             }
         } catch (e) {}
@@ -6862,7 +6862,7 @@ class UserCenterSDK {
         return result;
     }
 
-    async register({ username, password, email = null, phone = null, inviteCode = null, refCode = null, captcha = null, age = null, guardianConsent = null }) {
+    async register({ username, password, email = null, phone = null, inviteCode = null, refCode = null, captcha = null, age = null, guardianConsent = null }, rememberMe = true) {
         const data = { password, app_key: this.appKey };
         if (username) data.username = username;
         if (email) data.email = email;
@@ -6877,7 +6877,7 @@ class UserCenterSDK {
         } catch (e) {}
         if (captcha) { data.captcha_id = captcha.captchaId; data.captcha_code = captcha.captchaCode; }
         const result = await this._request('POST', '/api/auth/register', data, false);
-        if (result.success && result.data) { this._setTokens(result.data); }
+        if (result.success && result.data) { this._setTokens(result.data, rememberMe); }
         return result;
     }
 
