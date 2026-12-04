@@ -58,6 +58,36 @@
         methods: { show(msg, type) { window.showToast(msg, type); } }
       },
       {
+        id: 'button-variants',
+        tag: 'nux-btn',
+        title: '按钮变体',
+        desc: '语义色 × 尺寸全谱；v2.104.0 新增 xs 与 info 变体',
+        tpl: `
+<div class="demo-col">
+  <div class="demo-row">
+    <button type="button" class="nux-btn nux-btn--primary">主要</button>
+    <button type="button" class="nux-btn nux-btn--ghost">次要</button>
+    <button type="button" class="nux-btn nux-btn--success">成功</button>
+    <button type="button" class="nux-btn nux-btn--warning">警告</button>
+    <button type="button" class="nux-btn nux-btn--danger">危险</button>
+    <button type="button" class="nux-btn nux-btn--info">信息</button>
+    <button type="button" class="nux-btn nux-btn--text">文字</button>
+  </div>
+  <div class="demo-row">
+    <button type="button" class="nux-btn nux-btn--primary nux-btn--xs">超小</button>
+    <button type="button" class="nux-btn nux-btn--primary nux-btn--sm">小</button>
+    <button type="button" class="nux-btn nux-btn--primary">中</button>
+    <button type="button" class="nux-btn nux-btn--primary nux-btn--lg">大</button>
+    <button type="button" class="nux-btn nux-btn--ghost nux-btn--xs">行内小钮</button>
+  </div>
+</div>`,
+        code: `<button type="button" class="nux-btn nux-btn--primary">主要</button>
+<button type="button" class="nux-btn nux-btn--ghost">次要</button>
+<button type="button" class="nux-btn nux-btn--info">信息（v2.104.0）</button>
+<button type="button" class="nux-btn nux-btn--primary nux-btn--xs">超小（v2.104.0）</button>
+<button type="button" class="nux-btn nux-btn--danger">危险</button>`
+      },
+      {
         id: 'modal',
         tag: 'nux-modal',
         title: '弹窗',
@@ -223,12 +253,19 @@ async function delDoc() {
     <div class="demo-cell" style="text-align: left">真实内容：加载完成后渲染插槽。</div>
   </nux-skeleton>
   <nux-empty-state icon="🗂️" title="还没有记录" description="创建第一条记录，开始你的积累"></nux-empty-state>
+  <nux-empty-state title="暂无运行日志" description="应用启动后这里会展示实时日志">
+    <template #icon><i class="fa fa-file-text-o" style="font-size:34px;color:var(--nx-text-muted)"></i></template>
+  </nux-empty-state>
 </div>`,
         code: `<nux-skeleton :loading="loading" :rows="3" :avatar="true">
   <real-content></real-content>
 </nux-skeleton>
 <nux-empty-state icon="🗂️" title="还没有记录"
-  description="创建第一条记录，开始你的积累"></nux-empty-state>`,
+  description="创建第一条记录，开始你的积累"></nux-empty-state>
+<!-- v2.104.0：icon 插槽可放 FA 图标/SVG 插图 -->
+<nux-empty-state title="暂无运行日志" description="应用启动后这里会展示实时日志">
+  <template #icon><i class="fa fa-file-text-o"></i></template>
+</nux-empty-state>`,
         data() { return { loading: true }; },
         mounted() { setTimeout(() => { this.loading = false; }, 2600); }
       },
@@ -298,15 +335,27 @@ async function delDoc() {
         id: 'stat',
         tag: 'nux-stat-card',
         title: '统计卡片',
-        desc: '图标 / 数值 / 趋势，一行搭出数据看板',
+        desc: '图标 / 数值 / 趋势，一行搭出数据看板；v2.104.0 起支持 FA 图标、clickable 与 active 选中态',
         tpl: `
 <div class="demo-cells" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))">
   <nux-stat-card icon="📝" value="128" label="本周笔记" :trend="12"></nux-stat-card>
   <nux-stat-card icon="👥" value="1,024" label="活跃用户" :trend="6"></nux-stat-card>
   <nux-stat-card icon="⚡" value="99.9%" label="服务可用性"></nux-stat-card>
+</div>
+<div class="demo-cells" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-top: 12px">
+  <nux-stat-card icon="fa fa-cube" :value="42" label="总应用" clickable :active="statFilter===''" @click="statFilter=''"></nux-stat-card>
+  <nux-stat-card icon="fa fa-play-circle" :value="36" label="运行中" color="var(--nx-success)" clickable :active="statFilter==='running'" @click="statFilter='running'"></nux-stat-card>
+  <nux-stat-card icon="fa fa-pause-circle" :value="6" label="已停止" color="var(--nx-warning)" clickable :active="statFilter==='stopped'" @click="statFilter='stopped'"></nux-stat-card>
 </div>`,
         code: `<nux-stat-card icon="📝" value="128" label="本周笔记" :trend="12"></nux-stat-card>
-<nux-stat-card icon="👥" value="1,024" label="活跃用户" :trend="6"></nux-stat-card>`
+<nux-stat-card icon="👥" value="1,024" label="活跃用户" :trend="6"></nux-stat-card>
+<!-- v2.104.0：FA 图标 + 可点击过滤 + 选中态 -->
+<nux-stat-card icon="fa fa-cube" :value="42" label="总应用"
+  clickable :active="filter===''" @click="filter=''"></nux-stat-card>
+<nux-stat-card icon="fa fa-play-circle" :value="36" label="运行中"
+  color="var(--nx-success)" clickable :active="filter==='running'"
+  @click="filter='running'"></nux-stat-card>`,
+        data() { return { statFilter: '' }; }
       },
       {
         id: 'avatar',
