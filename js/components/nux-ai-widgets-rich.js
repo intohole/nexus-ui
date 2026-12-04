@@ -49,7 +49,20 @@
         };
     }
 
-    const ECHARTS_URL = 'https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js';
+    // v2.103.0：echarts 本地化——vendor/echarts.min.js（发版产物同版本目录）优先，
+    // 版本化路径经 script src 推导（同 nexus-markdown libs 先例）；推导不出时兜底远程。
+    const ECHARTS_FALLBACK_URL = 'https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js';
+    function resolveEchartsUrl() {
+        if (window.NEXUS_VENDOR_BASE) {
+            return String(window.NEXUS_VENDOR_BASE).replace(/\/$/, '') + '/echarts.min.js';
+        }
+        const scripts = document.querySelectorAll('script[src]');
+        for (let i = scripts.length - 1; i >= 0; i--) {
+            const m = String(scripts[i].getAttribute('src') || '').match(/^(.*\/nexus-ui\/v[^/]+\/)/);
+            if (m) return m[1] + 'vendor/echarts.min.js';
+        }
+        return ECHARTS_FALLBACK_URL;
+    }
     const PALETTE_REST = ['#38bdf8', '#14b8a6', '#f59e0b', '#818cf8', '#94a3b8'];
     let echartsPromise = null;
 
@@ -81,7 +94,7 @@
         if (echartsPromise) return echartsPromise;
         echartsPromise = new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = ECHARTS_URL;
+            script.src = resolveEchartsUrl();
             script.async = true;
             script.onload = () => {
                 if (window.echarts) { resolve(window.echarts); return; }
@@ -335,7 +348,35 @@
         `
     };
 
+    // v2.103.0：clarify widget 型平台接线（最小件）——nux-ai-widgets 事件桥接已补
+    // @skip 通道，此处做 data→props 归一适配与运行时组件解析（nux-clarify-card.js
+    // 未加载时降级为空渲染，不炸）。组件本体 props/events 零改动（MiaoBi 直用面守恒）；
+    // submit/skip 经既有 widget-action 透传，回灌编排归业务。
+    const WidgetClarify = {
+        name: 'WidgetClarify',
+        props: { data: { type: Object, default: null } },
+        emits: ['submit', 'skip'],
+        setup(props, ctx) {
+            const cardComp = window.NuxClarifyCard || null;
+            const d = props.data || {};
+            const questions = Array.isArray(d.questions) && d.questions.length
+                ? d.questions
+                : (d.question ? [d.question] : []);
+            const message = d.message || d.title || '';
+            const allowSkip = d.allowSkip !== undefined ? !!d.allowSkip : true;
+            return { cardComp, questions, message, allowSkip };
+        },
+        template: `
+            <component v-if="cardComp && questions.length" :is="cardComp"
+                :questions="questions" :message="message" :allow-skip="allowSkip"
+                @submit="(v) => $emit('submit', v)"
+                @skip="() => $emit('skip', null)">
+            </component>
+        `
+    };
+
     registry.register('form', WidgetForm);
     registry.register('chart', WidgetChart);
     registry.register('confirm', WidgetConfirm);
+    registry.register('clarify', WidgetClarify, '❓');
 })();

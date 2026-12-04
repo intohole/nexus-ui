@@ -18,6 +18,8 @@ const check = (name, cond) => { results.push([name, !!cond]); };
 
 const load = (f) => (0, eval)(readFileSync(ROOT + f, 'utf8'));
 load('nexus-chat.js');
+load('nexus-dialect.js');
+load('nexus-ai-chat-core.js');
 load('nexus-ai-chat-core.js');
 load('components/nux-ai-chat-helpers.js');
 load('components/nux-interrupt-card.js');

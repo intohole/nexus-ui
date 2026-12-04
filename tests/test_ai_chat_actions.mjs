@@ -8,6 +8,8 @@ const check = (name, cond) => { results.push([name, !!cond]); };
 const load = (f) => (0, eval)(readFileSync(ROOT + f, 'utf8'));
 
 load('nexus-chat.js');
+load('nexus-dialect.js');
+load('nexus-ai-chat-core.js');
 load('components/nux-ai-chat-helpers.js');
 const H = window.NuxAiChatHelpers;
 
@@ -355,6 +357,7 @@ const flush = () => new Promise((r) => setImmediate(r));
 
 // ---- v2.87.0 前沿对齐：分级默认 / reasoning 自动开合 / thinkingMs / metaChips ----
 load('nexus-chat.js');
+load('nexus-dialect.js');
 {
     check('defaultFeatures: chatActions 分级默认开', H.defaultFeatures.chatActions === true);
     check('defaultFeatures: reasoningAuto 默认开', H.defaultFeatures.reasoningAuto === true);

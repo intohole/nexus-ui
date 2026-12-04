@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const CHAT_VERSION = '1.3.0';
+    const CHAT_VERSION = '1.4.0';
 
     function delegateMarkdown(text) {
         if (window.NexusMarkdown && typeof window.NexusMarkdown.render === 'function') {
@@ -105,14 +105,17 @@
                 });
                 return;
             }
-            if (event === this.eventKey || event === 'delta' || event === 'content' || event === 'message') {
+            if (event === this.eventKey || event === 'delta' || event === 'content' || event === 'message'
+                || (window.NexusDialect && NexusDialect.textEvents && NexusDialect.textEvents.indexOf(event) !== -1)) {
                 const content = data[this.contentKey] || data.content || data.delta || data.text || data.message;
                 if (content) {
                     this.receivedChunks += content;
                     this.onChunk(content, this.receivedChunks);
                 }
             }
-            if (data[this.doneKey] === true || data.done === true || data.finished === true) {
+            // v2.103.0：done 防御式归一（ChatChunk wire 方言 type="done"）——主栈 SSE 关流
+            // 已由响应耗尽兜底，此判定加固中间代理不关流的极端面（早收口）。
+            if (data[this.doneKey] === true || data.done === true || data.finished === true || data.type === 'done') {
                 this.controller && this.controller.abort();
             }
         }
@@ -122,13 +125,6 @@
                 try { this.controller.abort(); } catch (e) {}
             }
         }
-    }
-
-    function normalizeToolStatus(status) {
-        const s = String(status || '').toLowerCase();
-        if ({ running: 1, executing: 1, in_progress: 1, pending: 1 }[s]) return 'running';
-        if ({ error: 1, failed: 1, failure: 1, cancelled: 1 }[s]) return 'error';
-        return 'done';
     }
 
     // v2.89.0：TTS 朗读前剥离 markdown 语法（代码块/表格/标记符号不进语音）。
@@ -146,174 +142,6 @@
         t = t.replace(/\|/g, '，');
         t = t.replace(/\n{2,}/g, '。').replace(/\n/g, '，');
         return t.trim();
-    }
-
-    function routeRichEvent(msg, event, data) {
-        const payload = data || {};
-        const type = String(event || payload.type || '').toLowerCase();
-        let handled = true;
-        if (type === 'meta') {
-            msg.meta = payload;
-        } else if (type === 'thinking' || type === 'thinking_start' || type === 'reasoning_start') {
-            // v2.98.0：AG-UI Reasoning 族对应物——start 别名并入累积分支（自动展开走 helpers routed 既有机制）；
-            // 带 subagentRunId 的思考分流进子代理条目，不写母消息。
-            const saThink = window.NexusSubagent ? window.NexusSubagent.routeAttributed(msg.subagents, payload) : null;
-            if (saThink) {
-                saThink.thinking = (saThink.thinking || '') + (payload.content || payload.thinking || '');
-                return true;
-            }
-            msg.thinking = (msg.thinking || '') + (payload.content || payload.thinking || '');
-        } else if (type === 'tool' || type === 'tool_executed' || type === 'tool_update' || type === 'tool_result') {
-            // v2.98.0：带 subagentRunId 的工具调用分流进子代理条目（AG-UI Attributable 归因形状），
-            // 无 id 或条目缺席走母消息原逻辑。
-            const saTool = window.NexusSubagent ? window.NexusSubagent.routeAttributed(msg.subagents, payload) : null;
-            if (saTool) {
-                const agentCalls = saTool.toolCalls || (saTool.toolCalls = []);
-                const agentId = payload.id || payload.call_id || payload.tool_call_id || '';
-                const agentLabel = payload.display_name || payload.name || payload.tool || '';
-                const agentIsUpdate = type === 'tool_update' || type === 'tool_result';
-                if (agentIsUpdate) {
-                    const agentTarget = agentId
-                        ? agentCalls.find((c) => c.id === agentId)
-                        : agentCalls.find((c) => c.name === agentLabel && c.status === 'running');
-                    if (agentTarget) {
-                        agentTarget.status = payload.status ? normalizeToolStatus(payload.status) : (payload.error ? 'error' : 'done');
-                        if (payload.result !== undefined) agentTarget.result = payload.result;
-                        if (payload.output !== undefined && payload.result === undefined) agentTarget.result = payload.output;
-                        if (payload.error) agentTarget.error = payload.error;
-                        if (payload.duration_ms !== undefined) agentTarget.duration_ms = payload.duration_ms;
-                        if (!agentTarget.name && agentLabel) agentTarget.name = agentLabel;
-                        return true;
-                    }
-                }
-                agentCalls.push({
-                    id: agentId || ('c_' + agentCalls.length + '_' + Date.now()),
-                    name: agentLabel || payload.display_name || '工具调用',
-                    status: payload.status
-                        ? normalizeToolStatus(payload.status)
-                        : (payload.error ? 'error' : (agentIsUpdate ? 'done' : 'running')),
-                    args: payload.args !== undefined ? payload.args : payload.input,
-                    result: payload.result !== undefined ? payload.result : payload.output,
-                    error: payload.error || '',
-                    duration_ms: payload.duration_ms || 0
-                });
-                return true;
-            }
-            const calls = msg.toolCalls || (msg.toolCalls = []);
-            const tools = msg.tools || (msg.tools = []);
-            const callId = payload.id || payload.call_id || payload.tool_call_id || '';
-            const label = payload.display_name || payload.name || payload.tool || '';
-            const isUpdate = type === 'tool_update' || type === 'tool_result';
-            if (isUpdate) {
-                const target = callId
-                    ? calls.find((c) => c.id === callId)
-                    : calls.find((c) => c.name === label && c.status === 'running');
-                if (target) {
-                    const status = payload.status
-                        ? normalizeToolStatus(payload.status)
-                        : (payload.error ? 'error' : 'done');
-                    target.status = status;
-                    if (payload.result !== undefined) target.result = payload.result;
-                    if (payload.output !== undefined && payload.result === undefined) target.result = payload.output;
-                    if (payload.error) target.error = payload.error;
-                    if (payload.duration_ms !== undefined) target.duration_ms = payload.duration_ms;
-                    if (!target.name && label) target.name = label;
-                    return true;
-                }
-            }
-            const hasDetail = !!(payload.status || payload.args || payload.input
-                || payload.result || payload.output || payload.error || payload.duration_ms);
-            if (!hasDetail && !isUpdate) {
-                if (label) tools.push(label);
-                return true;
-            }
-            const status = payload.status
-                ? normalizeToolStatus(payload.status)
-                : (payload.error ? 'error' : (isUpdate ? 'done' : 'running'));
-            calls.push({
-                id: callId || ('c_' + calls.length + '_' + Date.now()),
-                name: label || payload.display_name || '工具调用',
-                status: status,
-                args: payload.args !== undefined ? payload.args : payload.input,
-                result: payload.result !== undefined ? payload.result : payload.output,
-                error: payload.error || '',
-                duration_ms: payload.duration_ms || 0
-            });
-        } else if (type === 'interrupt' || type === 'interrupt_request') {
-            // v2.89.0：AG-UI Interrupts 对应物——human-in-loop 暂停请求，一消息一活跃卡。
-            // v2.98.0：带 subagentRunId 的挂起记到子代理条目（suspended 中性态 + interruptIds），
-            // 不占用消息级活跃卡（联动约定见 llms.txt 对照表，v1 只渲染不联动）。
-            const saIt = window.NexusSubagent ? window.NexusSubagent.routeAttributed(msg.subagents, payload) : null;
-            if (saIt) {
-                const itId = payload.id || ('it_' + Date.now());
-                saIt.interrupts = saIt.interrupts || [];
-                if (!saIt.interrupts.includes(itId)) saIt.interrupts.push(itId);
-                if (saIt.status === 'running') saIt.status = 'suspended';
-                return true;
-            }
-            msg.interrupt = {
-                id: payload.id || ('it_' + Date.now()),
-                title: payload.title || 'AI 请求确认',
-                body: payload.body || payload.content || payload.message || '',
-                payload: payload.payload !== undefined ? payload.payload : payload.data,
-                actions: Array.isArray(payload.actions) && payload.actions.length ? payload.actions : ['approve', 'reject'],
-                allowEdit: !!payload.allow_edit,
-                inputPlaceholder: payload.input_placeholder || ''
-            };
-        } else if (type === 'interrupt_resolve') {
-            if (msg.interrupt && (!payload.id || payload.id === msg.interrupt.id)) msg.interrupt = null;
-        } else if (type === 'references' || type === 'reference') {
-            msg.references = payload.references || payload.items || [];
-        } else if (type === 'credibility' && (payload.level || payload.pct !== undefined)) {
-            msg.credibility = payload;
-        } else if (type === 'warning' || type === 'credibility') {
-            const warnings = msg.warnings || (msg.warnings = []);
-            const text = payload.content || payload.message || payload.text || '';
-            if (text) warnings.push(text);
-        } else if (type === 'widget' || type === 'component') {
-            const widgets = msg.widgets || (msg.widgets = []);
-            widgets.push({
-                id: payload.id || ('w_' + widgets.length + '_' + Date.now()),
-                type: payload.widget || payload.component || payload.type || '',
-                title: payload.title || '',
-                data: payload.data || payload
-            });
-        } else if (type === 'widget_update' || type === 'component_update') {
-            const widgets = msg.widgets || (msg.widgets = []);
-            const target = widgets.find((w) => w.id === payload.id);
-            if (target) {
-                if (payload.data) target.data = payload.data;
-                if (payload.title) target.title = payload.title;
-                if (payload.disabled !== undefined) {
-                    target.data = Object.assign({}, target.data || {}, { disabled: !!payload.disabled });
-                }
-            }
-        } else if (type === 'subagent_start' || type === 'subagent_started') {
-            // v2.98.0：AG-UI SUBAGENT_STARTED 对应物。重复 start 同 id 幂等（数据层 ensure）。
-            if (window.NexusSubagent) window.NexusSubagent.start(msg.subagents || (msg.subagents = []), payload);
-        } else if (type === 'subagent_finish' || type === 'subagent_finished') {
-            // AG-UI SUBAGENT_FINISHED 对应物：outcome ∈ success|suspended（suspended=挂起非失败）。
-            if (window.NexusSubagent) window.NexusSubagent.finish(msg.subagents || (msg.subagents = []), payload);
-        } else if (type === 'subagent_error' || type === 'subagent_failed') {
-            // AG-UI SUBAGENT_ERROR 对应物：子代理失败不终止 run，仅标红该条目。
-            if (window.NexusSubagent) window.NexusSubagent.fail(msg.subagents || (msg.subagents = []), payload);
-        } else if (type === 'activity_snapshot') {
-            // v2.99.0：AG-UI ACTIVITY_SNAPSHOT 对应物——非对话内容的结构化进度快照。
-            // 带 subagentRunId 时条目记录归因（呈现层关联到子代理席），落点 msg.activities[]。
-            if (window.NexusSubagent) window.NexusSubagent.applyActivity(msg.activities || (msg.activities = []), payload);
-        } else if (type === 'activity_delta') {
-            // AG-UI ACTIVITY_DELTA 对应物：最小 RFC 6902 patch 应用。
-            // 无基底条目（含 msg.activities 未建）零副作用 fail-soft——不懒建空壳数组。
-            if (window.NexusSubagent && msg.activities) window.NexusSubagent.applyActivityDelta(msg.activities, payload);
-        } else if (type === 'thinking_end' || type === 'reasoning_end') {
-            // v2.98.0 刀2：AG-UI Reasoning 收束对应物——自动展开态收起，手动展开（_reasoningManual）尊重不动；
-            // _reasoningEnded 挡住 helpers onEvent 的 routed 自动重展开。
-            if (!msg._reasoningManual) msg.showReasoning = false;
-            msg._reasoningEnded = true;
-        } else {
-            handled = false;
-        }
-        return handled;
     }
 
     function createStreamController(cfg, content, callbacks, onController) {
@@ -403,6 +231,19 @@
         return '<span class="nx-chat-typing-cursor" aria-hidden="true"></span>';
     }
 
+    // v2.103.0：语义路由与工具状态归一迁至 nexus-dialect.js 单源，此处运行时桥接
+    // 保持公开面零漂移（消费方 callbacks.routeRich / 直调面均不受影响）。
+    function routeRichEventBridge(msg, event, data) {
+        return window.NexusDialect ? NexusDialect.routeRichEvent(msg, event, data) : false;
+    }
+    function normalizeToolStatusBridge(status) {
+        if (window.NexusDialect) return NexusDialect.normalizeToolStatus(status);
+        const s = String(status || '').toLowerCase();
+        if ({ running: 1, executing: 1, in_progress: 1, pending: 1 }[s]) return 'running';
+        if ({ error: 1, failed: 1, failure: 1, cancelled: 1 }[s]) return 'error';
+        return 'done';
+    }
+
     const NexusChat = {
         version: CHAT_VERSION,
         injectLibs: delegateInject,
@@ -413,12 +254,24 @@
         renderError: renderError,
         bindRetry: bindRetry,
         typingCursor: typingCursor,
-        normalizeToolStatus: normalizeToolStatus,
+        normalizeToolStatus: normalizeToolStatusBridge,
         stripMarkdownForTts: stripMarkdownForTts,
-        routeRichEvent: routeRichEvent,
+        routeRichEvent: routeRichEventBridge,
         createStreamController: createStreamController,
         fallbackRequest: fallbackRequest
     };
 
     window.NexusChat = NexusChat;
+
+    // v2.103.0：散引兜底——语义路由已迁 nexus-dialect.js，聚合包（nexus-all.js）必载；
+    // 直引 nexus-chat.js 的一方经同目录自动补载，加载失败时退化为无富事件面（正文/停止不受影响）。
+    (function ensureDialect() {
+        if (window.NexusDialect) return;
+        if (typeof document === 'undefined' || !document.currentScript) return;
+        const base = String(document.currentScript.src || '').replace(/nexus-chat\.js.*$/, '');
+        if (!base) return;
+        const s = document.createElement('script');
+        s.src = base + 'nexus-dialect.js';
+        (document.head || document.body).appendChild(s);
+    })();
 })();

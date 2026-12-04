@@ -6,6 +6,53 @@
 (function() {
     'use strict';
     window.NuxAiChatCore = {
+        /* ---------- nux-ai-chat 默认配置面（v2.103.0 自 helpers 剪切，400 行红线治理） ---------- */
+        defaultFeatures: {
+            stopButton: true,
+            streamFallback: true,
+            streamBlocks: true,
+            chatActions: true,
+            reasoningAuto: true,
+            metaStrip: false,
+            stopNote: true,
+            scrollToBottomButton: true,
+            smartScroll: true,
+            typingIndicator: true,
+            messageCopy: true,
+            aiTag: true,
+            timestamp: false,
+            keyboardAvoid: true,
+            richReasoning: true,
+            richTools: true,
+            richSubagents: false,
+            richReferences: true,
+            loadEarlier: true,
+            regenerate: 'local',
+            editResend: 'local',
+            voice: false,
+            speakButton: false,
+            attachments: false,
+            interrupts: true
+        },
+        defaultInput: {
+            enterToSend: true,
+            shiftEnterNewline: true,
+            autoResize: true,
+            maxLength: 4000,
+            rateLimit: 0,
+            checkComposing: true,
+            maxRows: 6,
+            voiceUrl: '',
+            voiceMaxSeconds: 60,
+            attachmentAccept: '',
+            attachmentMaxCount: 4,
+            attachmentMaxSizeMb: 10,
+            attachmentUpload: null
+        },
+        defaultRoles: {
+            user: { avatar: '🧑', label: '我' },
+            assistant: { avatar: '🤖', label: 'AI助手', aiTag: true }
+        },
         /* ---------- composer 附件纯函数族（v2.89.0 形态守恒） ---------- */
         attachmentFrom: function (file) {
             return {
@@ -86,6 +133,8 @@
                     if (out) {
                         m.stableHtml = out.stableHtml;
                         m.activeHtml = out.activeHtml;
+                        // v2.103.0：未闭合块位（fence/数学块流式中未闭合）供光标隐藏判定。
+                        m._streamUnclosed = !!out.unclosed;
                     }
                 });
             }

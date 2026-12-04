@@ -2,52 +2,11 @@
     'use strict';
     const Core = window.NuxAiChatCore || {};
     window.NuxAiChatHelpers = {
-        defaultFeatures: {
-            stopButton: true,
-            streamFallback: true,
-            streamBlocks: true,
-            chatActions: true,
-            reasoningAuto: true,
-            metaStrip: false,
-            stopNote: true,
-            scrollToBottomButton: true,
-            smartScroll: true,
-            typingIndicator: true,
-            messageCopy: true,
-            aiTag: true,
-            timestamp: false,
-            keyboardAvoid: true,
-            richReasoning: true,
-            richTools: true,
-            richSubagents: false,
-            richReferences: true,
-            loadEarlier: true,
-            regenerate: 'local',
-            editResend: 'local',
-            voice: false,
-            speakButton: false,
-            attachments: false,
-            interrupts: true
-        },
-        defaultInput: {
-            enterToSend: true,
-            shiftEnterNewline: true,
-            autoResize: true,
-            maxLength: 4000,
-            rateLimit: 0,
-            checkComposing: true,
-            maxRows: 6,
-            voiceUrl: '',
-            voiceMaxSeconds: 60,
-            attachmentAccept: '',
-            attachmentMaxCount: 4,
-            attachmentMaxSizeMb: 10,
-            attachmentUpload: null
-        },
-        defaultRoles: {
-            user: { avatar: '🧑', label: '我' },
-            assistant: { avatar: '🤖', label: 'AI助手', aiTag: true }
-        },
+        defaultFeatures: Core.defaultFeatures,
+        defaultInput: Core.defaultInput,
+        defaultRoles: Core.defaultRoles,
+        // v2.103.0：三配置对象剪切至 NuxAiChatCore 支撑层（400 行红线治理），
+        // 此处键转发保持 H.defaultFeatures 直调面零漂移。
         scrollToBottomEl: function (el, smooth) {
             if (!el) return;
             el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
@@ -169,6 +128,21 @@
                 createStreamController(props.apiConfig || {}, content, callbacks, (ctrl) => { controller = ctrl; });
             }
 
+            // v2.103.0：HITL 未决队列冻结（AG-UI Interrupts 语义收尾，参照 assistant-ui
+            // queueBusy）——最近一条 assistant 消息持有未决 interrupt 卡时不允许开新轮，
+            // 防止审批悬空时上下文被续写冲乱。与 NexusStop seq 代际闸分层不交叠
+            // （seq 管流回调层迟到帧，此处管数据面未决卡）。
+            function hasPendingInterrupt() {
+                for (let i = list.length - 1; i >= 0; i--) {
+                    const m = list[i];
+                    if (m.role === 'assistant') {
+                        if (m.interrupt) return true;
+                        if (m.content) return false;
+                    }
+                }
+                return false;
+            }
+
             function fallbackSync(content, assistantMsg) {
                 fallbackRequest(props.apiConfig, content, assistantMsg, {
                     onFinish: (ok, msg, err) => {
@@ -263,6 +237,7 @@
                 }
                 const text = (content !== undefined ? content : input.value).trim();
                 if (!text || isStreaming.value || props.disabled) return;
+                if (hasPendingInterrupt()) return;
 
                 if (inputCfg.rateLimit > 0) {
                     const now = Date.now();
@@ -290,6 +265,7 @@
             // 纯前端编排——用户消息保留在列表，不重复 push；消息变更经 emitMessages 灌出。
             function regenerate(msg) {
                 if (!feat.chatActions || feat.regenerate === 'off' || isStreaming.value || props.disabled) return;
+                if (hasPendingInterrupt()) return;
                 let target = msg;
                 if (!target) {
                     for (let i = list.length - 1; i >= 0; i--) {
@@ -315,6 +291,7 @@
             // 编辑重发：改写既有用户消息并截断其后，以新文案重发该轮。
             function editResend(msg, newContent) {
                 if (!feat.chatActions || feat.editResend === 'off' || isStreaming.value || props.disabled) return;
+                if (hasPendingInterrupt()) return;
                 if (!msg || msg.role !== 'user') return;
                 const text = String(newContent != null ? newContent : msg.content).trim();
                 if (!text) return;
@@ -395,7 +372,8 @@
             }
 
             return { send: send, stop: stop, retry: retry, clear: clear, abort: abort,
-                regenerate: regenerate, editResend: editResend, stopper: stopper };
+                regenerate: regenerate, editResend: editResend, stopper: stopper,
+                hasPendingInterrupt: hasPendingInterrupt };
         }
     };
 })();

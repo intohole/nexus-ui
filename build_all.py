@@ -33,6 +33,7 @@ FILES: list[str] = [
     "nexus-markdown.js",
     "nexus-streamdown.js",
     "nexus-chat.js",
+    "nexus-dialect.js",
     "nexus-stop.js",
     "nexus-subagent.js",
     "nexus-ai-chat-core.js",

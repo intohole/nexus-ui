@@ -359,7 +359,8 @@
                         @confirm="(val) => dispatch(w, 'confirm', val)"
                         @cancel="() => dispatch(w, 'cancel', null)"
                         @rate="(val) => dispatch(w, 'feedback', val)"
-                        @open="(item) => dispatch(w, 'open', item)">
+                        @open="(item) => dispatch(w, 'open', item)"
+                        @skip="(val) => dispatch(w, 'skip', val)">
                     </component>
                 </div>
             </div>

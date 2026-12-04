@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '1.0.0';
+    const VERSION = '1.1.0';
 
     // 流式 markdown 渲染伴生器：块切分 → 尾块自动闭合 → 稳定块缓存。
     // 配合 v-html 的「值不变不重建 DOM」语义实现块级 memoize：稳定区 html 字符串
@@ -20,10 +20,11 @@
         return n;
     }
 
-    // 扫描全文返回最后一个安全段落切点的字符偏移（-1 = 无切点，全文活跃）。
+    // 扫描全文：返回最后一个安全段落切点的字符偏移（-1 = 无切点，全文活跃），
+    // 及流式光标所需的未闭合块状态（fence/数学块扫完仍未闭合）。
     //   1. 未闭合 code fence / $$ 数学块：起始行起整体留在活跃块（块内空行不切）
     //   2. 段落边界（\n\n）为切点；同类型列表/表格被空行分隔时不切（防 ol 重编号、断表格）
-    function findCut(text) {
+    function scanText(text) {
         const lines = text.split('\n');
         let cut = -1;
         let offset = 0;
@@ -69,11 +70,19 @@
             lastContentIdx = i;
             prevType = type;
         }
-        return cut;
+        return { cut: cut, unclosedFence: inFence, unclosedMath: inMath };
+    }
+
+    // v2.103.0：公开签名守恒包装（返回数值），未闭合状态经 update 返回对象透传。
+    function findCut(text) {
+        return scanText(text).cut;
     }
 
     // 尾块自动闭合：补齐未闭合 fence / 行内反引号 / ** 强调 / $$ 数学块，
     // 消除流式帧间「粗体闪成纯文本」「代码块闪成正文」类抖动。
+    // v2.103.0：行内单 $ 流式豁免——尾部未配对单 $ 且其后内容含数学字符
+    // （NexusMarkdown.looksMath 单源判别）才补闭合 $；纯数字/金额（$9.9/月、$100）
+    // 不补，防止价格语料被渲染成数学体。
     function autoCloseTail(text) {
         let out = text;
         let fenceCount = 0;
@@ -86,6 +95,13 @@
         if (countOccurrences(outsideFence, '`') % 2 === 1) out += '`';
         if (countOccurrences(outsideFence, '**') % 2 === 1) out += '**';
         if (countOccurrences(out, '$$') % 2 === 1) out += '$$';
+        const dollarStrip = outsideFence.replace(/\$\$/g, '');
+        if (countOccurrences(dollarStrip, '$') % 2 === 1) {
+            const tail = dollarStrip.slice(dollarStrip.lastIndexOf('$') + 1);
+            const md = window.NexusMarkdown;
+            const isMath = md && typeof md.looksMath === 'function' ? md.looksMath(tail) : /[\\^_{}]/.test(tail);
+            if (isMath) out += '$';
+        }
         return out;
     }
 
@@ -101,7 +117,8 @@
             st.stableHtml = '';
         }
         st.full = fullText;
-        const cut = findCut(fullText);
+        const scan = scanText(fullText);
+        const cut = scan.cut;
         const stableText = cut > 0 ? fullText.slice(0, cut) : '';
         const activeRaw = cut > 0 ? fullText.slice(cut) : fullText;
         let stableHtml;
@@ -112,7 +129,12 @@
             st.stableText = stableText;
             st.stableHtml = stableHtml;
         }
-        return { stableHtml: stableHtml, activeHtml: md.render(autoCloseTail(activeRaw)) };
+        // v2.103.0：unclosed 位供流式光标感知（fence/数学块未闭合时隐藏 ▋）。
+        return {
+            stableHtml: stableHtml,
+            activeHtml: md.render(autoCloseTail(activeRaw)),
+            unclosed: !!(scan.unclosedFence || scan.unclosedMath)
+        };
     }
 
     window.NexusStreamdown = {

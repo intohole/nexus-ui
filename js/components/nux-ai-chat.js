@@ -239,9 +239,7 @@
                 return m;
             }
 
-            function isCitedRefs(refs) {
-                return H.isCitedReferences(refs);
-            }
+            const isCitedRefs = (refs) => H.isCitedReferences(refs);
 
             const actions = H.createActions({
                 list: list, input: input,
@@ -273,8 +271,8 @@
                 }
             }
 
-            const metaChips = (m) => H.metaChips(m);
-            const errorKind = (m) => H.errorKind(m);
+            const metaChips = H.metaChips;
+            const errorKind = H.errorKind;
 
             function copyMessageError(msg) {
                 const text = (msg && msg.errorMsg) || errorMsg.value || '生成失败';
@@ -391,7 +389,8 @@
                 onDragOver, onDragLeave, onDrop, onPaste, speakMessage, onInterruptAction,
                 onScroll, onInput, onKeydown, onCompositionStart, onCompositionEnd,
                 clickQuickReply, smartScroll, onWidgetAction, onVoiceResult,
-                earlierLoading, loadEarlier, errorKind
+                earlierLoading, loadEarlier, errorKind,
+                hasPendingInterrupt: actions.hasPendingInterrupt
             };
         },
         template: window.NuxAiChatTemplate

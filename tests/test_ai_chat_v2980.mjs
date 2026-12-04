@@ -17,12 +17,14 @@ global.Vue = { ref: (v) => ({ value: v }), reactive: (o) => o, computed: (fn) =>
 
 const load = (f) => (0, eval)(readFileSync(ROOT + f, 'utf8'));
 load('nexus-chat.js');
+load('nexus-dialect.js');
 // 实锚：routeRichEvent v2.98.0 数据层依赖 window.NexusSubagent；nexus-all.js FILES
 // 聚合序（build_all.py）= nexus-chat.js → nexus-stop.js → nexus-subagent.js，生产必在，
 // 本测试加载范式须补齐同环境（judge prompt 签名面未列数据层加载，此处补环境非改断言）。
 load('nexus-subagent.js');
 let H = null;
 try {
+    load('nexus-ai-chat-core.js');
     load('components/nux-ai-chat-helpers.js');
     H = window.NuxAiChatHelpers;
 } catch (e) {

@@ -90,6 +90,13 @@
 
     function hasGlobal(name) { return typeof window[name] !== 'undefined'; }
 
+    // 数学字符判别单源（v2.103.0 提级）：内容含 LaTeX 结构字符（\ ^ _ { }）才视作
+    // 数学体。restoreMath 的 CJK 降级与 nexus-streamdown 的行内 $ 流式豁免共用，
+    // 防价格语料（$9.9/月）被误渲染为数学体。
+    function looksMath(body) {
+        return /[\\^_{}]/.test(String(body || ''));
+    }
+
     function hasHighlightCss() {
         if (window.__NX_HLJS_CSS__) return true;
         return Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
@@ -195,8 +202,7 @@
             if (window.katex) {
                 try {
                     const hasCJK = /[\u4e00-\u9fff]/.test(body);
-                    const looksMath = /[\\^_{}]/.test(body);
-                    if (hasCJK && !looksMath) return NexusUtils.escapeHtml(body);
+                    if (hasCJK && !looksMath(body)) return NexusUtils.escapeHtml(body);
                     return katex.renderToString(body, { displayMode: display, throwOnError: false, strict: false });
                 } catch (e) {}
             }
@@ -370,6 +376,7 @@
         renderTo,
         renderToAsync,
         escapeHtml: NexusUtils.escapeHtml,
+        looksMath,
         postProcess,
         directive,
         install,

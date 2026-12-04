@@ -348,7 +348,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 | nexus snake_case 事件 | AG-UI 1.0 EventType | 落点（msg 字段） | 说明 |
 | --- | --- | --- | --- |
-| `delta`/`content`/`message`/eventKey | TEXT_MESSAGE_*（4 件） | `msg.content` | 正文流式（既有通道，不变） |
+| `delta`/`content`/`message`/eventKey | TEXT_MESSAGE_*（4 件） | `msg.content` | 正文流式（既有通道，不变）。**v2.103.0 `token` 别名收编**（nexus-agent ChatChunk wire 方言，agent_service.py 实发）：ChatController 主栈经 `NexusDialect.textEvents` 累加（onChunk 全量回调），routeRichEvent token 分支服务 sendHandler 手动路径增量累加，双路径同帧最终一致；带 subagentRunId 分流席条目 |
 | `thinking` / `thinking_start` / `reasoning_start` | REASONING_START / REASONING_MESSAGE_* | `msg.thinking`（累加） | v2.98.0 起 start 别名并入累积分支；自动展开走 reasoningAuto 既有机制 |
 | `thinking_end` / `reasoning_end` | REASONING_END / REASONING_MESSAGE_END | `msg.showReasoning=false` | 收束信号：自动展开态收起（`_reasoningManual` 手动展开尊重不动；`_reasoningEnded` 挡 routed 自动重展开） |
 | `tool` / `tool_executed` / `tool_update` / `tool_result` | TOOL_CALL_START/ARGS/END/RESULT（4 件） | `msg.toolCalls` / `msg.tools` | 既有通道（v2.87.0 起）。**TOOL_CALL_CHUNK（TOOL 族第 5 件）未路由**：wire 名 `tool_call_chunk` 小写后不在别名表，落 handled=false——流式参数增量形态 nexus 词汇无对应别名，正道=后端攒帧后发完整 `tool`/`tool_update` 帧 |
@@ -361,6 +361,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | `references` / `credibility` / `warning` | CUSTOM（约定键） | 各自字段 | 既有通道 |
 | —（无 nexus 别名） | STEP_STARTED / STEP_FINISHED | — | **未支持候选**：步骤边界事件落 handled=false，nexus 词汇无对应形态；首个真实动线出现时评估（候选落点=nux-ai-task-progress stages），零消费方不预造 |
 | —（无 nexus 别名） | RAW | — | **透传判留**：原始事件自由透传，呈现层不消费落 handled=false，业务自取（meta 通道已覆盖自由载荷场景） |
+| —（无 nexus 别名） | （ChatChunk route 型 / stage 型） | — | **fail-soft 登记（v2.103.0）**：nexus-agent ChatChunk `route`（route_info 无呈现落点）与 harness 内部 `stage` 帧（agent_harness_loop.py）落 handled=false 零副作用；后续真实动线出现时再评估落点 |
 
 **归因形状（AG-UI Attributable）**：subagentRunId 长在**内容/进度事件**上（thinking/tool/interrupt 均可携带），非仅生命周期事件。routeRichEvent 的 `thinking`/`tool`/`interrupt` 分支头部按 `payload.subagentRunId` 分流：条目存在→内容写 `msg.subagents[匹配].thinking/toolCalls/interrupts`；**无 id 或条目缺席→走母消息原逻辑**（v2.97.1 行为零漂移）。
 
@@ -372,7 +373,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 ### AI 事件面接线配方（方言接入最短路径，2026-11 增）
 
-现状：nux-ai-chat 传 `apiConfig.streamUrl`（默认传输）时富事件自动路由；**传 `sendHandler` 自管请求的业务**若只消费 chunk/done/error，等于绕开了整条富事件面（v2.98.0 起全舰队已知零消费的主因）。方言接入最短路径三步：
+现状：nux-ai-chat 传 `apiConfig.streamUrl`（默认传输）时富事件自动路由。**v2.103.0 情报刷新**：v2.98.0 时点「sendHandler 绕开富事件面=零消费主因」的判断已过时——goldenStock（nux-stockpicker-chat.js `callbacks.routeRich` 生产消费）、MiaoBi（deck-actions.js widget 帧消费）、gezhi（assistant.js onEvent 包装转发）三仓已实接富事件通道；且 sendHandler 帧在业务闭包内，平台层**物理不可自动接线**（v2.88.0 createLLMStream 裁定同构：差异面收归平台=负收益）。方言接入最短路径三步：
 
 ```js
 // ① 业务 sendHandler 拿到自有 SSE/JSON 帧时（帧名或 payload.type 为准）：
@@ -384,6 +385,18 @@ features: { richSubagents: true, metaStrip: true, speakButton: true }  // attach
 
 后端直发 AG-UI wire 的（SCREAMING_SNAKE）帧无需映射——`toLowerCase()` 后直通；payload 形状机校验用 `contract/ai-events.schema.json`。run 级遥测一行聚合：`NuxRunTelemetry.collect(messages)`（按 meta.runId/threadId 分组，累计 tokens/工具/子代理/终态）。
 
+**v2.103.0 判留登记（触发器挂账，非永久否决）**：
+
+| 判留件 | 触发器 | 实锚 |
+|------|------|------|
+| 流式链接/图片哨兵占位（streamdown remend 式） | 字符串级 marked 架构下未闭合语法=确定性字面文本单调跃迁，无实测抖动病理不预造 | nexus-streamdown.js 注释架构声明 |
+| O(tail) 稳定前缀修复 | stableText/stableHtml 缓存已实现块推进复用；cut 推进帧仅段边界一次，无量化收益不重构 | nexus-streamdown.js update 缓存分支 |
+| interrupt_resolve 席级归因恢复 | 维持 llms.txt:355 原触发器（首个带 subagentRunId 的 interrupt 帧实证；goldenStock 词表现无 interrupt 型） | 同上 |
+| `/` 命令 + 消息级 feedback | 全舰队零动线证据（grep 11 仓零命中）；首个真实动线出现时评估 | llms.txt 零预造纪律 |
+| nux-voice-input AudioWorklet 迁移 | ScriptProcessor 全主流仍支持；AudioWorklet 需旧 Safari<14.1 双路径净增零用户收益 | nux-voice-input.js |
+| mermaid 平台渲染面 | 平台 markdown 链无 mermaid 渲染（vendor 无/markdown 无分支），tutorCrew 为业务自管；平台级立项另轮 | nexus-markdown.js |
+| clarify 自动回灌 send | 结构化 answers 不当文本回灌；submit/skip 经 widget-action 透传，回灌编排归业务 | nux-ai-widgets-rich.js WidgetClarify |
+
 ### 工具脚本（非组件，按需引 script）
 
 - `js/nexus-stream.js`：SSE v2 流式消费器 `NexusStream.consume(fetchImpl, { onEvent, onDone, onError })`，替代手写分帧；配合 nexus-backend `sse_chat_stream_v2` 协议（type 事件投递+心跳）。v2.35.0 起已纳入 nexus-all.js 装配（历史独立 script 引用继续有效）。
@@ -392,6 +405,7 @@ features: { richSubagents: true, metaStrip: true, speakButton: true }  // attach
 - `js/nexus-theme-init.js`：首帧防闪烁 IIFE（同步执行，无导出）。读 `nx-theme`，dark 用之，未设置跟随系统。业务仓如有历史存储 key，在引入前声明 `window.NEXUS_THEME_LEGACY_KEYS = ['旧key1','旧key2']`，首访自动迁移到 `nx-theme` 并清除旧 key；迁移只认 `dark/light` 合法值。
 - `js/nexus-deep-link.js`：深链承接 `window.NexusDeepLink`（take/stash/popReturn，v2.86.0 起，详见「NexusDeepLink 深链承接」一节）。v2.86.0 起纳入 nexus-all.js 装配。
 - `js/nexus-pager.js`：分页状态机 `window.NexusPager`（create/coerce，v2.86.0 起，详见「NexusPager 分页状态机」一节）。v2.86.0 起纳入 nexus-all.js 装配。
+- `js/nexus-dialect.js`：AI 事件方言面单源 `window.NexusDialect`（routeRichEvent/normalizeToolStatus/textEvents，v2.103.0 起，随 nexus-all.js 装配）。语义路由自 nexus-chat.js 迁入（公开面 `NexusChat.routeRichEvent` 桥接零漂移）；ChatChunk 方言 token/done 收编+route/stage fail-soft 登记。**nexus-chat.js 自本版本起依赖本文件**（聚合包自动包含；散引方经同目录自动补载兜底）。
 - `js/nexus-tts.js`：双通道朗读原语 `window.NexusTts`（speak/stop/enabled/setEnabled/isSpeaking/supported/onState/config，v2.87.0 起，随 nexus-all.js 装配）。`config({storeKey, prefer:'web'|'server', endpoint, requestor, lang, rate, pitch, maxLen, volume})` 设应用级默认；`prefer:'server'` 先走服务端 TTS（requestor(text)→Promise<url> 或 endpoint POST {text}→url）失败回退 web speech，默认纯前端 speechSynthesis、失败时有通道再回退服务端。seq 守卫防打断竞态；state ∈ idle/speaking。headless 无 UI。codeBlock voice.js 已直替（Voice API 保持）。
 - `js/nexus-page-transition.js`：视图切换原语 `window.NexusPageTransition`（transition/nameOf/vueTransition，v2.89.0 起，随 nexus-all.js 装配）。`transition(updateFn)` 包装 document.startViewTransition，QQ/UC 内核或 prefers-reduced-motion 自动降级直跳（行为等价旧链零风险）；`nameOf(el, name)` 设/清 view-transition-name；`vueTransition(routerFn)` 与 Vue 路由切换/nextTick 对齐的组合式壳。默认淡入淡出动画在 nexus-motion.css（::view-transition-old/new(root)）。
 - `js/nexus-stop.js`：停止/取消 AI 生成原语 `window.NexusStop.create({stopFn?, cancelRequest?, settleTimeoutMs?, notes?})`（v2.97.0 起，随 nexus-all.js 装配）。seq 代际闸（每轮 `begin()` 捕获代际、迟到回调 `isCurrent(seq)` 顶部拒收——suki askSeq 型防假停单源）；`onStopFn(fn)` 承接 registerStop 契约、`stop()` 走 stopFn→controller 兜底→cancelRequest 服务端取消钩子（火后不管）；`stopping` 中间态 `waitSettled()` 可 await（settleTimeoutMs 兜底收尾）；终态四态分类 `classify(hasContent)`→stoppedPartial/stoppedEmpty/interrupted/lost，`noteFor(kind)` 文案=平台默认单源+宿主 notes 同键覆盖。nux-ai-chat 已接线（seq 闸+stopNote 终态签名行）；suki 已直替。

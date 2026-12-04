@@ -21,6 +21,8 @@ load('components/nux-tool-call.js');
 load('components/nux-confidence.js');
 load('components/nux-citations.js');
 load('nexus-chat.js');
+load('nexus-dialect.js');
+load('nexus-ai-chat-core.js');
 load('components/nux-ai-chat-helpers.js');
 load('nexus-components.js');
 

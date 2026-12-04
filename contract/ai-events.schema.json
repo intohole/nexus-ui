@@ -8,19 +8,34 @@
     "event": {
       "type": "string",
       "description": "事件名。nexus snake_case 与 AG-UI 1.0 SCREAMING_SNAKE 等价（大小写不敏感路由）。",
-      "examples": ["tool", "subagent_started", "SUBAGENT_STARTED"]
+      "examples": [
+        "tool",
+        "subagent_started",
+        "SUBAGENT_STARTED"
+      ]
     },
     "data": {
       "type": "object",
       "description": "payload。所有事件共享的归因字段：subagentRunId（AG-UI Attributable 形状）存在时该帧归属子代理条目而非母消息。",
       "properties": {
-        "type": { "type": "string", "description": "可省略；省略时以 event 字段为准。" },
-        "subagentRunId": { "type": "string", "description": "AG-UI Attributable 归因：带此 id 的 thinking/tool/interrupt 帧分流进 msg.subagents[] 对应条目；条目缺席时走母消息原逻辑（零漂移回退）。" },
-        "id": { "type": "string", "description": "实体 id（tool call id / interrupt id / widget id），缺省由前端按计数+时间戳补。" }
+        "type": {
+          "type": "string",
+          "description": "可省略；省略时以 event 字段为准。"
+        },
+        "subagentRunId": {
+          "type": "string",
+          "description": "AG-UI Attributable 归因：带此 id 的 thinking/tool/interrupt 帧分流进 msg.subagents[] 对应条目；条目缺席时走母消息原逻辑（零漂移回退）。"
+        },
+        "id": {
+          "type": "string",
+          "description": "实体 id（tool call id / interrupt id / widget id），缺省由前端按计数+时间戳补。"
+        }
       }
     }
   },
-  "required": ["event"],
+  "required": [
+    "event"
+  ],
   "eventFace": [
     {
       "event": "meta",
@@ -29,7 +44,15 @@
       "payload": {
         "type": "object",
         "description": "run 级元信息整包透传并 emit('meta')。建议键：runId/threadId/tokens/usage.total_tokens/durationMs/elapsedMs/status/label/startedAt/endedAt/toolCount/subagentCount/raw。nux-run-telemetry.collect 即消费此面。",
-        "examples": [{ "runId": "r_20261128_01", "threadId": "t99", "tokens": 4210, "durationMs": 12400, "status": "done" }]
+        "examples": [
+          {
+            "runId": "r_20261128_01",
+            "threadId": "t99",
+            "tokens": 4210,
+            "durationMs": 12400,
+            "status": "done"
+          }
+        ]
       }
     },
     {
@@ -39,8 +62,13 @@
       "payload": {
         "type": "object",
         "properties": {
-          "content": { "type": "string", "description": "思考文本增量；亦接受 thinking 键。" },
-          "subagentRunId": { "type": "string" }
+          "content": {
+            "type": "string",
+            "description": "思考文本增量；亦接受 thinking 键。"
+          },
+          "subagentRunId": {
+            "type": "string"
+          }
         }
       }
     },
@@ -48,7 +76,9 @@
       "event": "thinking_end / reasoning_end",
       "agui": "REASONING_END",
       "landsOn": "msg.showReasoning=false（手动展开尊重，_reasoningEnded 挡重展开）",
-      "payload": { "type": "object" }
+      "payload": {
+        "type": "object"
+      }
     },
     {
       "event": "tool / tool_executed / tool_update / tool_result",
@@ -58,14 +88,50 @@
         "type": "object",
         "description": "tool/tool_executed 为 start 语义；tool_update/tool_result 为 update 语义（按 id 或同名 running 幂等回填）。无详情键时只记名称 chip。",
         "properties": {
-          "id": { "type": "string", "description": "call id；亦接受 call_id/tool_call_id。" },
-          "name": { "type": "string", "description": "工具名；亦接受 display_name/tool。" },
-          "status": { "type": "string", "enum": ["running", "done", "error", "suspended"], "description": "缺省按 error/语义推断。" },
-          "args": { "type": ["object", "string"], "description": "入参；亦接受 input。" },
-          "result": { "type": ["object", "string", "number", "boolean"], "description": "结果；亦接受 output。" },
-          "error": { "type": "string" },
-          "duration_ms": { "type": "number" },
-          "subagentRunId": { "type": "string", "description": "归因子代理条目。" }
+          "id": {
+            "type": "string",
+            "description": "call id；亦接受 call_id/tool_call_id。"
+          },
+          "name": {
+            "type": "string",
+            "description": "工具名；亦接受 display_name/tool。"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "error",
+              "suspended"
+            ],
+            "description": "缺省按 error/语义推断。"
+          },
+          "args": {
+            "type": [
+              "object",
+              "string"
+            ],
+            "description": "入参；亦接受 input。"
+          },
+          "result": {
+            "type": [
+              "object",
+              "string",
+              "number",
+              "boolean"
+            ],
+            "description": "结果；亦接受 output。"
+          },
+          "error": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "number"
+          },
+          "subagentRunId": {
+            "type": "string",
+            "description": "归因子代理条目。"
+          }
         }
       }
     },
@@ -76,14 +142,47 @@
       "payload": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "title": { "type": "string", "default": "AI 请求确认" },
-          "body": { "type": "string", "description": "亦接受 content/message。" },
-          "payload": { "type": ["object", "string", "null"], "description": "业务数据透传；亦接受 data。" },
-          "actions": { "type": "array", "items": { "type": "string" }, "default": ["approve", "reject"], "description": "动作词表：approve/continue/reject/retry/pause/edit。" },
-          "allow_edit": { "type": "boolean", "default": false },
-          "input_placeholder": { "type": "string" },
-          "subagentRunId": { "type": "string", "description": "归因子代理：条目记 interrupts[] 且 status→suspended，不占消息级卡。" }
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "default": "AI 请求确认"
+          },
+          "body": {
+            "type": "string",
+            "description": "亦接受 content/message。"
+          },
+          "payload": {
+            "type": [
+              "object",
+              "string",
+              "null"
+            ],
+            "description": "业务数据透传；亦接受 data。"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "approve",
+              "reject"
+            ],
+            "description": "动作词表：approve/continue/reject/retry/pause/edit。"
+          },
+          "allow_edit": {
+            "type": "boolean",
+            "default": false
+          },
+          "input_placeholder": {
+            "type": "string"
+          },
+          "subagentRunId": {
+            "type": "string",
+            "description": "归因子代理：条目记 interrupts[] 且 status→suspended，不占消息级卡。"
+          }
         }
       }
     },
@@ -91,7 +190,14 @@
       "event": "interrupt_resolve",
       "agui": "INTERRUPT resolution",
       "landsOn": "msg.interrupt=null（id 匹配或缺省）。消息级卡解除；子代理席恢复不联动（v1 只渲染不联动）——归因恢复挂账：AG-UI 恢复模型=later-run 同 id 重 START（spec/1.0 events/subagents.mdx），非同流 resolve；将来实现须只解除 outcome 为空的挂起席（禁复活 outcome=suspended 终态席），触发器=首个带 subagentRunId 的 interrupt 帧实证出现",
-      "payload": { "type": "object", "properties": { "id": { "type": "string" } } }
+      "payload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
     },
     {
       "event": "references / reference",
@@ -100,7 +206,10 @@
       "payload": {
         "type": "object",
         "properties": {
-          "references": { "type": "array", "description": "亦接受 items。项形状：{n,title,url,source,verdict:supported|partial|unsupported,note}。" }
+          "references": {
+            "type": "array",
+            "description": "亦接受 items。项形状：{n,title,url,source,verdict:supported|partial|unsupported,note}。"
+          }
         }
       }
     },
@@ -110,14 +219,38 @@
       "landsOn": "msg.credibility（带 level/pct 时）",
       "payload": {
         "type": "object",
-        "properties": { "level": { "type": "string", "enum": ["fail", "shaky", "fair", "good"] }, "pct": { "type": "number" }, "note": { "type": "string" } }
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "fail",
+              "shaky",
+              "fair",
+              "good"
+            ]
+          },
+          "pct": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
       }
     },
     {
       "event": "warning",
       "agui": "CUSTOM 约定键",
       "landsOn": "msg.warnings[] 追加",
-      "payload": { "type": "object", "properties": { "content": { "type": "string", "description": "亦接受 message/text。" } } }
+      "payload": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "亦接受 message/text。"
+          }
+        }
+      }
     },
     {
       "event": "widget / component",
@@ -127,10 +260,20 @@
         "type": "object",
         "description": "widget type 经 NuxAiWidgetsRegistry 分发：内置 table/cards/steps/related/choice/feedback，rich form/chart/confirm，v3 扩展 diff/plan/telemetry。",
         "properties": {
-          "id": { "type": "string" },
-          "widget": { "type": "string", "description": "渲染类型；亦接受 component/type。" },
-          "title": { "type": "string" },
-          "data": { "type": "object", "description": "组件 payload；缺省整包。内置型见 llms.txt nux-ai-widgets 段。" }
+          "id": {
+            "type": "string"
+          },
+          "widget": {
+            "type": "string",
+            "description": "渲染类型；亦接受 component/type。"
+          },
+          "title": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "description": "组件 payload；缺省整包。内置型见 llms.txt nux-ai-widgets 段。"
+          }
         }
       }
     },
@@ -138,7 +281,23 @@
       "event": "widget_update / component_update",
       "agui": "CUSTOM（幂等更新）",
       "landsOn": "msg.widgets[] 按 id 回填 data/title/disabled",
-      "payload": { "type": "object", "properties": { "id": { "type": "string" }, "data": { "type": "object" }, "title": { "type": "string" }, "disabled": { "type": "boolean" } } }
+      "payload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          }
+        }
+      }
     },
     {
       "event": "subagent_start / subagent_started",
@@ -147,9 +306,17 @@
       "payload": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string", "description": "席名；亦接受 label/role。" },
-          "status": { "type": "string", "default": "running" }
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "席名；亦接受 label/role。"
+          },
+          "status": {
+            "type": "string",
+            "default": "running"
+          }
         }
       }
     },
@@ -160,10 +327,27 @@
       "payload": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "outcome": { "type": "string", "enum": ["success", "suspended", "failed", "cancelled"] },
-          "interrupt_ids": { "type": "array", "items": { "type": "string" } },
-          "duration_ms": { "type": "number" }
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "success",
+              "suspended",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "interrupt_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "duration_ms": {
+            "type": "number"
+          }
         }
       }
     },
@@ -171,7 +355,17 @@
       "event": "subagent_error / subagent_failed",
       "agui": "SUBAGENT_ERROR",
       "landsOn": "子代理条目 status=error（不终止 run）",
-      "payload": { "type": "object", "properties": { "id": { "type": "string" }, "error": { "type": "string" } } }
+      "payload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
     },
     {
       "event": "activity_snapshot",
@@ -181,13 +375,32 @@
         "type": "object",
         "description": "非对话内容的结构化进度快照（如任务清单/阶段状态）。nux-plan-card 的数据流：后端把 plan items 放进 activity content，或经 widget 事件直接渲染。",
         "properties": {
-          "messageId": { "type": "string" },
-          "content": { "type": ["object", "array", "string"], "description": "开放键对象（进度体）。" },
-          "activityType": { "type": "string" },
-          "replace": { "type": "boolean", "default": true },
-          "subagentRunId": { "type": "string", "description": "归因到席（呈现层关联）。" }
+          "messageId": {
+            "type": "string"
+          },
+          "content": {
+            "type": [
+              "object",
+              "array",
+              "string"
+            ],
+            "description": "开放键对象（进度体）。"
+          },
+          "activityType": {
+            "type": "string"
+          },
+          "replace": {
+            "type": "boolean",
+            "default": true
+          },
+          "subagentRunId": {
+            "type": "string",
+            "description": "归因到席（呈现层关联）。"
+          }
         },
-        "required": ["messageId"]
+        "required": [
+          "messageId"
+        ]
       }
     },
     {
@@ -197,21 +410,52 @@
       "payload": {
         "type": "object",
         "properties": {
-          "messageId": { "type": "string" },
-          "patch": { "type": "array", "description": "RFC 6902 operations：实现只认 add/remove/replace 三 op（v2.102.0 描述诚实化，此前误列 move/copy/test）；move/copy/test 及未知 op/失配路径 fail-soft 忽略（零副作用）。" },
-          "subagentRunId": { "type": "string" }
+          "messageId": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "array",
+            "description": "RFC 6902 operations：实现只认 add/remove/replace 三 op（v2.102.0 描述诚实化，此前误列 move/copy/test）；move/copy/test 及未知 op/失配路径 fail-soft 忽略（零副作用）。"
+          },
+          "subagentRunId": {
+            "type": "string"
+          }
         },
-        "required": ["messageId", "patch"]
+        "required": [
+          "messageId",
+          "patch"
+        ]
+      }
+    },
+    {
+      "event": "token",
+      "agui": "TEXT_MESSAGE_*（ChatChunk wire 方言，v2.103.0 收编）",
+      "landsOn": "msg.content",
+      "payload": {
+        "type": "object",
+        "description": "nexus-agent ChatChunk wire 方言（agent_service.py 实发 type=token）。ChatController 经 NexusDialect.textEvents 主栈累加（onChunk 全量回调），routeRichEvent token 分支服务 sendHandler 手动路径增量累加；双路径同帧最终一致。带 subagentRunId 分流子代理条目。"
       }
     }
   ],
   "chatControllerFace": {
     "description": "传输层（非 routeRichEvent 面）：ChatController 按可配键消费文本流。contentKey（缺省 delta，别名 content/message）→ msg.content 累加；doneKey（缺省 done）→ 收口。payload.content|delta|text|message 任一携带文本均可。",
-    "events": ["delta", "content", "message", "done"],
+    "events": [
+      "delta",
+      "content",
+      "message",
+      "done"
+    ],
     "agui": "TEXT_MESSAGE_START / TEXT_MESSAGE_CONTENT / TEXT_MESSAGE_END / RUN_FINISHED（近似）"
   },
   "explicitlyUnsupported": {
     "description": "显式不做（与 AG-UI 对照表一致）：STATE_SNAPSHOT/STATE_DELTA（Json-RFC6902 全量状态同步）、MESSAGES_SNAPSHOT、二进制 wire。STEP_STARTED/STEP_FINISHED=未支持候选（步骤边界，首个真实动线出现时评估，零消费方不预造）；RAW=透传判留（呈现层不消费，业务自取）。TOOL_CALL_CHUNK=未路由（流式参数增量形态无对应别名，正道=后端攒帧发完整 tool/tool_update 帧）。归因形状=Attributable（subagentRunId 长在内容/进度事件上），非独立事件。",
-    "agui": ["STATE_SNAPSHOT", "STATE_DELTA", "MESSAGES_SNAPSHOT", "STEP_STARTED", "STEP_FINISHED", "RAW"]
+    "agui": [
+      "STATE_SNAPSHOT",
+      "STATE_DELTA",
+      "MESSAGES_SNAPSHOT",
+      "STEP_STARTED",
+      "STEP_FINISHED",
+      "RAW"
+    ]
   }
 }

@@ -1,3 +1,4 @@
+"""nexus-ui AI 契约机读生成器：组件注册表+工具面+事件面 → contract/*.json + llms.txt GENERATED 区块。--check 双向校验。"""
 from __future__ import annotations
 
 import json
@@ -11,6 +12,7 @@ JS_DIR = ROOT / "js"
 COMPONENTS_DIR = JS_DIR / "components"
 REGISTRY_PATH = JS_DIR / "nexus-components.js"
 CHAT_PATH = JS_DIR / "nexus-chat.js"
+DIALECT_PATH = JS_DIR / "nexus-dialect.js"
 CONTRACT_PATH = ROOT / "contract" / "nexus-ui.contract.json"
 SCHEMA_PATH = ROOT / "contract" / "ai-events.schema.json"
 LLMS_PATH = ROOT / "llms.txt"
@@ -189,12 +191,17 @@ def build_tools() -> list[dict[str, object]]:
 
 
 def extract_route_events() -> list[str]:
-    src = CHAT_PATH.read_text(encoding="utf-8")
-    start = src.find(ROUTE_FN)
-    if start < 0:
-        return []
-    block = brace_block(src, src.find("{", start))
-    events = set(ROUTE_EVENT_RE.findall(block))
+    # v2.103.0：语义路由迁 nexus-dialect.js，扫描源双文件并集（chat 兜底旧形、dialect 单源）。
+    events: set[str] = set()
+    for path in (CHAT_PATH, DIALECT_PATH):
+        if not path.exists():
+            continue
+        src = path.read_text(encoding="utf-8")
+        start = src.find(ROUTE_FN)
+        if start < 0:
+            continue
+        block = brace_block(src, src.find("{", start))
+        events.update(ROUTE_EVENT_RE.findall(block))
     return sorted(events)
 
 

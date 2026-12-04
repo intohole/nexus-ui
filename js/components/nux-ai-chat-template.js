@@ -91,7 +91,7 @@
                                         <div class="nx-md-stream-active" v-html="m.activeHtml"></div>
                                     </div>
                                     <div v-else class="nx-ai-chat-content nx-md" v-html="renderMarkdown(m.content)"></div>
-                                    <span v-if="m.streaming" class="nx-ai-chat-cursor"></span>
+                                    <span v-if="m.streaming && !m._streamUnclosed" class="nx-ai-chat-cursor"></span>
                                 </template>
                                 <div v-if="feat.metaStrip && metaChips(m).length" class="nx-ai-chat-meta-strip">
                                     <span v-for="(c, ci) in metaChips(m)" :key="'mc' + ci" class="nx-ai-chat-meta-chip">{{ c }}</span>
@@ -162,6 +162,9 @@
                     <span class="nx-ai-chat-status-spinner"></span>
                     <span class="nx-ai-chat-status-text">AI 正在生成，已用时 {{ elapsed }}s</span>
                 </div>
+                <div v-else-if="hasPendingInterrupt()" class="nx-ai-chat-status">
+                    <span class="nx-ai-chat-status-text">AI 正在等待你的确认，请先处理上方确认卡</span>
+                </div>
                 <div v-if="feat.attachments && attachments.length" class="nx-ai-chat-att-bar">
                     <span v-for="a in attachments" :key="a.id" class="nx-ai-chat-att is-composer" :title="a.name">
                         <img v-if="a.type && a.type.indexOf('image/') === 0 && a.preview" class="nx-ai-chat-att-thumb" :src="a.preview" alt="">
@@ -206,7 +209,7 @@
                     <button v-if="isStreaming && feat.stopButton" class="nx-ai-chat-btn nx-ai-chat-stop" @click="stop" aria-label="停止生成">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
                     </button>
-                    <button v-else class="nx-ai-chat-btn nx-ai-chat-send" :class="{ 'is-empty': !input.trim() }" :disabled="isStreaming || disabled || hasPendingUpload" @click="send()" aria-label="发送">
+                    <button v-else class="nx-ai-chat-btn nx-ai-chat-send" :class="{ 'is-empty': !input.trim() }" :disabled="isStreaming || disabled || hasPendingUpload || hasPendingInterrupt()" @click="send()" aria-label="发送">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                     </button>
                 </div>
