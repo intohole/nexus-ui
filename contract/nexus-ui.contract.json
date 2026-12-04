@@ -1634,6 +1634,17 @@
    }
   },
   {
+   "file": "js/nexus-mermaid.js",
+   "exports": {
+    "NexusMermaid": [
+     "attach",
+     "ensureMermaid",
+     "renderMermaid",
+     "version"
+    ]
+   }
+  },
+  {
    "file": "js/nexus-mobile.js",
    "exports": {
     "NexusMobile": [
