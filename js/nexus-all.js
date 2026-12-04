@@ -3039,6 +3039,13 @@
 
     function hasGlobal(name) { return typeof window[name] !== 'undefined'; }
 
+    // 数学字符判别单源（v2.103.0 提级）：内容含 LaTeX 结构字符（\ ^ _ { }）才视作
+    // 数学体。restoreMath 的 CJK 降级与 nexus-streamdown 的行内 $ 流式豁免共用，
+    // 防价格语料（$9.9/月）被误渲染为数学体。
+    function looksMath(body) {
+        return /[\\^_{}]/.test(String(body || ''));
+    }
+
     function hasHighlightCss() {
         if (window.__NX_HLJS_CSS__) return true;
         return Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
@@ -3144,8 +3151,7 @@
             if (window.katex) {
                 try {
                     const hasCJK = /[\u4e00-\u9fff]/.test(body);
-                    const looksMath = /[\\^_{}]/.test(body);
-                    if (hasCJK && !looksMath) return NexusUtils.escapeHtml(body);
+                    if (hasCJK && !looksMath(body)) return NexusUtils.escapeHtml(body);
                     return katex.renderToString(body, { displayMode: display, throwOnError: false, strict: false });
                 } catch (e) {}
             }
@@ -3319,6 +3325,7 @@
         renderTo,
         renderToAsync,
         escapeHtml: NexusUtils.escapeHtml,
+        looksMath,
         postProcess,
         directive,
         install,
@@ -3332,7 +3339,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '1.0.0';
+    const VERSION = '1.1.0';
 
     // 流式 markdown 渲染伴生器：块切分 → 尾块自动闭合 → 稳定块缓存。
     // 配合 v-html 的「值不变不重建 DOM」语义实现块级 memoize：稳定区 html 字符串
@@ -3351,10 +3358,11 @@
         return n;
     }
 
-    // 扫描全文返回最后一个安全段落切点的字符偏移（-1 = 无切点，全文活跃）。
+    // 扫描全文：返回最后一个安全段落切点的字符偏移（-1 = 无切点，全文活跃），
+    // 及流式光标所需的未闭合块状态（fence/数学块扫完仍未闭合）。
     //   1. 未闭合 code fence / $$ 数学块：起始行起整体留在活跃块（块内空行不切）
     //   2. 段落边界（\n\n）为切点；同类型列表/表格被空行分隔时不切（防 ol 重编号、断表格）
-    function findCut(text) {
+    function scanText(text) {
         const lines = text.split('\n');
         let cut = -1;
         let offset = 0;
@@ -3400,11 +3408,19 @@
             lastContentIdx = i;
             prevType = type;
         }
-        return cut;
+        return { cut: cut, unclosedFence: inFence, unclosedMath: inMath };
+    }
+
+    // v2.103.0：公开签名守恒包装（返回数值），未闭合状态经 update 返回对象透传。
+    function findCut(text) {
+        return scanText(text).cut;
     }
 
     // 尾块自动闭合：补齐未闭合 fence / 行内反引号 / ** 强调 / $$ 数学块，
     // 消除流式帧间「粗体闪成纯文本」「代码块闪成正文」类抖动。
+    // v2.103.0：行内单 $ 流式豁免——尾部未配对单 $ 且其后内容含数学字符
+    // （NexusMarkdown.looksMath 单源判别）才补闭合 $；纯数字/金额（$9.9/月、$100）
+    // 不补，防止价格语料被渲染成数学体。
     function autoCloseTail(text) {
         let out = text;
         let fenceCount = 0;
@@ -3417,6 +3433,13 @@
         if (countOccurrences(outsideFence, '`') % 2 === 1) out += '`';
         if (countOccurrences(outsideFence, '**') % 2 === 1) out += '**';
         if (countOccurrences(out, '$$') % 2 === 1) out += '$$';
+        const dollarStrip = outsideFence.replace(/\$\$/g, '');
+        if (countOccurrences(dollarStrip, '$') % 2 === 1) {
+            const tail = dollarStrip.slice(dollarStrip.lastIndexOf('$') + 1);
+            const md = window.NexusMarkdown;
+            const isMath = md && typeof md.looksMath === 'function' ? md.looksMath(tail) : /[\\^_{}]/.test(tail);
+            if (isMath) out += '$';
+        }
         return out;
     }
 
@@ -3432,7 +3455,8 @@
             st.stableHtml = '';
         }
         st.full = fullText;
-        const cut = findCut(fullText);
+        const scan = scanText(fullText);
+        const cut = scan.cut;
         const stableText = cut > 0 ? fullText.slice(0, cut) : '';
         const activeRaw = cut > 0 ? fullText.slice(cut) : fullText;
         let stableHtml;
@@ -3443,7 +3467,12 @@
             st.stableText = stableText;
             st.stableHtml = stableHtml;
         }
-        return { stableHtml: stableHtml, activeHtml: md.render(autoCloseTail(activeRaw)) };
+        // v2.103.0：unclosed 位供流式光标感知（fence/数学块未闭合时隐藏 ▋）。
+        return {
+            stableHtml: stableHtml,
+            activeHtml: md.render(autoCloseTail(activeRaw)),
+            unclosed: !!(scan.unclosedFence || scan.unclosedMath)
+        };
     }
 
     window.NexusStreamdown = {
@@ -3458,7 +3487,7 @@
 (function () {
     'use strict';
 
-    const CHAT_VERSION = '1.3.0';
+    const CHAT_VERSION = '1.4.0';
 
     function delegateMarkdown(text) {
         if (window.NexusMarkdown && typeof window.NexusMarkdown.render === 'function') {
@@ -3562,14 +3591,17 @@
                 });
                 return;
             }
-            if (event === this.eventKey || event === 'delta' || event === 'content' || event === 'message') {
+            if (event === this.eventKey || event === 'delta' || event === 'content' || event === 'message'
+                || (window.NexusDialect && NexusDialect.textEvents && NexusDialect.textEvents.indexOf(event) !== -1)) {
                 const content = data[this.contentKey] || data.content || data.delta || data.text || data.message;
                 if (content) {
                     this.receivedChunks += content;
                     this.onChunk(content, this.receivedChunks);
                 }
             }
-            if (data[this.doneKey] === true || data.done === true || data.finished === true) {
+            // v2.103.0：done 防御式归一（ChatChunk wire 方言 type="done"）——主栈 SSE 关流
+            // 已由响应耗尽兜底，此判定加固中间代理不关流的极端面（早收口）。
+            if (data[this.doneKey] === true || data.done === true || data.finished === true || data.type === 'done') {
                 this.controller && this.controller.abort();
             }
         }
@@ -3579,13 +3611,6 @@
                 try { this.controller.abort(); } catch (e) {}
             }
         }
-    }
-
-    function normalizeToolStatus(status) {
-        const s = String(status || '').toLowerCase();
-        if ({ running: 1, executing: 1, in_progress: 1, pending: 1 }[s]) return 'running';
-        if ({ error: 1, failed: 1, failure: 1, cancelled: 1 }[s]) return 'error';
-        return 'done';
     }
 
     // v2.89.0：TTS 朗读前剥离 markdown 语法（代码块/表格/标记符号不进语音）。
@@ -3605,12 +3630,179 @@
         return t.trim();
     }
 
+    function createStreamController(cfg, content, callbacks, onController) {
+        if (!cfg.streamUrl) { callbacks.onError(new Error('未配置 apiConfig.streamUrl')); return null; }
+        const api = cfg.apiInstance || (window.NexusApi ? new NexusApi() : null);
+        if (!api) { callbacks.onError(new Error('NexusApi 未加载')); return null; }
+        if (!window.NexusChat || !NexusChat.ChatController) { callbacks.onError(new Error('NexusChat 未加载')); return null; }
+        const ctrl = new NexusChat.ChatController({
+            api: api,
+            url: cfg.streamUrl,
+            body: Object.assign({}, cfg.body || {}, { content: content }),
+            contentKey: cfg.contentKey || 'content',
+            eventKey: cfg.eventKey || 'delta',
+            doneKey: cfg.doneKey || 'done',
+            onChunk: (chunk, full) => callbacks.onChunk(chunk, full),
+            onDone: (full) => callbacks.onDone(full),
+            onError: (err, meta) => callbacks.onError(err, meta),
+            onEvent: (ev, data) => { if (callbacks.onEvent) callbacks.onEvent(ev, data); }
+        });
+        if (onController) onController(ctrl);
+        callbacks.registerStop(() => ctrl.stop());
+        ctrl.start();
+        return ctrl;
+    }
+
+    async function fallbackRequest(cfg, content, assistantMsg, fx) {
+        let ok = true, err = '';
+        try {
+            const api = cfg.apiInstance || (window.NexusApi ? new NexusApi() : null);
+            if (!api) throw new Error('NexusApi 未加载');
+            const res = await api.post(cfg.fallbackUrl, Object.assign({}, cfg.body || {}, { content: content }));
+            assistantMsg.content = res.data.content || res.data.answer || res.data.reply || '（无内容）';
+        } catch (e) {
+            ok = false;
+            err = e.message || '降级同步也失败';
+        }
+        fx.onFinish(ok, assistantMsg, err);
+    }
+
+    function createStreamingButton(opts) {
+        const options = opts || {};
+        const button = options.button;
+        const onSend = options.onSend;
+        const onStop = options.onStop;
+        const streamingClass = options.streamingClass || 'nx-chat-streaming';
+        if (!button) return null;
+        const sendIcon = button.innerHTML;
+        let streaming = false;
+        function setStreaming(state) {
+            streaming = state;
+            button.classList.toggle(streamingClass, state);
+            button.innerHTML = state
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
+                : sendIcon;
+            button.disabled = false;
+            button.setAttribute('aria-label', state ? '停止生成' : '发送');
+        }
+        button.addEventListener('click', function () {
+            if (streaming) { onStop && onStop(); }
+            else { onSend && onSend(); }
+        });
+        return { setStreaming: setStreaming, getStreaming: function () { return streaming; } };
+    }
+
+    function renderError(message, onRetry, retryLabel) {
+        const label = retryLabel || '重试';
+        const errId = `nx-chat-err-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const retryBtn = onRetry
+            ? `<button type="button" class="nx-chat-retry" data-err-id="${errId}">${delegateEscape(label)}</button>`
+            : '';
+        return `<div class="nx-chat-error" id="${errId}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span>${delegateEscape(message)}</span>
+            ${retryBtn}
+        </div>`;
+    }
+
+    function bindRetry(container, onRetry) {
+        if (!container) return;
+        const btn = container.querySelector('.nx-chat-retry');
+        if (btn) btn.addEventListener('click', onRetry);
+    }
+
+    function typingCursor() {
+        return '<span class="nx-chat-typing-cursor" aria-hidden="true"></span>';
+    }
+
+    // v2.103.0：语义路由与工具状态归一迁至 nexus-dialect.js 单源，此处运行时桥接
+    // 保持公开面零漂移（消费方 callbacks.routeRich / 直调面均不受影响）。
+    function routeRichEventBridge(msg, event, data) {
+        return window.NexusDialect ? NexusDialect.routeRichEvent(msg, event, data) : false;
+    }
+    function normalizeToolStatusBridge(status) {
+        if (window.NexusDialect) return NexusDialect.normalizeToolStatus(status);
+        const s = String(status || '').toLowerCase();
+        if ({ running: 1, executing: 1, in_progress: 1, pending: 1 }[s]) return 'running';
+        if ({ error: 1, failed: 1, failure: 1, cancelled: 1 }[s]) return 'error';
+        return 'done';
+    }
+
+    const NexusChat = {
+        version: CHAT_VERSION,
+        injectLibs: delegateInject,
+        renderMarkdown: delegateMarkdown,
+        escapeHtml: delegateEscape,
+        ChatController: ChatController,
+        createStreamingButton: createStreamingButton,
+        renderError: renderError,
+        bindRetry: bindRetry,
+        typingCursor: typingCursor,
+        normalizeToolStatus: normalizeToolStatusBridge,
+        stripMarkdownForTts: stripMarkdownForTts,
+        routeRichEvent: routeRichEventBridge,
+        createStreamController: createStreamController,
+        fallbackRequest: fallbackRequest
+    };
+
+    window.NexusChat = NexusChat;
+
+    // v2.103.0：散引兜底——语义路由已迁 nexus-dialect.js，聚合包（nexus-all.js）必载；
+    // 直引 nexus-chat.js 的一方经同目录自动补载，加载失败时退化为无富事件面（正文/停止不受影响）。
+    (function ensureDialect() {
+        if (window.NexusDialect) return;
+        if (typeof document === 'undefined' || !document.currentScript) return;
+        const base = String(document.currentScript.src || '').replace(/nexus-chat\.js.*$/, '');
+        if (!base) return;
+        const s = document.createElement('script');
+        s.src = base + 'nexus-dialect.js';
+        (document.head || document.body).appendChild(s);
+    })();
+})();
+
+/* ===== nexus-dialect.js ===== */
+(function () {
+    'use strict';
+
+    const DIALECT_VERSION = '1.1.0';
+
+    // AI 事件方言面单源（v2.103.0 自 nexus-chat.js 整体迁入，公开面经
+    // NexusChat.routeRichEvent / NexusChat.normalizeToolStatus 桥接保持零漂移）。
+    // 职责：富事件语义路由（nexus 词表 + AG-UI 1.0 对应物 + 后端方言收编）。
+    // nexus-chat.js 自本版本起依赖本文件（聚合包 nexus-all.js 自动包含；散引
+    // nexus-chat.js 的一方须同引 nexus-dialect.js）。
+
+    // ChatController 主栈正文别名扩展表：默认传输下 data-type 命中即累加
+    // receivedChunks（走 onChunk 全量回调）。v2.103.0 收编 nexus-agent ChatChunk
+    // wire 方言 type="token"（agent_service.py 实发，原落 handled=false 正文丢失）。
+    const TEXT_EVENTS = ['token'];
+
+    function normalizeToolStatus(status) {
+        const s = String(status || '').toLowerCase();
+        if ({ running: 1, executing: 1, in_progress: 1, pending: 1 }[s]) return 'running';
+        if ({ error: 1, failed: 1, failure: 1, cancelled: 1 }[s]) return 'error';
+        return 'done';
+    }
+
     function routeRichEvent(msg, event, data) {
         const payload = data || {};
         const type = String(event || payload.type || '').toLowerCase();
         let handled = true;
         if (type === 'meta') {
             msg.meta = payload;
+        } else if (type === 'token') {
+            // v2.103.0：ChatChunk wire 方言 token 收编（nexus-agent agent_service.py 实发，
+            // 原落 handled=false 正文静默丢失）。仅此别名入 TEXT 分支——delta/content/message
+            // 维持现状 handled=false（helpers reasoningAuto 的 routed 展开语义依赖此判别）。
+            // 默认传输下 ChatController 经 textEvents 同帧全量回调 onChunk，双路径最终一致。
+            const saText = window.NexusSubagent ? window.NexusSubagent.routeAttributed(msg.subagents, payload) : null;
+            if (saText) {
+                saText.content = (saText.content || '') + (payload.content || payload.delta || payload.text || '');
+                return true;
+            }
+            msg.content = (msg.content || '') + (payload.content || payload.delta || payload.text || '');
         } else if (type === 'thinking' || type === 'thinking_start' || type === 'reasoning_start') {
             // v2.98.0：AG-UI Reasoning 族对应物——start 别名并入累积分支（自动展开走 helpers routed 既有机制）；
             // 带 subagentRunId 的思考分流进子代理条目，不写母消息。
@@ -3768,116 +3960,20 @@
             if (!msg._reasoningManual) msg.showReasoning = false;
             msg._reasoningEnded = true;
         } else {
+            // v2.103.0 勘察登记：ChatChunk route 型（route_info，无呈现落点）、stage 型
+            // （agent_harness_loop 内部阶段帧）、TOOL_CALL_CHUNK/STEP/RAW 维持 handled=false
+            // fail-soft 透传——判留触发器见 llms.txt 对照表。
             handled = false;
         }
         return handled;
     }
 
-    function createStreamController(cfg, content, callbacks, onController) {
-        if (!cfg.streamUrl) { callbacks.onError(new Error('未配置 apiConfig.streamUrl')); return null; }
-        const api = cfg.apiInstance || (window.NexusApi ? new NexusApi() : null);
-        if (!api) { callbacks.onError(new Error('NexusApi 未加载')); return null; }
-        if (!window.NexusChat || !NexusChat.ChatController) { callbacks.onError(new Error('NexusChat 未加载')); return null; }
-        const ctrl = new NexusChat.ChatController({
-            api: api,
-            url: cfg.streamUrl,
-            body: Object.assign({}, cfg.body || {}, { content: content }),
-            contentKey: cfg.contentKey || 'content',
-            eventKey: cfg.eventKey || 'delta',
-            doneKey: cfg.doneKey || 'done',
-            onChunk: (chunk, full) => callbacks.onChunk(chunk, full),
-            onDone: (full) => callbacks.onDone(full),
-            onError: (err, meta) => callbacks.onError(err, meta),
-            onEvent: (ev, data) => { if (callbacks.onEvent) callbacks.onEvent(ev, data); }
-        });
-        if (onController) onController(ctrl);
-        callbacks.registerStop(() => ctrl.stop());
-        ctrl.start();
-        return ctrl;
-    }
-
-    async function fallbackRequest(cfg, content, assistantMsg, fx) {
-        let ok = true, err = '';
-        try {
-            const api = cfg.apiInstance || (window.NexusApi ? new NexusApi() : null);
-            if (!api) throw new Error('NexusApi 未加载');
-            const res = await api.post(cfg.fallbackUrl, Object.assign({}, cfg.body || {}, { content: content }));
-            assistantMsg.content = res.data.content || res.data.answer || res.data.reply || '（无内容）';
-        } catch (e) {
-            ok = false;
-            err = e.message || '降级同步也失败';
-        }
-        fx.onFinish(ok, assistantMsg, err);
-    }
-
-    function createStreamingButton(opts) {
-        const options = opts || {};
-        const button = options.button;
-        const onSend = options.onSend;
-        const onStop = options.onStop;
-        const streamingClass = options.streamingClass || 'nx-chat-streaming';
-        if (!button) return null;
-        const sendIcon = button.innerHTML;
-        let streaming = false;
-        function setStreaming(state) {
-            streaming = state;
-            button.classList.toggle(streamingClass, state);
-            button.innerHTML = state
-                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
-                : sendIcon;
-            button.disabled = false;
-            button.setAttribute('aria-label', state ? '停止生成' : '发送');
-        }
-        button.addEventListener('click', function () {
-            if (streaming) { onStop && onStop(); }
-            else { onSend && onSend(); }
-        });
-        return { setStreaming: setStreaming, getStreaming: function () { return streaming; } };
-    }
-
-    function renderError(message, onRetry, retryLabel) {
-        const label = retryLabel || '重试';
-        const errId = `nx-chat-err-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        const retryBtn = onRetry
-            ? `<button type="button" class="nx-chat-retry" data-err-id="${errId}">${delegateEscape(label)}</button>`
-            : '';
-        return `<div class="nx-chat-error" id="${errId}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            <span>${delegateEscape(message)}</span>
-            ${retryBtn}
-        </div>`;
-    }
-
-    function bindRetry(container, onRetry) {
-        if (!container) return;
-        const btn = container.querySelector('.nx-chat-retry');
-        if (btn) btn.addEventListener('click', onRetry);
-    }
-
-    function typingCursor() {
-        return '<span class="nx-chat-typing-cursor" aria-hidden="true"></span>';
-    }
-
-    const NexusChat = {
-        version: CHAT_VERSION,
-        injectLibs: delegateInject,
-        renderMarkdown: delegateMarkdown,
-        escapeHtml: delegateEscape,
-        ChatController: ChatController,
-        createStreamingButton: createStreamingButton,
-        renderError: renderError,
-        bindRetry: bindRetry,
-        typingCursor: typingCursor,
-        normalizeToolStatus: normalizeToolStatus,
-        stripMarkdownForTts: stripMarkdownForTts,
+    window.NexusDialect = {
+        version: DIALECT_VERSION,
         routeRichEvent: routeRichEvent,
-        createStreamController: createStreamController,
-        fallbackRequest: fallbackRequest
+        normalizeToolStatus: normalizeToolStatus,
+        textEvents: TEXT_EVENTS
     };
-
-    window.NexusChat = NexusChat;
 })();
 
 /* ===== nexus-stop.js ===== */
@@ -4194,6 +4290,53 @@
 (function() {
     'use strict';
     window.NuxAiChatCore = {
+        /* ---------- nux-ai-chat 默认配置面（v2.103.0 自 helpers 剪切，400 行红线治理） ---------- */
+        defaultFeatures: {
+            stopButton: true,
+            streamFallback: true,
+            streamBlocks: true,
+            chatActions: true,
+            reasoningAuto: true,
+            metaStrip: false,
+            stopNote: true,
+            scrollToBottomButton: true,
+            smartScroll: true,
+            typingIndicator: true,
+            messageCopy: true,
+            aiTag: true,
+            timestamp: false,
+            keyboardAvoid: true,
+            richReasoning: true,
+            richTools: true,
+            richSubagents: false,
+            richReferences: true,
+            loadEarlier: true,
+            regenerate: 'local',
+            editResend: 'local',
+            voice: false,
+            speakButton: false,
+            attachments: false,
+            interrupts: true
+        },
+        defaultInput: {
+            enterToSend: true,
+            shiftEnterNewline: true,
+            autoResize: true,
+            maxLength: 4000,
+            rateLimit: 0,
+            checkComposing: true,
+            maxRows: 6,
+            voiceUrl: '',
+            voiceMaxSeconds: 60,
+            attachmentAccept: '',
+            attachmentMaxCount: 4,
+            attachmentMaxSizeMb: 10,
+            attachmentUpload: null
+        },
+        defaultRoles: {
+            user: { avatar: '🧑', label: '我' },
+            assistant: { avatar: '🤖', label: 'AI助手', aiTag: true }
+        },
         /* ---------- composer 附件纯函数族（v2.89.0 形态守恒） ---------- */
         attachmentFrom: function (file) {
             return {
@@ -4274,6 +4417,8 @@
                     if (out) {
                         m.stableHtml = out.stableHtml;
                         m.activeHtml = out.activeHtml;
+                        // v2.103.0：未闭合块位（fence/数学块流式中未闭合）供光标隐藏判定。
+                        m._streamUnclosed = !!out.unclosed;
                     }
                 });
             }

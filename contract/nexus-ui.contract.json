@@ -1,5 +1,5 @@
 {
- "version": "2.102.0",
+ "version": "2.103.0",
  "registryCount": 78,
  "components": [
   {
@@ -1508,6 +1508,8 @@
    "file": "js/nexus-ai-chat-core.js",
    "exports": {
     "NuxAiChatCore": [
+     "defaultInput",
+     "defaultRoles",
      "filterAttachmentFiles",
      "snapshotAttachments",
      "speakMessage",
@@ -1587,6 +1589,17 @@
      "popReturn",
      "stash",
      "take"
+    ]
+   }
+  },
+  {
+   "file": "js/nexus-dialect.js",
+   "exports": {
+    "NexusDialect": [
+     "normalizeToolStatus",
+     "routeRichEvent",
+     "textEvents",
+     "version"
     ]
    }
   },
@@ -1761,6 +1774,7 @@
   "thinking",
   "thinking_end",
   "thinking_start",
+  "token",
   "tool",
   "tool_executed",
   "tool_result",
