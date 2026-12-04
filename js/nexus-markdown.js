@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '1.3.0';
+    const VERSION = '1.4.0';
 
     // vendor 相对路径（无版本字面量）。绝对地址在运行时按「加载 nexus-all.js / nexus-markdown.js 的
     // script 标签 src」推导同版本 vendor 目录，避免服务器清旧版本目录后固定版本回退 404。
@@ -56,9 +56,8 @@
         'p', 'br', 'strong', 'em', 'code', 'pre', 'span',
         'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
         'ul', 'ol', 'li', 'blockquote', 'hr',
-        'table', 'thead', 'tbody', 'tr', 'th', 'td',
-        'a', 'img', 'div', 'del', 'sub', 'sup',
-        'details', 'summary', 'figure', 'figcaption',
+        'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a', 'img', 'div',
+        'del', 'sub', 'sup', 'details', 'summary', 'figure', 'figcaption',
         'kbd', 'samp', 'var', 'mark', 'input'
     ];
 
@@ -283,6 +282,9 @@
 
     function postProcess(container) {
         if (!container) return;
+        // v2.104.0：mermaid 渲染面委托 nexus-mermaid.js（懒依赖，缺席时代码块保持原样
+        // 走 hljs 展示不炸）。拦截后 pre 被容器替换，天然幂等。
+        if (window.NexusMermaid) window.NexusMermaid.attach(container);
         if (window.hljs) {
             container.querySelectorAll('pre code').forEach(block => {
                 if (block.dataset.nxHighlighted) return;
@@ -332,10 +334,7 @@
         postProcess(el);
     }
 
-    async function renderToAsync(element, text, options) {
-        await injectLibs();
-        renderTo(element, text, options);
-    }
+    async function renderToAsync(element, text, options) { await injectLibs(); renderTo(element, text, options); }
 
     function directive(options) {
         const opts = options || {};
@@ -377,6 +376,8 @@
         renderToAsync,
         escapeHtml: NexusUtils.escapeHtml,
         looksMath,
+        ensureMermaid: () => (window.NexusMermaid ? NexusMermaid.ensureMermaid() : Promise.reject(new Error('nexus-mermaid.js 未加载'))),
+        renderMermaid: (c, code) => (window.NexusMermaid ? NexusMermaid.renderMermaid(c, code) : undefined),
         postProcess,
         directive,
         install,

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mermaid 渲染面 e2e</title>
+<link rel="stylesheet" href="/css/nexus-markdown.css">
+<script src="/vendor/purify.min.js"></script>
+<script src="/js/nexus-utils.js"></script>
+<script>
+  /* stub mermaid（离线可控）：真 CDN 路径由发版后公网探针覆盖 */
+  window.__mmdRenderCalls = [];
+  window.mermaid = {
+    initialize: function (cfg) { window.__mmdCfg = cfg; },
+    render: function (id, code) {
+      window.__mmdRenderCalls.push({ id: id, code: code });
+      if (String(code).indexOf('FAILME') !== -1) {
+        return Promise.reject(new Error('syntax error in graph'));
+      }
+      return Promise.resolve({ svg: '<svg data-mmd="1" width="120" height="60"><text x="10" y="30">flow ' + id + '</text></svg>' });
+    }
+  };
+</script>
+<script src="/js/nexus-markdown.js"></script>
+<script src="/js/nexus-mermaid.js"></script>
+<style>body{font-family:system-ui;padding:24px;max-width:760px;margin:0 auto}</style>
+</head>
+<body>
+<div id="case1" class="nx-md"></div>
+<div id="case2" class="nx-md"></div>
+<div id="case3" class="nx-md"></div>
+<script>
+  const MD = window.NexusMarkdown;
+  const flow = ['graph TD', 'A[开始] --> B{判断}', 'B -->|是| C[结束]'].join('\n');
+  document.getElementById('case1').innerHTML =
+    '<pre><code class="language-mermaid">' + flow + '</code></pre>' +
+    '<pre><code class="language-js">const a = 1;</code></pre>';
+  document.getElementById('case2').innerHTML =
+    '<pre><code class="language-mermaid">graph TD\nFAILME --> X</code></pre>';
+  document.getElementById('case3').innerHTML =
+    '<pre><code>普通代码块无语言</code></pre>';
+  MD.postProcess(document.getElementById('case1'));
+  MD.postProcess(document.getElementById('case2'));
+  MD.postProcess(document.getElementById('case3'));
+  window.__report = function () {
+    const c1 = document.querySelector('#case1 .nx-md-mermaid');
+    const c2 = document.querySelector('#case2 .nx-md-mermaid');
+    return {
+      case1Ok: !!(c1 && c1.classList.contains('is-ok') && c1.querySelector('svg[data-mmd]')),
+      case1HljsUntouched: !!document.querySelector('#case1 pre code.language-js'),
+      case1MermaidCfg: window.__mmdCfg && window.__mmdCfg.flowchart && window.__mmdCfg.flowchart.htmlLabels === false,
+      case2Fail: !!(c2 && c2.classList.contains('is-fail') && c2.querySelector('pre code') && (c2.querySelector('pre code').textContent || '').indexOf('FAILME') !== -1),
+      case3Untouched: !document.querySelector('#case3 .nx-md-mermaid'),
+      renderCount: window.__mmdRenderCalls.length,
+      uniqueIds: window.__mmdRenderCalls.length === new Set(window.__mmdRenderCalls.map(r => r.id)).size
+    };
+  };
+</script>
+</body>
+</html>

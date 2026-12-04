@@ -327,3 +327,31 @@
         color: rgb(252, 165, 165);
     }
 }
+
+/* ---------- mermaid 渲染容器（v2.104.0，nexus-mermaid.js） ---------- */
+.nx-md .nx-md-mermaid,
+.nx-chat-content .nx-md-mermaid {
+    margin: 8px 0;
+    padding: 12px;
+    border: 1px solid var(--nx-border, rgba(0, 0, 0, 0.08));
+    border-radius: 10px;
+    background: var(--nx-bg-surface, #fff);
+    overflow-x: auto;
+    text-align: center;
+}
+.nx-md .nx-md-mermaid svg,
+.nx-chat-content .nx-md-mermaid svg {
+    max-width: 100%;
+    height: auto;
+}
+.nx-md .nx-md-mermaid.is-fail,
+.nx-chat-content .nx-md-mermaid.is-fail {
+    text-align: left;
+    background: var(--nx-bg-muted, #f1f5f9);
+}
+.nx-md .nx-md-mermaid.is-fail pre,
+.nx-chat-content .nx-md-mermaid.is-fail pre {
+    margin: 0;
+    background: transparent;
+    padding: 0;
+}
