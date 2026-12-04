@@ -89,3 +89,8 @@ padding:0 4px;border-radius:999px;background:var(--nx-danger,#ef4444);color:#fff
 font-size:11px;font-weight:700;line-height:17px;text-align:center;
 box-shadow:0 0 0 2px var(--nx-bg-card,#fff);}
 .nxfb-newecho{color:var(--nx-primary,#6366f1);font-weight:700;}
+.nxfb-tip{position:absolute;bottom:calc(100% + 10px);right:0;white-space:nowrap;
+border:0;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;
+background:var(--nx-danger,#ef4444);color:#fff;cursor:pointer;
+box-shadow:0 4px 14px rgba(15,23,42,.18);animation:nxfb-tip-in .25s ease-out;}
+@keyframes nxfb-tip-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}

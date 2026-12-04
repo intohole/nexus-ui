@@ -19,7 +19,19 @@
         CLOSED: { label: '已关闭', cls: 'nxfb-tag--muted' }
     };
 
-    var state = { failures: 0, type: 'bug', ctx: true, tab: 'compose', open: false, lastFocus: null, unreadEcho: 0 };
+    var state = { failures: 0, type: 'bug', ctx: true, tab: 'compose', open: false, lastFocus: null, unreadEcho: 0, tipShown: false };
+
+    /* ---------- 行为埋点（r14：曝光/展开/提交/回音点击四步漏斗，聚合计数无 PII） ---------- */
+    function track(event) {
+        try {
+            fetch(H.API_BASE + '/api/v1/public/float-metrics', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ event: event }),
+                keepalive: true
+            }).catch(function() {});
+        } catch (e) {}
+    }
 
     /* ---------- DOM ---------- */
     function el(tag, cls, html) {
@@ -53,6 +65,7 @@
         root.appendChild(btn);
         document.body.appendChild(root);
         avoidCollisions(root);
+        track('float_impression');
         refreshEchoBadge();
     }
 
@@ -73,10 +86,34 @@
             }
             badge.textContent = state.unreadEcho > 9 ? '9+' : String(state.unreadEcho);
             btn.setAttribute('aria-label', '反馈（有 ' + state.unreadEcho + ' 条新回音）');
+            maybeShowEchoTip(btn);
         } else if (badge) {
             badge.remove();
             btn.setAttribute('aria-label', '提交反馈');
         }
+    }
+
+    /* ---------- 回音到场闪现（r14：徽标之外的一次性气泡，会话级只闪一次） ---------- */
+    function maybeShowEchoTip(btn) {
+        if (state.tipShown) return;
+        try {
+            if (sessionStorage.getItem('nux_fb_echo_tip') === '1') { state.tipShown = true; return; }
+            sessionStorage.setItem('nux_fb_echo_tip', '1');
+        } catch (e) {}
+        state.tipShown = true;
+        var root = document.getElementById(ROOT_ID);
+        if (!root) return;
+        var tip = el('button', 'nxfb-tip',
+            '有 ' + state.unreadEcho + ' 条官方回音');
+        tip.type = 'button';
+        tip.setAttribute('aria-label', '查看新回音');
+        tip.addEventListener('click', function() {
+            openPanel();
+        });
+        root.appendChild(tip);
+        setTimeout(function() {
+            if (tip.parentNode) tip.parentNode.removeChild(tip);
+        }, 8000);
     }
 
     function refreshEchoBadge() {
@@ -113,7 +150,11 @@
         state.lastFocus = document.activeElement;
         state.tab = 'compose';
         state.failures = 0;
-        if (state.unreadEcho > 0) clearEchoBadge();
+        track('float_open');
+        if (state.unreadEcho > 0) {
+            track('float_echo_click');
+            clearEchoBadge();
+        }
 
         var mask = el('div', 'nxfb-mask');
         mask.id = ROOT_ID + '-mask';
@@ -237,6 +278,7 @@
             send.disabled = true;
             err.style.display = 'none';
             H.submitFeedback(content, { type: state.type, withCtx: state.ctx }).then(function(fb) {
+                track('float_submit_ok');
                 renderSuccess(fb);
             }).catch(function(exc) {
                 send.disabled = false;
