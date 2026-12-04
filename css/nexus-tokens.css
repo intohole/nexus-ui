@@ -111,6 +111,7 @@
 
 :root {
   --nx-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --nx-font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
   --nx-font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, "PingFang SC", "Microsoft YaHei", monospace;
   --nx-text-xs: 0.75rem;
   --nx-text-sm: 0.875rem;
