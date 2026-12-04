@@ -1,5 +1,5 @@
 {
- "version": "2.103.0",
+ "version": "2.104.0",
  "registryCount": 78,
  "components": [
   {
@@ -1290,7 +1290,8 @@
     "label": "String",
     "subtext": "String",
     "trend": "Number",
-    "color": "String"
+    "color": "String",
+    "active": "Boolean"
    },
    "emits": [],
    "statics": [],

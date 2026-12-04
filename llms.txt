@@ -311,7 +311,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-settings-drawer | NuxSettingsDrawer | modelValue, sections, activeKey, title, appName, appIcon, hashPrefix | update:modelValue, update:activeKey, navigate, close |
 | nux-side-panel | NuxSidePanel | brandIcon, brandImg, brandName, actionLabel, actionIcon, actionDisabled, tabs, activeTab, items, itemKey, titleField, itemMeta, activeKey, statusField, removable, loading, skeleton, groupByDate, dateField, groupToday, groupYesterday, groupEarlier, searchable, searchPlaceholder, searchMin, emptyIcon, emptyTitle, emptyText, personalTitle, personalItems, userName, width, drawerWidth, breakpoint, layout, open, ariaLabel | action, brand, select, remove, personal, update:open, update:activeTab |
 | nux-skeleton | NuxSkeleton | loading, rows, avatar, variant, cards, ariaLabel, preset | — |
-| nux-stat-card | NuxStatCard | icon, value, label, subtext, trend, color | — |
+| nux-stat-card | NuxStatCard | icon, value, label, subtext, trend, color, active | — |
 | nux-subagent-track | NuxSubagentTrack | items, activities | — |
 | nux-swipe-actions | NuxSwipeActions | leftActions, rightActions, disabled | action |
 | nux-switch | NuxSwitch | modelValue, label, description, ariaLabel, disabled | update:modelValue, change |

@@ -118,6 +118,7 @@
 
 :root {
   --nx-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --nx-font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", serif;
   --nx-font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, "PingFang SC", "Microsoft YaHei", monospace;
   --nx-text-xs: 0.75rem;
   --nx-text-sm: 0.875rem;
@@ -2404,7 +2405,7 @@ box-shadow:0 0 0 2px var(--nx-bg-card,#fff);}
   position: relative;
   overflow: hidden;
 }
-.nux-stat-icon { font-size: 28px; line-height: 1; flex-shrink: 0; }
+.nux-stat-icon { font-size: 28px; line-height: 1; flex-shrink: 0; color: var(--stat-color, inherit); }
 .nux-stat-body { flex: 1; min-width: 0; }
 .nux-stat-value {
   font-size: var(--nx-text-2xl);
@@ -2418,6 +2419,10 @@ box-shadow:0 0 0 2px var(--nx-bg-card,#fff);}
 .nux-stat-trend { font-size: var(--nx-text-sm); font-weight: 600; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .nux-stat-trend-up { color: var(--nx-success); }
 .nux-stat-trend-down { color: var(--nx-danger); }
+.nux-stat-card--clickable { cursor: pointer; transition: border-color var(--nx-transition-fast), box-shadow var(--nx-transition-fast), transform var(--nx-transition-fast); }
+.nux-stat-card--clickable:hover { border-color: rgba(var(--app-accent-rgb), 0.45); box-shadow: var(--nx-shadow-sm, 0 2px 8px rgba(0,0,0,0.06)); }
+.nux-stat-card--active { border-color: var(--app-accent); box-shadow: 0 0 0 1px var(--app-accent), var(--nx-shadow-sm, 0 2px 8px rgba(0,0,0,0.06)); }
+.nux-stat-card--active .nux-stat-icon { color: var(--app-accent); }
 
 .nux-tab-group {
   display: flex;
@@ -4003,9 +4008,12 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
 .nux-btn--danger:hover:not(:disabled) { opacity: 0.9; }
 .nux-btn--success { background: var(--nx-success); color: var(--nx-text-on-accent); border-color: var(--nx-success); }
 .nux-btn--success:hover:not(:disabled) { opacity: 0.9; }
+.nux-btn--info { background: var(--nx-info); color: var(--nx-text-on-accent); border-color: var(--nx-info); }
+.nux-btn--info:hover:not(:disabled) { opacity: 0.9; }
 .nux-btn--text { background: transparent; color: var(--app-accent); padding-left: var(--nx-space-2); padding-right: var(--nx-space-2); }
 .nux-btn--text:hover:not(:disabled) { background: rgba(var(--app-accent-rgb), 0.08); }
 
+.nux-btn--xs { padding: 2px var(--nx-space-2); min-height: 24px; font-size: var(--nx-text-xs); line-height: 1.2; }
 .nux-btn--sm { padding: 4px var(--nx-space-3); min-height: 30px; font-size: var(--nx-text-xs); }
 .nux-btn--lg { padding: 12px var(--nx-space-6); min-height: 46px; font-size: var(--nx-text-base); }
 .nux-btn--block { display: flex; width: 100%; }

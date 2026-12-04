@@ -57,6 +57,11 @@ KNOWN_EXCEPTIONS: dict[str, str] = {
     "codeBlock/app/static/js/science-three.js#intersection-observer": "v2.102.0 发版窗登记：codeBlock 科学实验室 3D 化批1（11-30 60f4e6a 在产）canvas 渲染观察器，非本轮产物；codeBlock 3D 实验族有自己的生命周期管理形态（codeblock-science-3d 系列轮在推进），由该线统一收归后摘牌",
     "tutorCrew/static/js/views.js#clipboard": "v2.102.0 发版窗登记：tutorCrew 五面升级轮（12-01 9a0d9ca 台账在飞收口）views 复制链，非本轮产物；与 NexusUtils.copyText 语义对表后由 tutorCrew 线直替摘牌",
     "tutorCrew/static/js/views.js#exec-command-copy": "同上 views.js#clipboard 手搓回退腿，触发条件同条",
+    "sharpen/static/js/app.js#clipboard": "v2.104.0 发版窗登记：sharpen 技港板卡 copyInstall（npx 安装命令复制+telemetry 上报+静默降级走详情页复制，12-04 5b529ec 上产新仓），两仓并行在写（14:0x 盘点在案）勿代动；与 NexusUtils.copyToClipboard 等价可直替，留 sharpen 线复制族统一收归后摘牌",
+    "sharpen/static/js/skill.js#clipboard": "同上 sharpen#app.js：详情页复制+telemetry+失败提示手动选择文本（用户指引文案语义），触发条件同条",
+    "tutorCrew/static/js/api.js#sse-reader": "v2.104.0 发版窗登记：tutorCrew AG-UI 流通道自实现 SSE pump（fetch+getReader+decoder 累积，12-04 14:09 活跃 WIP 在案勿代动），resp 消费链与 NexusStream 原语匹配度需 tutorCrew 线自查后收归，非本轮产物",
+    "tutorCrew/static/js/views_home.js#clipboard": "v2.104.0 发版窗登记：tutorCrew 分享课程 copyLink（clipboard API 探测+execCommand 回退+失败降级直接展示链接原文 SR_NOTIFY），与 views.js#clipboard 既有例外（v2.102.0 登记）同族不同文件；两仓并行在写勿代动，留 tutorCrew 线复制族统一收归后摘牌",
+    "tutorCrew/static/js/views_home.js#exec-command-copy": "同上 views_home.js#clipboard 手搓回退腿，触发条件同条",
 }
 
 RULES = [

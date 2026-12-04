@@ -44,7 +44,6 @@
             const cols = this.columns();
             const wrapStyle = this.maxHeight ? { 'max-height': normSize(this.maxHeight) } : {};
             const thCells = cols.map(c => h('th', {
-                class: { 'nux-table-th': true, 'nux-table-col--fixed-right': c.fixed === 'right' },
                 class: { 'nux-table-th': true, 'nux-table-col--fixed-right': c.fixed === 'right', [c.cellClass]: !!c.cellClass },
                 style: this.cellStyle(c),
                 scope: 'col'

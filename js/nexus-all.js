@@ -3750,11 +3750,12 @@
     window.NexusChat = NexusChat;
 
     // v2.103.0：散引兜底——语义路由已迁 nexus-dialect.js，聚合包（nexus-all.js）必载；
-    // 直引 nexus-chat.js 的一方经同目录自动补载，加载失败时退化为无富事件面（正文/停止不受影响）。
+    // 直引 nexus-chat.js / nexus-all.js 的一方经同目录自动补载，加载失败时退化为无富事件面（正文/停止不受影响）。
+    // v2.104.0：base 剥离正则补 nexus-all.js 形（原仅 nexus-chat.js，直引聚合包一方拼出 nexus-all.jsnexus-dialect.js 畸形 URL 404）。
     (function ensureDialect() {
         if (window.NexusDialect) return;
         if (typeof document === 'undefined' || !document.currentScript) return;
-        const base = String(document.currentScript.src || '').replace(/nexus-chat\.js.*$/, '');
+        const base = String(document.currentScript.src || '').replace(/nexus-(?:chat|all)\.js.*$/, '');
         if (!base) return;
         const s = document.createElement('script');
         s.src = base + 'nexus-dialect.js';
@@ -9064,7 +9065,9 @@ try {
         emits: ['primary', 'secondary'],
         template: `
             <div class="nx-empty-state" role="status" aria-live="polite">
-                <i v-if="icon" aria-hidden="true">{{ icon }}</i>
+                <slot name="icon">
+                    <i v-if="icon" aria-hidden="true">{{ icon }}</i>
+                </slot>
                 <h3>{{ title }}</h3>
                 <p v-if="description">{{ description }}</p>
                 <div v-if="hint" class="nx-empty-hint">{{ hint }}</div>

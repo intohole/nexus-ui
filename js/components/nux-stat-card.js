@@ -7,9 +7,16 @@
             label: { type: String, default: '' },
             subtext: { type: String, default: '' },
             trend: { type: Number, default: 0 },
-            color: { type: String, default: '' }
+            color: { type: String, default: '' },
+            // v2.104.0：可点击/选中态（点击过滤器卡场景）；@click 走 attrs 透传本就可用，
+            // clickable 只追加 hover/焦点 affordance，active 提供选中样式钩子
+            clickable: { type: Boolean, default: false },
+            active: { type: Boolean, default: false }
         },
         computed: {
+            isFaIcon() {
+                return this.icon.indexOf('fa ') === 0 || this.icon === 'fa';
+            },
             trendClass() {
                 return this.trend > 0 ? 'nux-stat-trend-up' : this.trend < 0 ? 'nux-stat-trend-down' : '';
             },
@@ -55,8 +62,11 @@
             }
         },
         template: `
-            <div class="nx-card nux-stat-card" :style="color ? '--stat-color: ' + color : ''">
-                <div class="nux-stat-icon" v-if="icon">{{ icon }}</div>
+            <div class="nx-card nux-stat-card" :class="{ 'nux-stat-card--clickable': clickable, 'nux-stat-card--active': active }" :style="[color ? '--stat-color: ' + color : '', active ? '--stat-color: var(--nx-primary, var(--app-accent))' : '']" :tabindex="clickable ? 0 : undefined">
+                <div class="nux-stat-icon" v-if="icon">
+                    <i v-if="isFaIcon" :class="icon" aria-hidden="true"></i>
+                    <template v-else>{{ icon }}</template>
+                </div>
                 <div class="nux-stat-body">
                     <div class="nux-stat-value">{{ display }}</div>
                     <div class="nux-stat-label" v-if="label">{{ label }}</div>

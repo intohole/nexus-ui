@@ -83,7 +83,7 @@
   position: relative;
   overflow: hidden;
 }
-.nux-stat-icon { font-size: 28px; line-height: 1; flex-shrink: 0; }
+.nux-stat-icon { font-size: 28px; line-height: 1; flex-shrink: 0; color: var(--stat-color, inherit); }
 .nux-stat-body { flex: 1; min-width: 0; }
 .nux-stat-value {
   font-size: var(--nx-text-2xl);
@@ -97,6 +97,10 @@
 .nux-stat-trend { font-size: var(--nx-text-sm); font-weight: 600; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .nux-stat-trend-up { color: var(--nx-success); }
 .nux-stat-trend-down { color: var(--nx-danger); }
+.nux-stat-card--clickable { cursor: pointer; transition: border-color var(--nx-transition-fast), box-shadow var(--nx-transition-fast), transform var(--nx-transition-fast); }
+.nux-stat-card--clickable:hover { border-color: rgba(var(--app-accent-rgb), 0.45); box-shadow: var(--nx-shadow-sm, 0 2px 8px rgba(0,0,0,0.06)); }
+.nux-stat-card--active { border-color: var(--app-accent); box-shadow: 0 0 0 1px var(--app-accent), var(--nx-shadow-sm, 0 2px 8px rgba(0,0,0,0.06)); }
+.nux-stat-card--active .nux-stat-icon { color: var(--app-accent); }
 
 .nux-tab-group {
   display: flex;

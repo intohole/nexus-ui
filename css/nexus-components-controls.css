@@ -30,9 +30,12 @@
 .nux-btn--danger:hover:not(:disabled) { opacity: 0.9; }
 .nux-btn--success { background: var(--nx-success); color: var(--nx-text-on-accent); border-color: var(--nx-success); }
 .nux-btn--success:hover:not(:disabled) { opacity: 0.9; }
+.nux-btn--info { background: var(--nx-info); color: var(--nx-text-on-accent); border-color: var(--nx-info); }
+.nux-btn--info:hover:not(:disabled) { opacity: 0.9; }
 .nux-btn--text { background: transparent; color: var(--app-accent); padding-left: var(--nx-space-2); padding-right: var(--nx-space-2); }
 .nux-btn--text:hover:not(:disabled) { background: rgba(var(--app-accent-rgb), 0.08); }
 
+.nux-btn--xs { padding: 2px var(--nx-space-2); min-height: 24px; font-size: var(--nx-text-xs); line-height: 1.2; }
 .nux-btn--sm { padding: 4px var(--nx-space-3); min-height: 30px; font-size: var(--nx-text-xs); }
 .nux-btn--lg { padding: 12px var(--nx-space-6); min-height: 46px; font-size: var(--nx-text-base); }
 .nux-btn--block { display: flex; width: 100%; }
