@@ -10,16 +10,16 @@
 .nc-qhint{font-weight:400;color:var(--nx-text-muted,#94a3b8)}
 .nc-opts{display:flex;flex-wrap:wrap;gap:8px}
 .nc-chip{border:1px solid var(--nx-border,rgba(0,0,0,.08));background:var(--nx-bg-surface,#fff);color:var(--nx-text-heading,#0f172a);border-radius:var(--nx-radius-full,999px);padding:6px 13px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s,background .15s,color .15s}
-.nc-chip:hover{border-color:var(--app-accent,#6366f1);color:var(--app-accent,#6366f1)}
-.nc-chip[aria-pressed="true"]{border-color:var(--app-accent,#6366f1);background:rgba(var(--app-accent-rgb,99,102,241),.08);color:var(--app-accent,#6366f1)}
-.nc-reco{font-size:11px;line-height:1;color:var(--app-accent,#6366f1);background:rgba(var(--app-accent-rgb,99,102,241),.12);border-radius:var(--nx-radius-full,999px);padding:2px 6px}
+.nc-chip:hover{border-color:var(--app-accent,#0f766e);color:var(--app-accent,#0f766e)}
+.nc-chip[aria-pressed="true"]{border-color:var(--app-accent,#0f766e);background:rgba(var(--app-accent-rgb,15,118,110),.08);color:var(--app-accent,#0f766e)}
+.nc-reco{font-size:11px;line-height:1;color:var(--app-accent,#0f766e);background:rgba(var(--app-accent-rgb,15,118,110),.12);border-radius:var(--nx-radius-full,999px);padding:2px 6px}
 .nc-input{border:1px solid var(--nx-border,rgba(0,0,0,.08));border-radius:var(--nx-radius-sm,8px);background:var(--nx-bg-surface,#fff);padding:8px 12px;font-size:13px;color:var(--nx-text-heading,#0f172a);width:100%;box-sizing:border-box}
 .nc-input::placeholder{color:var(--nx-text-muted,#94a3b8)}
-.nc-input:focus{outline:none;border-color:var(--app-accent,#6366f1)}
+.nc-input:focus{outline:none;border-color:var(--app-accent,#0f766e)}
 .nc-actions{display:flex;gap:8px;align-items:center}
 .nc-btn{border-radius:var(--nx-radius-sm,8px);padding:8px 16px;font-size:13px;cursor:pointer;border:1px solid transparent}
 .nc-btn:disabled{opacity:.5;cursor:default}
-.nc-primary{background:var(--app-accent,#6366f1);color:var(--nx-text-on-accent,#fff);font-weight:600}
+.nc-primary{background:var(--app-accent,#0f766e);color:var(--nx-text-on-accent,#fff);font-weight:600}
 .nc-skip{background:var(--nx-bg-surface,#fff);color:var(--nx-text-muted,#94a3b8);border-color:var(--nx-border,rgba(0,0,0,.08))}
 .nc-skip:hover{color:var(--nx-text-heading,#0f172a);border-color:var(--nx-border-hover,rgba(0,0,0,.15))}
 @media(hover:none) and (pointer:coarse){.nc-chip{min-height:44px}.nc-btn{min-height:44px}}

@@ -150,7 +150,7 @@ a:hover { color: var(--app-accent-hover); }
 
 /* ===== 可访问性质量地板（全端生效） ===== */
 :focus-visible {
-  outline: 2px solid rgba(var(--app-accent-rgb, 99, 102, 241), 0.6);
+  outline: 2px solid rgba(var(--app-accent-rgb, 15, 118, 110), 0.6);
   outline-offset: 2px;
 }
 

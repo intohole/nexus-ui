@@ -17,7 +17,7 @@
         { icon: 'fas fa-users', title: '小队协作', desc: '组队挑战互相督促' },
         { icon: 'fas fa-trophy', title: '排行榜', desc: '排行激励持续坚持' }
       ],
-      promises: PROMISES, version: '1.0.0', accent: '#8B5CF6', accentHover: '#7C3AED'
+      promises: PROMISES, version: '1.0.0', accent: '#4d7c0f', accentHover: '#65a30d'
     },
     onenote: {
       home: '/onenote/', appName: '拾光', appIcon: '📖', slogan: '生活剖析笔记',
@@ -29,7 +29,7 @@
         { icon: 'fas fa-chart-pie', title: '概览分析', desc: '开销健康情绪可视化' },
         { icon: 'fas fa-bell', title: '智能提醒', desc: '重要事项智能提醒' }
       ],
-      promises: PROMISES, version: '1.0.0', accent: '#8b5cf6', accentHover: '#a78bfa'
+      promises: PROMISES, version: '1.0.0', accent: '#0d9488', accentHover: '#14b8a6'
     },
     wisepath: {
       home: '/wisepath/', appName: '智途志愿', appIcon: '🎓', slogan: '选对路，比不浪费分更重要',
@@ -125,7 +125,7 @@
         { icon: 'fas fa-user-tie', title: '面试培训', desc: 'AI模拟面试与反馈' },
         { icon: 'fas fa-bell', title: '工作订阅', desc: '智能推荐匹配职位' }
       ],
-      promises: PROMISES, version: '1.0.0', accent: '#6366f1', accentHover: '#818cf8'
+      promises: PROMISES, version: '1.0.0', accent: '#2F56A7', accentHover: '#7D9BD4'
     },
     geniusstudent: {
       home: '/geniusstudent/', appName: '天才学伴', appIcon: '📚', slogan: '懂孩子的 AI 学习伙伴',
@@ -173,7 +173,7 @@
         { icon: 'fas fa-folder', title: '提示词库', desc: '管理与复用提示词' },
         { icon: 'fas fa-balance-scale', title: '效果对比', desc: '优化前后效果对比' }
       ],
-      promises: PROMISES, version: '1.0.0', accent: '#4f46e5', accentHover: '#6366f1'
+      promises: PROMISES, version: '1.0.0', accent: '#0f766e', accentHover: '#0d9488'
     },
     codeblock: {
       home: '/codeblock/', appName: '编程学伴', appIcon: '🧩', slogan: '点亮每一颗好奇心',

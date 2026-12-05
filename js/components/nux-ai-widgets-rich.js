@@ -10,13 +10,13 @@
             '.nxw-field-label em{color:var(--nx-danger,#ef4444);font-style:normal;margin-left:2px}',
             '.nxw-field-input{border:1px solid var(--nx-border,rgba(0,0,0,.08));border-radius:var(--nx-radius-sm,8px);background:var(--nx-bg-surface,#fff);padding:7px 10px;font-size:13px;color:var(--nx-text-heading,#0f172a);font-family:inherit;width:100%;box-sizing:border-box;transition:border-color var(--nx-transition-fast,150ms),box-shadow var(--nx-transition-fast,150ms)}',
             '.nxw-field-input::placeholder{color:var(--nx-text-muted,#94a3b8)}',
-            '.nxw-field-input:focus{outline:none;border-color:var(--app-accent,#6366f1);box-shadow:0 0 0 3px rgba(var(--app-accent-rgb,99,102,241),.14)}',
+            '.nxw-field-input:focus{outline:none;border-color:var(--app-accent,#0f766e);box-shadow:0 0 0 3px rgba(var(--app-accent-rgb,15,118,110),.14)}',
             '.nxw-field-input:disabled{opacity:.5}',
             '.nxw-field-hint{font-size:11px;color:var(--nx-text-muted,#94a3b8);line-height:1.5}',
             '.nxw-switch-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--nx-text-body,#334155)}',
             '.nxw-switch{width:40px;height:22px;border-radius:var(--nx-radius-full,999px);border:1px solid var(--nx-border,rgba(0,0,0,.08));background:var(--nx-bg-muted,#f1f5f9);position:relative;cursor:pointer;flex:0 0 40px;padding:0;transition:background .18s,border-color .18s}',
             '.nxw-switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--nx-bg-surface,#fff);box-shadow:var(--nx-shadow-sm,0 1px 3px rgba(0,0,0,.08));transition:left .18s}',
-            '.nxw-switch.is-on{background:var(--app-accent,#6366f1);border-color:var(--app-accent,#6366f1)}',
+            '.nxw-switch.is-on{background:var(--app-accent,#0f766e);border-color:var(--app-accent,#0f766e)}',
             '.nxw-switch.is-on::after{left:20px}',
             '.nxw-ghost{background:var(--nx-bg-surface,#fff);color:var(--nx-text-muted,#94a3b8);border:1px solid var(--nx-border,rgba(0,0,0,.08));border-radius:var(--nx-radius-sm,8px);padding:7px 16px;font-size:12px;font-weight:500;cursor:pointer;transition:color var(--nx-transition-fast,150ms),border-color var(--nx-transition-fast,150ms),background var(--nx-transition-fast,150ms)}',
             '.nxw-ghost:hover{color:var(--nx-text-heading,#0f172a);border-color:var(--nx-border-hover,rgba(0,0,0,.15));background:var(--nx-bg-hover,#f1f5f9)}',
@@ -31,7 +31,7 @@
             '.nxw-cf-detail{font-size:12px;color:var(--nx-text-body,#334155);margin-top:4px;line-height:1.55}',
             '.nxw-cf-items{list-style:none;margin:8px 0 0;padding:8px 10px;background:var(--nx-bg-muted,#f1f5f9);border-radius:var(--nx-radius-sm,8px);font-size:12px;color:var(--nx-text-body,#334155);display:flex;flex-direction:column;gap:4px;max-height:170px;overflow:auto;font-variant-numeric:tabular-nums}',
             '.nxw-cf-warn{margin-top:8px;font-size:11px;color:var(--nx-danger,#ef4444);background:rgba(var(--nx-danger-rgb,239,68,68),.08);border-radius:var(--nx-radius-sm,8px);padding:6px 10px;line-height:1.5}',
-            '.nxw-field-input:focus-visible,.nxw-switch:focus-visible,.nxw-ghost:focus-visible,.nxw-danger:focus-visible{outline:none;border-color:var(--app-accent,#6366f1);box-shadow:0 0 0 3px rgba(var(--app-accent-rgb,99,102,241),.18)}',
+            '.nxw-field-input:focus-visible,.nxw-switch:focus-visible,.nxw-ghost:focus-visible,.nxw-danger:focus-visible{outline:none;border-color:var(--app-accent,#0f766e);box-shadow:0 0 0 3px rgba(var(--app-accent-rgb,15,118,110),.18)}',
             '@media(hover:none) and (pointer:coarse){.nxw-field-input{min-height:44px}.nxw-ghost{min-height:44px}.nxw-danger{min-height:44px}.nxw-switch{min-width:44px;min-height:28px}}'
         ]);
     }
@@ -63,14 +63,14 @@
         }
         return ECHARTS_FALLBACK_URL;
     }
-    const PALETTE_REST = ['#38bdf8', '#14b8a6', '#f59e0b', '#818cf8', '#94a3b8'];
+    const PALETTE_REST = ['#38bdf8', '#14b8a6', '#f59e0b', '#0d9488', '#94a3b8'];
     let echartsPromise = null;
 
     function themeColors() {
         const cs = getComputedStyle(document.documentElement);
         const v = (n, fb) => { const s = cs.getPropertyValue(n).trim(); return s || fb; };
         return {
-            accent: v('--app-accent', '#6366f1'),
+            accent: v('--app-accent', '#0f766e'),
             border: v('--nx-border-hover', 'rgba(0, 0, 0, 0.15)'),
             split: v('--nx-bg-muted', '#f1f5f9'),
             label: v('--nx-text-secondary', '#64748b'),

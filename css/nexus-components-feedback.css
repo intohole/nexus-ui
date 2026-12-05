@@ -595,7 +595,7 @@
 }
 .nux-selection-count {
   font-size: 14px; font-weight: 700;
-  color: var(--app-accent, #6366f1); white-space: nowrap;
+  color: var(--app-accent, #0f766e); white-space: nowrap;
 }
 .nux-selection-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .nux-selection-clear {
@@ -624,8 +624,8 @@
 .nx-ai-badge-sm { font-size: 0.6875rem; padding: 2px 6px; }
 .nx-ai-badge-md { font-size: 0.75rem; padding: 3px 8px; }
 .nx-ai-badge[data-tone="accent"] {
-  background: var(--nx-accent-soft, rgba(79, 70, 229, 0.1));
-  color: var(--nx-accent, rgb(79, 70, 229));
+  background: var(--nx-accent-soft, rgba(15, 118, 110, 0.1));
+  color: var(--nx-accent, rgb(15, 118, 110));
 }
 .nx-ai-badge[data-tone="slate"] {
   background: var(--nx-border, rgba(100, 116, 139, 0.14));

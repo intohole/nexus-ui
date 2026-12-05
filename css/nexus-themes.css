@@ -17,9 +17,9 @@
 
 /* ===== AI 产品线 ===== */
 
-/* promptGenius — AI Prompt优化 — 深靛蓝（AI工具的专业感） */
-.app-prompt { --app-accent: #4f46e5; --app-accent-rgb: 79, 70, 229; --app-accent-hover: #6366f1; --app-accent-strong: #4338ca; --app-name: "PromptGenius"; }
-[data-theme="dark"] .app-prompt { --app-accent: #8192fa; --app-accent-rgb: 129, 146, 250; --app-accent-hover: #a5b4fc; --app-accent-strong: #a5b4fc; --app-accent-contrast: #0f172a; }
+/* promptGenius — AI Prompt优化 — 深青（工具的专业感；2026-12-06 去 AI 色轮对齐仓内品牌相，白字按钮 5.5:1） */
+.app-prompt { --app-accent: #0f766e; --app-accent-rgb: 15, 118, 110; --app-accent-hover: #0d9488; --app-accent-strong: #115e59; --app-name: "PromptGenius"; }
+[data-theme="dark"] .app-prompt { --app-accent: #2dd4bf; --app-accent-rgb: 45, 212, 191; --app-accent-hover: #5eead4; --app-accent-strong: #5eead4; --app-accent-contrast: #0f172a; }
 
 /* promptManager — AI Prompt管理中间件 — 专业蓝（基础设施的可靠感） */
 .app-prompt-manager { --app-accent: #2563eb; --app-accent-rgb: 37, 99, 235; --app-accent-hover: #3b82f6; --app-accent-strong: #1d4ed8; --app-name: "Prompt工坊"; }
@@ -97,9 +97,9 @@
 
 /* ===== 基础设施 ===== */
 
-/* usercenter — 用户中心 — 靛蓝（认证/安全的权威感，区别于紫罗兰） */
-.app-usercenter { --app-accent: #6366f1; --app-accent-rgb: 99, 102, 241; --app-accent-hover: #818cf8; --app-accent-strong: #4f46e5; --app-name: "用户中心"; }
-[data-theme="dark"] .app-usercenter { --app-accent: #8192fa; --app-accent-rgb: 129, 146, 250; --app-accent-hover: #a5b4fc; --app-accent-strong: #a5b4fc; --app-accent-contrast: #0f172a; }
+/* usercenter — 用户中心 — 灰蓝（认证/安全的可靠感；2026-12-06 去 AI 色轮对齐仓内品牌相，白字按钮 5.5:1） */
+.app-usercenter { --app-accent: #2f6f8f; --app-accent-rgb: 47, 111, 143; --app-accent-hover: #3d85a3; --app-accent-strong: #24566b; --app-name: "用户中心"; }
+[data-theme="dark"] .app-usercenter { --app-accent: #8fb7cc; --app-accent-rgb: 143, 183, 204; --app-accent-hover: #a9cbd9; --app-accent-strong: #a9cbd9; --app-accent-contrast: #0f172a; }
 
 /* goldenFish — 闲鱼助手 — 金鱼橙（品牌主色，白字对比 5.2:1，暖橙 × 石板蓝灰互补） */
 .app-golden-fish { --app-accent: #c2410c; --app-accent-rgb: 194, 65, 12; --app-accent-hover: #9a3412; --app-accent-strong: #9a3412; --app-name: "GoldenFish"; }

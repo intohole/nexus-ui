@@ -41,8 +41,8 @@
     const DEFAULT_ECOSYSTEM = [
         { name: '智途志愿', desc: '志愿评估', color: '#059669' },
         { name: '天才学伴', desc: '学习成长', color: '#0891b2' },
-        { name: '跃职', desc: 'AI简历', color: '#6366f1' },
-        { name: '拾光', desc: '生活笔记', color: '#8b5cf6' },
+        { name: '跃职', desc: 'AI简历', color: '#0f766e' },
+        { name: '拾光', desc: '生活笔记', color: '#0f766e' },
         { name: '墨韵创作', desc: '小说创作', color: '#228FBD' },
         { name: '宠康管家', desc: '宠物健康', color: '#ec4899' },
         { name: '编程学伴', desc: '少儿编程', color: '#f97316' },
@@ -84,7 +84,7 @@
         },
         setup(props) {
             const ecoApps = Vue.ref(props.ecosystem);
-            const ECO_PALETTE = ['#6366f1', '#0891b2', '#059669', '#d97706', '#ec4899', '#0d9488', '#1d4ed8', '#8b5cf6'];
+            const ECO_PALETTE = ['#0f766e', '#0891b2', '#059669', '#d97706', '#ec4899', '#0d9488', '#1d4ed8', '#0f766e'];
             function colorOf(name) {
                 let h = 0;
                 for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

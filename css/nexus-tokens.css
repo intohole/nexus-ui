@@ -1,7 +1,8 @@
 :root {
-  --app-accent: #6366f1;
-  --app-accent-rgb: 99, 102, 241;
-  --app-accent-hover: #818cf8;
+  --app-accent: #0f766e;
+  --app-accent-rgb: 15, 118, 110;
+  --app-accent-hover: #0d9488;
+  --app-accent-strong: #115e59;
   --app-accent-contrast: #ffffff;
   --app-name: "App";
 }
@@ -24,7 +25,7 @@
   --nx-text-accent: var(--app-accent-strong, var(--app-accent));
   --nx-text-on-accent: var(--app-accent-contrast, #ffffff);
 
-  --nx-primary: var(--app-accent, #6366f1);
+  --nx-primary: var(--app-accent, #0f766e);
 
   --nx-success: #10b981;
   --nx-warning: #f59e0b;
@@ -60,7 +61,6 @@
   --nx-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
   --nx-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
   --nx-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
-  --nx-shadow-glow: 0 0 20px rgba(var(--app-accent-rgb), 0.15);
 
   /* 组件消费令牌（与暗色块同名同义，浅色取值） */
   --nx-bg-card: var(--nx-bg-surface);
@@ -177,6 +177,11 @@
 }
 
 [data-theme="dark"] {
+  --app-accent: #2dd4bf;
+  --app-accent-rgb: 45, 212, 191;
+  --app-accent-hover: #5eead4;
+  --app-accent-strong: #5eead4;
+  --app-accent-contrast: #0f172a;
   --nx-bg-base: #1e293b;
   --nx-bg-surface: #243044;
   --nx-bg-elevated: #2a3848;
@@ -189,7 +194,7 @@
   --nx-text-secondary: #a9b9cc;
   --nx-text-muted: #96a6ba;
   --nx-text-on-accent: var(--app-accent-contrast, #ffffff);
-  --nx-primary: var(--app-accent, #6366f1);
+  --nx-primary: var(--app-accent, #2dd4bf);
   --nx-success: #34d399;
   --nx-warning: #fbbf24;
   --nx-danger: #f87171;
@@ -249,12 +254,12 @@
  * ===== 主题派生令牌 · body 级解析层 =====
  * 下列令牌引用 --app-accent*，而主题类挂载在 body（或宿主在 :root 内联覆盖）。
  * CSS 自定义属性的 var() 在「定义该属性的元素」上完成替换：若只在 :root/[data-theme] 层定义，
- * 解析时永远取到 :root 默认靛紫，body 主题类无法传导（soft/hover/glow 会整体跑成默认色）。
+ * 解析时永远取到 :root 默认色，body 主题类无法传导（soft/hover 会整体跑成默认色）。
  * 故统一在 body 层重定义，使其随 body 上的主题类/内联覆盖一同解析。
  * 优先级：:root body (0,1,1) > :root (0,1,0)；[data-theme="dark"] body (0,2,1) 压过暗色块。
  */
 :root body {
-  --nx-primary: var(--app-accent, #6366f1);
+  --nx-primary: var(--app-accent, #0f766e);
   --nx-accent: var(--nx-primary);
   --nx-accent-hover: var(--app-accent-hover);
   --nx-accent-soft: rgba(var(--app-accent-rgb), 0.12);
@@ -262,7 +267,6 @@
   --nx-text-accent: var(--app-accent-strong, var(--app-accent));
   --nx-text-on-accent: var(--app-accent-contrast, #ffffff);
   --nx-border-accent: rgba(var(--app-accent-rgb), 0.3);
-  --nx-shadow-glow: 0 0 20px rgba(var(--app-accent-rgb), 0.15);
   --nx-color-primary: var(--nx-primary);
   --nx-color-primary-strong: var(--app-accent-hover);
 }

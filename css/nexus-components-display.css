@@ -212,8 +212,8 @@
 .nux-app-card-edit{ position: relative; z-index: 2; }
 .nux-app-card:hover{
   transform: translateY(-4px);
-  box-shadow: 0 18px 40px -14px var(--app-accent-glow, rgba(79,70,229,0.22));
-  border-color: var(--app-accent, rgba(79,70,229,0.4));
+  box-shadow: 0 18px 40px -14px var(--app-accent-glow, rgba(15,118,110,0.22));
+  border-color: var(--app-accent, rgba(15,118,110,0.4));
 }
 .nux-app-card:hover .nux-app-card-name{ color: var(--nx-text-heading, #0f172a); }
 .nux-app-card-glow{
@@ -223,7 +223,7 @@
   width: 180px;
   height: 180px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--app-accent-soft, rgba(79,70,229,0.08)), transparent 70%);
+  background: radial-gradient(circle, var(--app-accent-soft, rgba(15,118,110,0.08)), transparent 70%);
   pointer-events: none;
 }
 .nux-app-card-badge{
@@ -232,8 +232,8 @@
   gap: 4px;
   font-size: 11px;
   font-weight: 700;
-  color: var(--app-accent, #4f46e5);
-  background: var(--app-accent-soft, rgba(79,70,229,0.08));
+  color: var(--app-accent, #0f766e);
+  background: var(--app-accent-soft, rgba(15,118,110,0.08));
   border: 1px solid currentColor;
   padding: 3px 8px;
   border-radius: 999px;
@@ -284,9 +284,9 @@
   min-height: 30px;
   border: none;
   border-radius: 9px;
-  background: rgba(var(--app-accent-rgb, 99, 102, 241), 0.08);
-  border: 1px solid rgba(var(--app-accent-rgb, 99, 102, 241), 0.18);
-  color: var(--app-accent, var(--nx-primary, #4f46e5));
+  background: rgba(var(--app-accent-rgb, 15, 118, 110), 0.08);
+  border: 1px solid rgba(var(--app-accent-rgb, 15, 118, 110), 0.18);
+  color: var(--app-accent, var(--nx-primary, #0f766e));
   font-size: 13px;
   cursor: pointer;
   display: inline-flex;
@@ -301,7 +301,7 @@
   inset: -8px;
   -webkit-tap-highlight-color: transparent;
 }
-.nux-app-card-edit:hover{ background: rgba(var(--app-accent-rgb, 99, 102, 241), 0.16); border-color: rgba(var(--app-accent-rgb, 99, 102, 241), 0.4); transform: scale(1.06); }
+.nux-app-card-edit:hover{ background: rgba(var(--app-accent-rgb, 15, 118, 110), 0.16); border-color: rgba(var(--app-accent-rgb, 15, 118, 110), 0.4); transform: scale(1.06); }
 .nux-app-card-top{ display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .nux-app-card-actions{ display: flex; align-items: center; gap: 6px; min-width: 0; }
 .nux-app-card-icon{
@@ -319,8 +319,8 @@
   align-items: center;
   justify-content: center;
   font-size: 20px;
-  color: var(--app-accent, #6366f1);
-  background: var(--app-accent-soft, rgba(79,70,229,0.08));
+  color: var(--app-accent, #0f766e);
+  background: var(--app-accent-soft, rgba(15,118,110,0.08));
 }
 .nux-app-card-body{ position: relative; min-width: 0; }
 .nux-app-card-name{
@@ -739,8 +739,8 @@
   height: 56px;
   margin-bottom: 14px;
   border-radius: 16px;
-  background: rgba(var(--app-accent-rgb, 79, 70, 229), 0.1);
-  color: var(--nx-color-primary, #4f46e5);
+  background: rgba(var(--app-accent-rgb, 15, 118, 110), 0.1);
+  color: var(--nx-color-primary, #0f766e);
   font-size: 24px;
   font-weight: 700;
 }
@@ -759,12 +759,12 @@
   text-decoration: none;
   transition: background 0.15s;
 }
-.nux-onboarding-link:hover { background: rgba(var(--app-accent-rgb, 79, 70, 229), 0.08); }
-.nux-onboarding-link-primary { background: var(--nx-color-primary, #4f46e5); color: var(--nx-text-on-accent); }
+.nux-onboarding-link:hover { background: rgba(var(--app-accent-rgb, 15, 118, 110), 0.08); }
+.nux-onboarding-link-primary { background: var(--nx-color-primary, #0f766e); color: var(--nx-text-on-accent); }
 .nux-onboarding-link-primary:hover { background: var(--nx-color-primary-strong, #4338ca); color: var(--nx-text-on-accent); }
 .nux-onboarding-dots { display: flex; gap: 6px; justify-content: center; margin-top: 18px; }
 .nux-onboarding-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nx-border, rgba(0,0,0,0.12)); }
-.nux-onboarding-dot.active { background: var(--nx-color-primary, #4f46e5); width: 20px; border-radius: 999px; }
+.nux-onboarding-dot.active { background: var(--nx-color-primary, #0f766e); width: 20px; border-radius: 999px; }
 .nux-onboarding-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
 .nux-onboarding-btn {
   padding: 8px 20px;
@@ -776,7 +776,7 @@
   cursor: pointer;
   transition: opacity 0.15s;
 }
-.nux-onboarding-btn-primary { background: var(--nx-color-primary, #4f46e5); color: var(--nx-text-on-accent); }
+.nux-onboarding-btn-primary { background: var(--nx-color-primary, #0f766e); color: var(--nx-text-on-accent); }
 
 /* ===== 就绪度引导条 ===== */
 .nux-ob-strip {

@@ -37,7 +37,7 @@
 }
 .nx-select:focus {
   border-color: var(--app-accent);
-  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 99, 102, 241), 0.15);
+  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 15, 118, 110), 0.15);
 }
 
 .nux-form-group {
@@ -82,7 +82,7 @@
 }
 .nux-input:focus {
   border-color: var(--app-accent, var(--nx-primary));
-  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 99, 102, 241), 0.15);
+  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 15, 118, 110), 0.15);
 }
 .nux-input::placeholder { color: var(--nx-text-muted); }
 
@@ -359,8 +359,8 @@
 .nux-age-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--app-accent, var(--nx-primary)); border: 2px solid var(--nx-bg-surface, #fff); box-shadow: 0 1px 4px rgba(0,0,0,0.25); cursor: pointer; }
 .nux-age-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--app-accent, var(--nx-primary)); border: 2px solid var(--nx-bg-surface, #fff); cursor: pointer; }
 /* 键盘焦点环画在 thumb 上（outline:none 压掉全局兜底后必须自补指示） */
-.nux-age-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 99, 102, 241), 0.35); }
-.nux-age-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 99, 102, 241), 0.35); }
+.nux-age-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 15, 118, 110), 0.35); }
+.nux-age-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 15, 118, 110), 0.35); }
 .nux-age-notice { font-size: var(--nx-text-sm, 12px); color: var(--nx-text-muted); line-height: 1.5; margin-top: 6px; }
 .nux-login-divider {
   display: flex;
@@ -511,7 +511,7 @@
 }
 /* 隐藏 input 收焦点，焦点环画到可见滑轨上（兄弟选择器，键盘可达） */
 .nx-switch-input:focus-visible + .nx-switch-slider {
-  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 99, 102, 241), 0.35);
+  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb, 15, 118, 110), 0.35);
 }
 .nx-switch-input:checked + .nx-switch-slider::after {
   transform: translateX(18px);

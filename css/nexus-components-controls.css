@@ -21,7 +21,7 @@
 .nux-btn:focus-visible { outline: 2px solid rgba(var(--app-accent-rgb), 0.5); outline-offset: 2px; }
 
 .nux-btn--primary { background: var(--app-accent); color: var(--nx-text-on-accent); border-color: var(--app-accent); }
-.nux-btn--primary:hover:not(:disabled) { background: var(--app-accent-hover); border-color: var(--app-accent-hover); box-shadow: var(--nx-shadow-glow); }
+.nux-btn--primary:hover:not(:disabled) { background: var(--app-accent-hover); border-color: var(--app-accent-hover); }
 .nux-btn--ghost { background: var(--nx-bg-surface); color: var(--nx-text-body); border-color: var(--nx-border); }
 .nux-btn--ghost:hover:not(:disabled) { background: var(--nx-bg-hover); border-color: var(--nx-border-hover); color: var(--nx-text-heading); }
 .nux-btn--danger { background: var(--nx-danger); color: var(--nx-text-on-accent); border-color: var(--nx-danger); }
@@ -196,7 +196,7 @@
 .nux-check:focus-within .nux-check-box,
 .nux-chip:focus-visible,
 .nux-tab-item:focus-visible {
-  outline: 2px solid rgba(var(--app-accent-rgb, 99, 102, 241), 0.5);
+  outline: 2px solid rgba(var(--app-accent-rgb, 15, 118, 110), 0.5);
   outline-offset: 2px;
 }
 

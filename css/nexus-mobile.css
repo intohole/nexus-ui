@@ -496,7 +496,7 @@ img, video, canvas {
     background: var(--nx-bg-elevated, #fff);
     border: 1px solid var(--nx-border, #e2e8f0);
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
-    color: var(--nx-text-accent, var(--app-accent, #4f46e5));
+    color: var(--nx-text-accent, var(--app-accent, #0f766e));
     font-size: 12px;
     opacity: 0;
     visibility: hidden;
@@ -527,7 +527,7 @@ img, video, canvas {
     content: '';
     width: 16px;
     height: 16px;
-    border: 2px solid var(--nx-accent-soft, rgba(99, 102, 241, 0.25));
+    border: 2px solid var(--nx-accent-soft, rgba(15, 118, 110, 0.25));
     border-top-color: currentColor;
     border-radius: 50%;
 }

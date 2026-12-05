@@ -26,7 +26,7 @@
                 return this.app ? (this.app.description || '') : '';
             },
             vars() {
-                const p = this.accent || '#818cf8';
+                const p = this.accent || '#0d9488';
                 return {
                     '--app-accent': p,
                     '--app-accent-soft': p + '24',

@@ -59,7 +59,7 @@
 
 .nx-md a,
 .nx-chat-content a {
-    color: var(--nx-accent, rgb(79, 70, 229));
+    color: var(--nx-accent, rgb(15, 118, 110));
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 2px;
