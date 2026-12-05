@@ -24,6 +24,7 @@
         },
         methods: {
             verdict(item) { return VERDICTS[item.verdict] || null; },
+            safeUrl(url) { return window.NexusUtils ? NexusUtils.safeUrl(url) : ''; },
             host(url) {
                 if (!url) return '';
                 try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
@@ -37,7 +38,7 @@
                     <li v-for="item in visible" :key="item.n || item.title" class="nx-citation">
                         <span class="nx-citation-n" aria-hidden="true">{{ item.n || '·' }}</span>
                         <div class="nx-citation-body">
-                            <a v-if="item.url" class="nx-citation-title" :href="item.url" target="_blank" rel="noopener">{{ item.title }}</a>
+                            <a v-if="safeUrl(item.url)" class="nx-citation-title" :href="safeUrl(item.url)" target="_blank" rel="noopener">{{ item.title }}</a>
                             <span v-else class="nx-citation-title">{{ item.title }}</span>
                             <span class="nx-citation-meta">
                                 <span class="nx-citation-host" v-if="host(item.url)">{{ host(item.url) }}</span>

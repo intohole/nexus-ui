@@ -165,7 +165,12 @@
         name: 'WidgetCards',
         props: { data: { type: Object, default: null } },
         emits: ['open'],
-        setup() { return { chevron: svgIcon('chevron') }; },
+        setup() {
+            return {
+                chevron: svgIcon('chevron'),
+                safeUrl: (u) => window.NexusUtils ? NexusUtils.safeUrl(u) : ''
+            };
+        },
         template: `
             <div v-if="data" class="nxw-body nxw-cards">
                 <div v-for="(item, i) in (data.items || data.cards || [])" :key="i" class="nxw-card-row"
@@ -176,7 +181,7 @@
                         <div class="nxw-card-title">{{ item.title || '' }}</div>
                         <div v-if="item.desc" class="nxw-card-desc">{{ item.desc }}</div>
                         <div v-if="item.meta" class="nxw-card-meta">{{ item.meta }}</div>
-                        <a v-if="item.url" class="nxw-card-link" :href="item.url" target="_blank" rel="noopener" @click.stop>
+                        <a v-if="safeUrl(item.url)" class="nxw-card-link" :href="safeUrl(item.url)" target="_blank" rel="noopener" @click.stop>
                             查看详情<span class="nxw-ico" v-html="chevron"></span>
                         </a>
                     </div>
