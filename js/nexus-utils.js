@@ -56,6 +56,20 @@
         sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         },
+
+        safeUrl(url) {
+            if (typeof url !== 'string') return '';
+            const trimmed = url.trim();
+            if (!trimmed) return '';
+            try {
+                const parsed = new URL(trimmed, 'http://nexus.placeholder');
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:'
+                    && parsed.protocol !== 'mailto:' && parsed.protocol !== 'tel:') return '';
+                return trimmed;
+            } catch (e) {
+                return '';
+            }
+        },
     });
 })();
 

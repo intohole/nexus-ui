@@ -51,6 +51,20 @@
         sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         },
+
+        safeUrl(url) {
+            if (typeof url !== 'string') return '';
+            const trimmed = url.trim();
+            if (!trimmed) return '';
+            try {
+                const parsed = new URL(trimmed, 'http://nexus.placeholder');
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:'
+                    && parsed.protocol !== 'mailto:' && parsed.protocol !== 'tel:') return '';
+                return trimmed;
+            } catch (e) {
+                return '';
+            }
+        },
     });
 })();
 
@@ -2950,7 +2964,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '1.4.0';
+    const VERSION = '1.5.0';
 
     // vendor 相对路径（无版本字面量）。绝对地址在运行时按「加载 nexus-all.js / nexus-markdown.js 的
     // script 标签 src」推导同版本 vendor 目录，避免服务器清旧版本目录后固定版本回退 404。
@@ -3229,11 +3243,12 @@
         return render(text, options);
     }
 
-    function postProcess(container) {
+    function postProcess(container, options) {
         if (!container) return;
         // v2.104.0：mermaid 渲染面委托 nexus-mermaid.js（懒依赖，缺席时代码块保持原样
         // 走 hljs 展示不炸）。拦截后 pre 被容器替换，天然幂等。
-        if (window.NexusMermaid) window.NexusMermaid.attach(container);
+        // v2.108.0：options.mermaidMode:'manual' 透传——代码+「渲染图形」按钮懒渲染。
+        if (window.NexusMermaid) window.NexusMermaid.attach(container, options);
         if (window.hljs) {
             container.querySelectorAll('pre code').forEach(block => {
                 if (block.dataset.nxHighlighted) return;
@@ -3263,13 +3278,13 @@
             btn.className = 'nx-md-copy';
             btn.textContent = '复制';
             btn.addEventListener('click', () => {
-                const text = code.textContent || '';
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(text).then(() => {
-                        btn.textContent = '已复制';
-                        setTimeout(() => { btn.textContent = '复制'; }, 1500);
-                    }).catch(() => {});
-                }
+                // 复制传输单源 NexusUtils.copyToClipboard（与 NuxCopyButton 同原语）；
+                // 反馈保持本面 1.5s 文案回摆，失败静默不弹 toast
+                NexusUtils.copyToClipboard(code.textContent || '').then((ok) => {
+                    if (!ok) return;
+                    btn.textContent = '已复制';
+                    setTimeout(() => { btn.textContent = '复制'; }, 1500);
+                });
             });
             pre.appendChild(btn);
         });
@@ -3280,7 +3295,7 @@
         if (!el) return;
         el.innerHTML = render(text, options);
         el.classList.add('nx-md');
-        postProcess(el);
+        postProcess(el, options);
     }
 
     async function renderToAsync(element, text, options) { await injectLibs(); renderTo(element, text, options); }
@@ -3305,7 +3320,7 @@
         NexusMarkdown.injectLibs().then(() => {
             el.innerHTML = NexusMarkdown.render(text, opts);
             el.classList.add('nx-md');
-            NexusMarkdown.postProcess(el);
+            NexusMarkdown.postProcess(el, opts);
         }).catch(fallback);
     }
 
@@ -3340,7 +3355,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '1.0.0';
+    const VERSION = '1.1.0';
 
     // mermaid 渲染面（v2.104.0，自 nexus-markdown.js 架构面拆出单文件）：postProcess
     // 经 attach() 拦截 language-mermaid 代码块——容器替换 + 按需 CDN 加载（deps.json
@@ -3401,14 +3416,37 @@
         });
     }
 
+    // manual 档（options.mermaidMode==='manual'）：不自动加载 CDN，先落代码形态
+    // +「渲染图形」按钮，点击才替换容器走渲染——长文多图省 CDN 加载与渲染开销；
+    // 默认 auto 保持 v2.104 行为零变化。dataset.nxMmd 双档共用幂等守卫。
+    function renderManual(pre, code) {
+        if (pre.querySelector('.nx-md-mermaid-render')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nx-md-mermaid-render';
+        btn.textContent = '渲染图形';
+        btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.textContent = '渲染中…';
+            const box = document.createElement('div');
+            box.className = 'nx-md-mermaid';
+            pre.replaceWith(box);
+            renderMermaid(box, code.textContent || '');
+        });
+        pre.appendChild(btn);
+    }
+
     // postProcess 拦截入口：pre > code.language-mermaid → .nx-md-mermaid 容器替换。
     // 替换后选择器不再命中（无二次 postProcess 双渲染面），dataset 双守卫防并发。
-    function attach(container) {
+    function attach(container, opts) {
         if (!container || !container.querySelectorAll) return;
+        const manual = !!(opts && opts.mermaidMode === 'manual');
         container.querySelectorAll('pre > code.language-mermaid').forEach((code) => {
             const pre = code.parentElement;
             if (pre.dataset.nxMmd) return;
             pre.dataset.nxMmd = '1';
+            if (manual) { renderManual(pre, code); return; }
             const box = document.createElement('div');
             box.className = 'nx-md-mermaid';
             pre.replaceWith(box);
@@ -6493,32 +6531,39 @@
         return !!def && typeof def === 'object' && !!(def.template || def.render || def.setup);
     };
 
+    var lastMissing = [];
+
     var register = function (app, options) {
         var opts = options || {};
-        var registered = [];
+        var registered = 0;
         var missing = [];
         if (!app || typeof app.component !== 'function') {
             if (!opts.silent && window.console) window.console.warn('[NexusComponents] 需要传入 Vue app 实例');
-            return registered;
+            lastMissing = missing;
+            return { registered: registered, missing: missing };
         }
         Object.keys(COMPONENTS).forEach(function (tag) {
-            if (app.component(tag)) { registered.push(tag); return; }
+            if (app.component(tag)) { registered++; return; }
             var def = window[COMPONENTS[tag]];
             if (isComponent(def)) {
                 app.component(tag, def);
-                registered.push(tag);
+                registered++;
             } else {
                 missing.push(tag);
             }
         });
-        if (opts.warnMissing && missing.length && window.console) {
-            window.console.warn('[NexusComponents] 以下组件脚本未加载，已跳过: ' + missing.join(', '));
+        if (missing.length && !opts.silent && window.console) {
+            missing.forEach(function (tag) {
+                window.console.error('[nexus-ui] 组件未注册: ' + tag + ' — script 未加载或加载失败（检查引入链）');
+            });
         }
-        return registered;
+        lastMissing = missing;
+        return { registered: registered, missing: missing };
     };
 
     window.NexusComponents = {
         register: register,
+        missing: function () { return lastMissing; },
         components: COMPONENTS,
         helpers: HELPERS,
         list: function () { return Object.keys(COMPONENTS); }
@@ -9563,6 +9608,7 @@ try {
     var API_BASES = ['/api/notify', '/notifycenter/api/notify'];
 
     function wp() { return window.NexusUtils && NexusUtils.notify ? NexusUtils.notify.webpush : null; }
+    function esc(v) { return window.NexusUtils ? NexusUtils.escapeHtml(v) : String(v == null ? '' : v); }
     function readToken() {
         try {
             var store = NexusUtils.createDualStorage('uc_access_token');
@@ -9679,8 +9725,8 @@ try {
                 var unread = 0;
                 boxes.forEach(function (b) { if (b && b.box === 'action') unread = b.unread || 0; });
                 var text = unread > 0
-                    ? '你有 <b>' + unread + '</b> 件事待处理——开启锁屏推送，重要的事直达，不用来翻'
-                    : '简报与提醒直达锁屏，每日至多 ' + (d.daily_limit || 12) + ' 条，不打扰';
+                    ? '你有 <b>' + esc(unread) + '</b> 件事待处理——开启锁屏推送，重要的事直达，不用来翻'
+                    : '简报与提醒直达锁屏，每日至多 ' + esc(d.daily_limit || 12) + ' 条，不打扰';
                 var seen = readState();
                 seen.impressions = (seen.impressions || 0) + 1;
                 writeState(seen);
@@ -10296,7 +10342,7 @@ try {
     const DEBOUNCE_MS = 500;
     const MAX_VALUE_CHARS = 131072;
     const BANNER_STYLES = [
-        'position:fixed', 'top:0', 'left:0', 'right:0', 'z-index:9990',
+        'position:fixed', 'top:0', 'left:0', 'right:0', 'z-index:var(--nx-z-float-panel, 1600)',
         'display:flex', 'align-items:center', 'gap:10px', 'flex-wrap:wrap',
         'padding:10px 16px', 'font-size:14px',
         'background:var(--nx-bg-elev, #1d2433)', 'color:var(--nx-text-1, #e8ecf3)',

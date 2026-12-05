@@ -648,7 +648,9 @@
    },
    "emits": [
     "back",
-    "done"
+    "done",
+    "send-code",
+    "submit-reset"
    ],
    "statics": [],
    "hasTemplate": true
@@ -1555,6 +1557,7 @@
      "components",
      "helpers",
      "list",
+     "missing",
      "register"
     ]
    }
