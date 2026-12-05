@@ -407,12 +407,19 @@
 .nux-pagination--bar { justify-content: flex-end; gap: var(--nx-space-1); }
 .nux-pagination-total { font-size: var(--nx-text-sm); color: var(--nx-text-muted); margin-right: var(--nx-space-2); }
 .nux-pagination-sizes { font-size: var(--nx-text-xs); color: var(--nx-text-body); background: var(--nx-bg-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); padding: 2px 4px; }
-.nux-pagination-page { min-width: 28px; height: 28px; padding: 0 4px; border: none; border-radius: var(--nx-radius-sm); background: transparent; color: var(--nx-text-body); font-size: var(--nx-text-sm); cursor: pointer; transition: background var(--nx-transition-fast); }
+.nux-pagination-page { min-width: 40px; height: 40px; padding: 0 4px; border: none; border-radius: var(--nx-radius-sm); background: transparent; color: var(--nx-text-body); font-size: var(--nx-text-sm); cursor: pointer; transition: background var(--nx-transition-fast); }
 .nux-pagination-page:hover:not(:disabled) { background: var(--nx-bg-hover); }
 .nux-pagination-page--active { background: var(--app-accent, var(--nx-primary)); color: var(--nx-text-on-accent); font-weight: 600; }
 .nux-pagination-page--ellipsis { cursor: default; color: var(--nx-text-muted); }
 .nux-pagination-jumper { font-size: var(--nx-text-sm); color: var(--nx-text-muted); display: inline-flex; align-items: center; gap: 4px; }
 .nux-pagination-jumper-input { width: 44px; height: 26px; padding: 0 4px; font-size: var(--nx-text-sm); color: var(--nx-text-body); background: var(--nx-bg-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); text-align: center; }
+@media (max-width: 768px){
+  .nux-pagination { gap: var(--nx-space-1); }
+  .nux-pagination-jumper-input { height: 36px; }
+}
+@media (max-width: 480px){
+  .nux-pagination-jumper { display: none; }
+}
 .nux-select-clear {
   position: absolute;
   right: 8px;
