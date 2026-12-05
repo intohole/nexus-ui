@@ -7,6 +7,14 @@
     const H = window.NuxLoginHelpers || {};
     const NuxLoginPage = {
         name: 'NuxLoginPage',
+        created() {
+            if (typeof window.NuxLoginPageTemplate !== 'string') {
+                console.error('[NuxLoginPage] 伴生件缺失：nux-login-page-template.js 未加载（window.NuxLoginPageTemplate 不在场），页面将渲染空白——请确认三件套 script 顺序完整');
+            }
+            if (!window.NuxLoginHelpers || typeof window.NuxLoginHelpers.openForgot !== 'function') {
+                console.error('[NuxLoginPage] 伴生件缺失：nux-login-page-helpers.js 未加载（window.NuxLoginHelpers 不在场），找回密码链路不可用');
+            }
+        },
         props: {
             appName: { type: String, default: '' },
             appIcon: { type: String, default: '' },
