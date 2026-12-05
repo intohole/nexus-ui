@@ -278,6 +278,38 @@
   --nx-primary-soft: rgba(var(--app-accent-rgb), 0.18);
 }
 
+/*
+ * ===== 断点令牌 · 全舰队单源（FE21） =====
+ * 媒体查询条件不支持 var()（CSS 规范 by design），本族变量是档位值的文档/JS 消费单源：
+ * - JS 单一分界：window.NexusMobile.MOBILE_BREAKPOINT 与 --nx-bp-md 同值（768）
+ * - CSS：@media 条件直接写档位值，推荐 range syntax（(width >= 768px)，Baseline 2023）
+ * - 正式档：480 / 768 / 820 / 1024 / 1440 / 1600；过渡档：1100 / 1280 / 1400
+ *   （过渡档=FE19 存量仓合法化沿用，禁新增页面/新仓使用）
+ * - 游离值禁新增：白名单校验挂夜轮断点静态检查器，超出上表即红
+ */
+:root {
+  --nx-bp-sm: 480px;
+  --nx-bp-md: 768px;
+  --nx-bp-tablet: 820px;
+  --nx-bp-lg: 1024px;
+  --nx-bp-xl: 1440px;
+  --nx-bp-2xl: 1600px;
+  --nx-bp-legacy-a: 1100px;
+  --nx-bp-legacy-b: 1280px;
+  --nx-bp-legacy-c: 1400px;
+}
+
+/*
+ * ===== CJK 断行令牌（s122 V5 孤字悬挂判据的基座级预防件） =====
+ * 消费示例：标题/正文容器 text-wrap: var(--nx-text-wrap);
+ * pretty 防末行孤字（Baseline 2024，老内核忽略回退默认 none 无副作用）；
+ * strict 收紧 CJK 弱断行字符。组件铺开消费待底账点名，先供宿主自建排版消费。
+ */
+:root {
+  --nx-text-wrap: pretty;
+  --nx-line-break-cjk: strict;
+}
+
 /* ===== nexus-base.css ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -8555,6 +8587,13 @@ img, video, canvas {
     padding-bottom: calc(var(--nx-space-6, 1.5rem) + var(--nx-safe-bottom, 0px));
   }
 }
+
+/* 容器查询原语（FE21）：给容器挂 .nx-container 后，内部可用 @container (width >= …) 响应
+ * 「容器宽度」而非视口——同组件落在侧栏/主区/弹窗里各自取档，是「多端适配内置」契约
+ * （llms.txt 基础组件节）在异构宿主下的履约机制。size 查询 Baseline 2023 全绿；
+ * 老内核无 @container 支持时自动忽略，宿主请按同档位补一条视口媒体查询双写兜底。
+ * 单位：cqi/cqw 随容器取宽；无容器祖先时回退视口宽，语义安全。 */
+.nx-container { container: nx-container / inline-size; }
 
 /* ===== 下拉刷新原语 NexusPullRefresh（触屏，nexus-pull-refresh.js）===== */
 .nx-pull-refresh {

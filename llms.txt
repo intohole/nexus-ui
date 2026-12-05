@@ -155,7 +155,7 @@ NexusUtils.overlayStack();            // 弹层层级栈（配 overlayBehavior �
 
 - **viewport**：加载 nexus-all.js（或 nexus-mobile.js）后自动补齐标准 viewport meta（`width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content`），宿主无需手写；已有 meta 只补缺失键、不覆盖既有值。手动触发用 `NexusMobile.ensureViewport()`（nexus-mobile.js 暴露 `window.NexusMobile`，另含 `isMobile()` 与 `MOBILE_BREAKPOINT`）。
 - **下拉刷新**：`js/nexus-pull-refresh.js` 暴露 `window.NexusPullRefresh`（随 nexus-all.js 自动装配）。触屏设备列表页一行接入：`NexusPullRefresh.attach(容器或null, { onRefresh: () => load() })`——`onRefresh` 返回 Promise 则 resolve 后指示器显「已更新」收起；阈值 64px 带阻尼，桌面无 touch 零激活，尊重 `prefers-reduced-motion`；指示器悬浮式不 translate 页面内容（不与 sticky/fixed 冲突），样式类 `.nx-pull-refresh`（nexus-mobile.css）。
-- **断点**：JS 单一分界 `window.innerWidth <= 768` 为移动（统一用 `useMobile()` 或 `NexusMobile.isMobile()`，勿自写 `resize` 监听或 `< 768`）；CSS 允许档位 768/480/1024，其余游离值勿用。命中区扩大规则走 `@media (pointer: coarse)`，hover 行为回退走 `@media (hover: none)`，两者语义不同不可混用。
+- **断点**：JS 单一分界 `window.innerWidth <= 768` 为移动（统一用 `useMobile()` 或 `NexusMobile.isMobile()`，勿自写 `resize` 监听或 `< 768`）。CSS 断点档位单源 `--nx-bp-*`（nexus-tokens.css，媒体查询条件不支持 var()，@media 直接写值，推荐 range syntax `(width >= 768px)`）：**正式档 480 / 768 / 820 / 1024 / 1440 / 1600**（sm/md/tablet/lg/xl/2xl）；**过渡档 1100 / 1280 / 1400 仅存量仓沿用（FE19 存量合法化），新增页面/新仓禁用**；其余游离值勿用（夜轮断点静态检查器白名单执法）。组件落异宽容器（侧栏/弹窗内）用容器查询：容器挂 `.nx-container`（nexus-mobile.css 原语，container-type:inline-size）+ `@container (width >= …)`，老内核按同档位补视口媒体查询双写兜底。命中区扩大规则走 `@media (pointer: coarse)`，hover 行为回退走 `@media (hover: none)`，两者语义不同不可混用。CJK 排版防孤字：标题/正文容器可消费 `text-wrap: var(--nx-text-wrap)`（pretty）与 `--nx-line-break-cjk`（strict）。
 - **弹层滚动锁定**：modal/drawer/settings/side-panel 已内置 `NexusUtils.scrollLock`，业务自建弹层必须复用它（计数器制，勿直接写 `document.body.style.overflow`）。
 - **safe-area / 视口高度**：CSS 变量 `--nx-safe-{bottom,top,left,right}`（safe-area env 别名，令牌单源 nexus-tokens.css）与 `--nx-vh`（dvh 降级，nexus-mobile.css 提供），固定底栏/抽屉高度一律 `calc(xx + var(--nx-safe-bottom))`，全屏高度用 `var(--nx-vh) * 100` 或 `100dvh`。
 - **底部动作面板原语**：JS 注入弹层或库外弹窗在 ≤768 想转贴底全宽形态，给弹层元素挂 `nx-sheet` 类即可（nexus-mobile.css 原语：解除居中定位、贴底全宽、90dvh、safe-bottom、顶部圆角）；居中定位型与 flex 遮罩子元素两种弹层都适用。`.nx-modal` 与设置抽屉自带移动形态，不依赖此原语。
@@ -333,6 +333,11 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 ### 零引用组件处置记录（2026-10-06 全工作区实测）
 
 † nux-notification-panel 是 vanilla 构造函数（`new NuxNotificationPanel(options)`，nux-notification-bell 内部依赖），不在 NexusComponents 注册表——嵌入页用法直接 new，不走 Vue 注册。
+
+**通知面板三扩展件（依赖 NuxNotificationPanel 在场自激活，契约补录 FE21）**：
+- `js/components/nux-notification-digest.js`：每日摘要聚合（随 nexus-all.js 装配；miniDeploy portal/apps 在用）。
+- `js/components/nux-notification-webpush.js`：锁屏推送 pill（订阅态/权限拒绝恢复引导/每日限额提示，走 NexusUtils.notify.webpush）。**散引件不在聚合包**，宿主须与 panel 一起显式引（resumeAI 判例：mute+webpush 两件同引）。
+- `js/components/nux-notification-mute.js`：按应用静音区段（inbox 列表 app_id 去重出开关）。**散引件不在聚合包**，同上须显式引。
 
 **r114 复活订正（2026-10-19）**：d33d3d3 下架的 4 组件中 3 个实为误伤——challengePlanet(8-22)/nexus-agent(9-06)/WisePath/goldenFish 已在消费 `nux-conversation-list`/`nux-result-view`/`nux-swipe-actions`，生产静默断链 9 天，已整体复活（文件+注册表+bundle）；仅 `nux-radio-group` 确认零消费维持下架。配套反向门禁 `check_component_refs.py`（C1 脚本引用存在性 + C2 标签可解析性）已接入 C6。
 

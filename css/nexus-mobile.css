@@ -472,6 +472,13 @@ img, video, canvas {
   }
 }
 
+/* 容器查询原语（FE21）：给容器挂 .nx-container 后，内部可用 @container (width >= …) 响应
+ * 「容器宽度」而非视口——同组件落在侧栏/主区/弹窗里各自取档，是「多端适配内置」契约
+ * （llms.txt 基础组件节）在异构宿主下的履约机制。size 查询 Baseline 2023 全绿；
+ * 老内核无 @container 支持时自动忽略，宿主请按同档位补一条视口媒体查询双写兜底。
+ * 单位：cqi/cqw 随容器取宽；无容器祖先时回退视口宽，语义安全。 */
+.nx-container { container: nx-container / inline-size; }
+
 /* ===== 下拉刷新原语 NexusPullRefresh（触屏，nexus-pull-refresh.js）===== */
 .nx-pull-refresh {
     position: absolute;

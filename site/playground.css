@@ -106,3 +106,20 @@
 }
 
 .demo-swipe-cell { padding: 16px 14px; background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 10px; font-size: 14px; text-align: center; color: var(--muted, #64748b); }
+
+/* ===== 多端适配 demo（FE21） ===== */
+.d-bp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.d-bp-cell { border: 1px solid var(--border, #e2e8f0); border-radius: 8px; padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 2px; opacity: .55; }
+.d-bp-cell.hit { opacity: 1; border-color: var(--accent, #6366f1); box-shadow: 0 0 0 2px rgba(99,102,241,.18); }
+.d-bp-cell.is-legacy { border-style: dashed; }
+.d-bp-name { font-weight: 600; font-size: 13px; }
+.d-bp-px { font-size: 12px; color: var(--muted); }
+.d-cq { display: flex; gap: 16px; flex-wrap: wrap; }
+.d-cq-box { border: 1px dashed var(--border, #cbd5e1); border-radius: 10px; padding: 12px; }
+.d-cq-narrow { width: 300px; flex: none; }
+.d-cq-wide { flex: 1; min-width: 340px; }
+.d-cq-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@container nx-container (width >= 420px) { .d-cq-list { grid-template-columns: 1fr 1fr; } }
+.d-cq-card { border: 1px solid var(--border, #e2e8f0); border-radius: 8px; padding: 10px 12px;
+  font-size: 13px; text-align: center; }
