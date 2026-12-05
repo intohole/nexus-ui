@@ -315,13 +315,13 @@
             btn.className = 'nx-md-copy';
             btn.textContent = '复制';
             btn.addEventListener('click', () => {
-                const text = code.textContent || '';
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(text).then(() => {
-                        btn.textContent = '已复制';
-                        setTimeout(() => { btn.textContent = '复制'; }, 1500);
-                    }).catch(() => {});
-                }
+                // 复制传输单源 NexusUtils.copyToClipboard（与 NuxCopyButton 同原语）；
+                // 反馈保持本面 1.5s 文案回摆，失败静默不弹 toast
+                NexusUtils.copyToClipboard(code.textContent || '').then((ok) => {
+                    if (!ok) return;
+                    btn.textContent = '已复制';
+                    setTimeout(() => { btn.textContent = '复制'; }, 1500);
+                });
             });
             pre.appendChild(btn);
         });

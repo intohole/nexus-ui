@@ -2,10 +2,10 @@
     const NuxForgotPassword = {
         name: 'NuxForgotPassword',
         props: {
-            sdk: { type: Object, required: true },
+            sdk: { type: Object, default: null },
             defaultType: { type: String, default: 'email' }
         },
-        emits: ['back', 'done'],
+        emits: ['back', 'done', 'send-code', 'submit-reset'],
         setup(props, { emit }) {
             const view = Vue.ref('form');
             const type = Vue.ref(props.defaultType === 'phone' ? 'phone' : 'email');
@@ -46,8 +46,18 @@
                     error.value = '请输入正确的邮箱';
                     return;
                 }
-                sending.value = true;
                 const payload = type.value === 'phone' ? { phone: target.value } : { email: target.value };
+                if (!props.sdk) {
+                    // 事件化形态（对齐 nux-login-page send-sms）：业务自管传输，
+                    // 组件乐观起倒计时+送达文案；失败反馈由业务侧自行呈现
+                    startCountdown();
+                    sentMsg.value = type.value === 'phone'
+                        ? '验证码已发送至手机，请查收。如未收到，请确认手机号已绑定且与注册信息一致。'
+                        : '验证码已发送至邮箱，请查收。如未收到，请确认邮箱已绑定且与注册信息一致。';
+                    emit('send-code', { type: type.value, target: target.value });
+                    return;
+                }
+                sending.value = true;
                 props.sdk.forgotPassword(payload).then(function(res) {
                     if (res && res.success) {
                         startCountdown();
@@ -70,12 +80,20 @@
                 if (newPassword.value.length < 8) { error.value = '密码至少8位'; return; }
                 if (!/[a-zA-Z]/.test(newPassword.value) || !/\d/.test(newPassword.value)) { error.value = '密码需同时包含字母和数字'; return; }
                 if (newPassword.value !== confirmPassword.value) { error.value = '两次密码不一致'; return; }
-                submitting.value = true;
                 const payload = {
                     code: code.value,
                     newPassword: newPassword.value,
                     ...(type.value === 'phone' ? { phone: target.value } : { email: target.value })
                 };
+                if (!props.sdk) {
+                    // 事件化形态：业务自管传输，成功后调 payload.markDone() 切「密码已重置」视图
+                    emit('submit-reset', {
+                        ...payload,
+                        markDone: function() { view.value = 'done'; }
+                    });
+                    return;
+                }
+                submitting.value = true;
                 props.sdk.resetPassword(payload).then(function(res) {
                     if (res && res.success) {
                         view.value = 'done';
