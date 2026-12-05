@@ -99,32 +99,39 @@
         return !!def && typeof def === 'object' && !!(def.template || def.render || def.setup);
     };
 
+    var lastMissing = [];
+
     var register = function (app, options) {
         var opts = options || {};
-        var registered = [];
+        var registered = 0;
         var missing = [];
         if (!app || typeof app.component !== 'function') {
             if (!opts.silent && window.console) window.console.warn('[NexusComponents] 需要传入 Vue app 实例');
-            return registered;
+            lastMissing = missing;
+            return { registered: registered, missing: missing };
         }
         Object.keys(COMPONENTS).forEach(function (tag) {
-            if (app.component(tag)) { registered.push(tag); return; }
+            if (app.component(tag)) { registered++; return; }
             var def = window[COMPONENTS[tag]];
             if (isComponent(def)) {
                 app.component(tag, def);
-                registered.push(tag);
+                registered++;
             } else {
                 missing.push(tag);
             }
         });
-        if (opts.warnMissing && missing.length && window.console) {
-            window.console.warn('[NexusComponents] 以下组件脚本未加载，已跳过: ' + missing.join(', '));
+        if (missing.length && !opts.silent && window.console) {
+            missing.forEach(function (tag) {
+                window.console.error('[nexus-ui] 组件未注册: ' + tag + ' — script 未加载或加载失败（检查引入链）');
+            });
         }
-        return registered;
+        lastMissing = missing;
+        return { registered: registered, missing: missing };
     };
 
     window.NexusComponents = {
         register: register,
+        missing: function () { return lastMissing; },
         components: COMPONENTS,
         helpers: HELPERS,
         list: function () { return Object.keys(COMPONENTS); }
