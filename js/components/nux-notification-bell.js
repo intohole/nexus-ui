@@ -128,6 +128,8 @@
                 if (!this.timer) this.startPolling();
             },
             onKeydown: function(e) {
+                // 轻量下拉不套 overlayBehavior（焦点陷阱+scrollLock 过重会改行为）；
+                // Esc 关闭+焦点还触发钮，语义对齐 llms.txt 浮层可访问性契约（Esc+关还焦）
                 if (e.key === 'Escape' && this.open) {
                     this.open = false;
                     var bell = this.$el && this.$el.querySelector('.nux-notify-bell');

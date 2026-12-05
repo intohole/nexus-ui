@@ -245,9 +245,7 @@
 
             function copyResult() {
                 if (!result.value) return;
-                var text = H.resultTextOf(result.value);
-                if (window.NexusUtils && NexusUtils.copyText) { NexusUtils.copyText(text, { success: '已复制' }); return; }
-                navigator.clipboard.writeText(text).then(function () { H.toast('已复制', 'success'); }).catch(function () {});
+                NexusUtils.copyText(H.resultTextOf(result.value), { success: '已复制' });
             }
 
             function retake() {

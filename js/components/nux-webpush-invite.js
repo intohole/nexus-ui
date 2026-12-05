@@ -18,6 +18,7 @@
     var API_BASES = ['/api/notify', '/notifycenter/api/notify'];
 
     function wp() { return window.NexusUtils && NexusUtils.notify ? NexusUtils.notify.webpush : null; }
+    function esc(v) { return window.NexusUtils ? NexusUtils.escapeHtml(v) : String(v == null ? '' : v); }
     function readToken() {
         try {
             var store = NexusUtils.createDualStorage('uc_access_token');
@@ -134,8 +135,8 @@
                 var unread = 0;
                 boxes.forEach(function (b) { if (b && b.box === 'action') unread = b.unread || 0; });
                 var text = unread > 0
-                    ? '你有 <b>' + unread + '</b> 件事待处理——开启锁屏推送，重要的事直达，不用来翻'
-                    : '简报与提醒直达锁屏，每日至多 ' + (d.daily_limit || 12) + ' 条，不打扰';
+                    ? '你有 <b>' + esc(unread) + '</b> 件事待处理——开启锁屏推送，重要的事直达，不用来翻'
+                    : '简报与提醒直达锁屏，每日至多 ' + esc(d.daily_limit || 12) + ' 条，不打扰';
                 var seen = readState();
                 seen.impressions = (seen.impressions || 0) + 1;
                 writeState(seen);

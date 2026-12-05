@@ -9,7 +9,13 @@
         },
         emits: ['update:modelValue', 'search'],
         data() {
-            return { inner: this.modelValue, timer: null };
+            return { inner: this.modelValue };
+        },
+        created() {
+            this._searchGen = 0;
+            this._pendingGen = null;
+            this._searchFn = null;
+            this._searchDelay = null;
         },
         watch: {
             modelValue(v) {
@@ -17,25 +23,41 @@
             }
         },
         methods: {
+            scheduleSearch() {
+                const delay = this.delay;
+                if (!this._searchFn || this._searchDelay !== delay) {
+                    this._searchDelay = delay;
+                    this._searchFn = NexusUtils.debounce(() => {
+                        if (this._pendingGen !== this._searchGen) return;
+                        this._pendingGen = null;
+                        this.$emit('search', this.inner);
+                    }, delay);
+                }
+                this._pendingGen = this._searchGen;
+                this._searchFn();
+            },
+            cancelSearch() {
+                this._searchGen += 1;
+                this._pendingGen = null;
+            },
             onInput(e) {
                 this.inner = e.target.value;
                 this.$emit('update:modelValue', this.inner);
-                clearTimeout(this.timer);
-                this.timer = setTimeout(() => this.$emit('search', this.inner), this.delay);
+                this.scheduleSearch();
             },
             clear() {
                 this.inner = '';
                 this.$emit('update:modelValue', '');
-                clearTimeout(this.timer);
+                this.cancelSearch();
                 this.$emit('search', '');
             },
             onEnter() {
-                clearTimeout(this.timer);
+                this.cancelSearch();
                 this.$emit('search', this.inner);
             }
         },
         beforeUnmount() {
-            clearTimeout(this.timer);
+            this.cancelSearch();
         },
         template: `
             <div class="nux-search-box">

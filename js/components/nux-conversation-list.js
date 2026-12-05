@@ -59,7 +59,7 @@
             const creating = ref(false);
             const renamingId = ref('');
             const renameDraft = ref('');
-            let searchTimer = null;
+            const debouncedSearch = NexusUtils.debounce(() => { search(keyword.value.trim()); }, 320);
 
             const canSearch = computed(() => props.conversationUrl && props.showSearch);
             const isStatic = computed(() => Array.isArray(props.staticItems));
@@ -106,10 +106,8 @@
             }
 
             function onSearchInput() {
-                if (searchTimer) { clearTimeout(searchTimer); }
                 if (isStatic.value) return;
-                const kw = keyword.value;
-                searchTimer = setTimeout(() => { search(kw.trim()); }, 320);
+                debouncedSearch();
             }
 
             async function create(customTitle) {
@@ -210,24 +208,14 @@
 
             function fmtTime(iso) {
                 if (!iso) return '';
-                if (window.NexusUtils && NexusUtils.formatDate) {
-                    try {
-                        const d = NexusUtils.parseDate ? NexusUtils.parseDate(iso) : new Date(iso);
-                        if (!d || isNaN(d.getTime())) return '';
-                        const now = new Date();
-                        const sameDay = d.toDateString() === now.toDateString();
-                        if (sameDay) return NexusUtils.formatDate(iso, { year: undefined, month: undefined, day: undefined });
-                        if (d.getFullYear() === now.getFullYear()) return NexusUtils.formatDate(iso, { year: undefined });
-                        return NexusUtils.formatDateShort(iso);
-                    } catch (e) { return ''; }
-                }
                 try {
-                    const d = new Date(iso);
+                    const d = NexusUtils.parseDate ? NexusUtils.parseDate(iso) : new Date(iso);
+                    if (!d || isNaN(d.getTime())) return '';
                     const now = new Date();
                     const sameDay = d.toDateString() === now.toDateString();
-                    const pad = (n) => String(n).padStart(2, '0');
-                    if (sameDay) return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-                    return `${d.getMonth() + 1}月${d.getDate()}日`;
+                    if (sameDay) return NexusUtils.formatDate(iso, { year: undefined, month: undefined, day: undefined });
+                    if (d.getFullYear() === now.getFullYear()) return NexusUtils.formatDate(iso, { year: undefined });
+                    return NexusUtils.formatDateShort(iso);
                 } catch (e) { return ''; }
             }
 
