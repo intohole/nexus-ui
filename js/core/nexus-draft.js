@@ -5,7 +5,7 @@
     const DEBOUNCE_MS = 500;
     const MAX_VALUE_CHARS = 131072;
     const BANNER_STYLES = [
-        'position:fixed', 'top:0', 'left:0', 'right:0', 'z-index:9990',
+        'position:fixed', 'top:0', 'left:0', 'right:0', 'z-index:var(--nx-z-float-panel, 1600)',
         'display:flex', 'align-items:center', 'gap:10px', 'flex-wrap:wrap',
         'padding:10px 16px', 'font-size:14px',
         'background:var(--nx-bg-elev, #1d2433)', 'color:var(--nx-text-1, #e8ecf3)',

@@ -947,7 +947,7 @@
   font-size: var(--nx-text-sm); line-height: 1.5;
   opacity: 0; pointer-events: none;
   transition: opacity var(--nx-transition-fast), transform var(--nx-transition-fast);
-  z-index: 2140;
+  z-index: var(--nx-z-float-panel, 1600);
 }
 .nux-push-invite.is-in { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .nux-push-invite-ic { color: var(--nx-text-accent); flex-shrink: 0; }
@@ -1042,7 +1042,7 @@
     max-width: 260px;
     border: none;
     box-shadow: 0 4px 16px rgba(15, 23, 42, .18);
-    z-index: 80;
+    z-index: var(--nx-z-popover, 180);
 }
 .nux-tip:popover-open {
     display: block;

@@ -14,7 +14,7 @@
         '.nux-menu-user-label{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
         '.nux-menu-user-skel{width:32px;height:32px;border-radius:50%;background:linear-gradient(90deg,var(--nx-bg-muted,#f1f5f9) 25%,var(--nx-bg-hover,#e2e8f0) 50%,var(--nx-bg-muted,#f1f5f9) 75%);background-size:200% 100%;animation:nux-menu-user-shimmer 1.2s infinite}',
         '@keyframes nux-menu-user-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}',
-        '.nux-menu-user-panel{position:absolute;top:calc(100% + 8px);right:0;min-width:184px;padding:8px;border-radius:12px;background:var(--nx-bg-card,#fff);border:1px solid var(--nx-border,#e2e8f0);box-shadow:0 12px 32px rgba(15,23,42,.14);z-index:1200}',
+        '.nux-menu-user-panel{position:absolute;top:calc(100% + 8px);right:0;min-width:184px;padding:8px;border-radius:12px;background:var(--nx-bg-card,#fff);border:1px solid var(--nx-border,#e2e8f0);box-shadow:0 12px 32px rgba(15,23,42,.14);z-index:var(--nx-z-topmost,1200)}',
         '.nux-menu-user-name{padding:8px 10px;font-size:14px;font-weight:600;color:var(--nx-text-primary,#0f172a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--nx-border,#e2e8f0);margin-bottom:4px}',
         '.nux-menu-user-logout{display:block;width:100%;padding:8px 10px;border:none;border-radius:8px;background:transparent;color:var(--nx-text-secondary,#64748b);font-size:13px;cursor:pointer;text-align:left;transition:background .2s,color .2s}',
         '.nux-menu-user-logout:hover{background:var(--nx-bg-hover,#f1f5f9);color:#dc2626}',
