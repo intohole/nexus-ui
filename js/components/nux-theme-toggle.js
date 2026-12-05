@@ -1,6 +1,6 @@
 (function() {
     const STYLE = `
-        .nux-theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--nx-border,#e5e7eb);background:transparent;color:var(--nx-text-secondary,#4b5563);cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease;flex:none}
+        .nux-theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--nx-border,#e5e7eb);background:transparent;color:var(--nx-text-secondary,#4b5563);cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease;flex:none}
         .nux-theme-toggle:hover{background:var(--nx-hover,#f3f4f6);color:var(--nx-text,#111827)}
         .nux-theme-toggle:focus-visible{outline:2px solid var(--nx-primary,#2563eb);outline-offset:2px}
         .nux-theme-toggle:active{transform:scale(.96)}
