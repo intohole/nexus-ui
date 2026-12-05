@@ -298,6 +298,9 @@
   color: var(--nx-warning-text);
 }
 .nux-notif-push-pill.is-denied:hover { border-color: rgba(var(--nx-warning-rgb), 0.8); background: var(--nx-warning-soft); }
+@media (hover: none) and (pointer: coarse) {
+  .nux-notif-push-pill { min-height: 44px; }
+}
 .nux-notif-push-pill.is-unsupported { border-color: var(--nx-border); color: var(--nx-text-tertiary, var(--nx-text-secondary)); cursor: default; }
 .nux-notif-push-pill[disabled] { opacity: 0.6; cursor: wait; }
 .nux-notif-push-banner.is-recover {
@@ -962,8 +965,9 @@
   flex-shrink: 0; border: none; background: none;
   color: var(--nx-text-tertiary, var(--nx-text-secondary));
   cursor: pointer; padding: var(--nx-space-2); min-height: 28px; min-width: 28px;
-  border-radius: 999px;
+  position: relative; border-radius: 999px;
 }
+.nux-push-invite-close::after { content: ""; position: absolute; inset: -8px; }
 .nux-push-invite-close:hover { background: var(--nx-bg-hover); }
 @media (max-width: 640px) {
   .nux-push-invite { left: 12px; right: 12px; max-width: none; transform: translateY(12px); }

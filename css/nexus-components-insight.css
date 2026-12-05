@@ -647,7 +647,8 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
 .nx-diff-hunk-head { display: flex; align-items: center; gap: 8px; padding: 3px 10px; border-top: 1px solid var(--nx-border, rgba(148, 163, 184, 0.14)); background: var(--nx-bg-muted, rgba(148, 163, 184, 0.06)); }
 .nx-diff-hunk-header { font-family: var(--nx-font-mono, ui-monospace, monospace); font-size: 11px; color: var(--nx-text-tertiary, inherit); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nx-diff-hunk-actions { margin-left: auto; display: inline-flex; gap: 4px; }
-.nx-diff-hunk-btn { border: 1px solid var(--nx-border, rgba(148, 163, 184, 0.3)); border-radius: 5px; background: transparent; width: 22px; height: 18px; font-size: 11px; line-height: 1; color: var(--nx-text-tertiary, inherit); cursor: pointer; }
+.nx-diff-hunk-btn { border: 1px solid var(--nx-border, rgba(148, 163, 184, 0.3)); border-radius: 5px; background: transparent; width: 22px; min-height: 28px; position: relative; font-size: 11px; line-height: 1; color: var(--nx-text-tertiary, inherit); cursor: pointer; }
+.nx-diff-hunk-btn::after { content: ""; position: absolute; inset: -8px -11px; }
 .nx-diff-hunk-btn.is-approve.is-on { background: var(--nx-success, #22c55e); border-color: var(--nx-success, #22c55e); color: #fff; }
 .nx-diff-hunk-btn.is-reject.is-on { background: var(--nx-danger, #ef4444); border-color: var(--nx-danger, #ef4444); color: #fff; }
 .nx-diff-hunk-verdict { margin-left: auto; font-size: 11px; }

@@ -427,6 +427,7 @@
   display: flex; align-items: center; justify-content: center;
 }
 .nux-select-clear:hover { background: var(--nx-bg-hover); color: var(--nx-text-body); }
+.nux-select-clear::after { content: ""; position: absolute; inset: -12px; }
 .nux-select-wrap--combo .nux-select-input { padding-right: 32px; cursor: pointer; }
 .nux-select-wrap--combo .nux-select-arrow { transition: transform var(--nx-transition-fast); }
 .nux-select-wrap--open .nux-select-arrow { transform: translateY(-50%) rotate(180deg); }
