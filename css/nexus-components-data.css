@@ -133,6 +133,13 @@
   .nux-stat-value { font-size: var(--nx-text-xl); }
   .nux-tab-item { padding: var(--nx-space-2) var(--nx-space-3); font-size: var(--nx-text-xs); }}
 
+/* 容器查询增强（FE21 推广）：组件落 .nx-container 内按容器宽取档，媒体查询双写兜底原样保留 */
+@container nx-container (width <= 768px) {
+  .nux-stat-card { padding: var(--nx-space-3); }
+  .nux-stat-value { font-size: var(--nx-text-xl); }
+  .nux-tab-item { padding: var(--nx-space-2) var(--nx-space-3); font-size: var(--nx-text-xs); }
+}
+
 .nux-table-wrap { position: relative; overflow: auto; border: 1px solid var(--nx-border); border-radius: var(--nx-radius-md); background: var(--nx-bg-surface); }
 .nux-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--nx-text-sm); color: var(--nx-text-body); }
 .nux-table-th { position: sticky; top: 0; z-index: 2; text-align: left; padding: var(--nx-space-2) var(--nx-space-3); font-weight: 600; font-size: var(--nx-text-xs); color: var(--nx-text-secondary); background: var(--nx-bg-muted); border-bottom: 1px solid var(--nx-border); white-space: nowrap; }
@@ -149,5 +156,9 @@
 .nux-table-state--loading { color: var(--nx-text-secondary); }
 .nux-table--loading .nux-table-tbody { opacity: 0.55; }
 @media (max-width: 768px) {
+  .nux-table-th, .nux-table-td { padding: var(--nx-space-1) var(--nx-space-2); }
+}
+
+@container nx-container (width <= 768px) {
   .nux-table-th, .nux-table-td { padding: var(--nx-space-1) var(--nx-space-2); }
 }

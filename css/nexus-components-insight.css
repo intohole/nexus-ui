@@ -355,6 +355,16 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
   .nx-descriptions-item { grid-column: auto !important; }
 }
 
+/* 容器查询增强（FE21 推广）：侧栏/弹窗内嵌按容器宽取档，媒体查询双写兜底原样保留 */
+@container nx-container (481px <= width <= 768px) {
+  .nx-descriptions-grid { grid-template-columns: repeat(min(2, var(--nxd-cols, 2)), minmax(0, 1fr)); }
+}
+
+@container nx-container (width <= 480px) {
+  .nx-descriptions-grid { grid-template-columns: 1fr; }
+  .nx-descriptions-item { grid-column: auto !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nux-copy-btn { transition: none; }
 }

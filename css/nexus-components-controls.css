@@ -420,6 +420,15 @@
 @media (max-width: 480px){
   .nux-pagination-jumper { display: none; }
 }
+
+/* 容器查询增强（FE21 推广）：.nx-container 内按容器宽取档，媒体查询双写兜底原样保留 */
+@container nx-container (width <= 768px) {
+  .nux-pagination { gap: var(--nx-space-1); }
+  .nux-pagination-jumper-input { height: 36px; }
+}
+@container nx-container (width <= 480px) {
+  .nux-pagination-jumper { display: none; }
+}
 .nux-select-clear {
   position: absolute;
   right: 8px;
