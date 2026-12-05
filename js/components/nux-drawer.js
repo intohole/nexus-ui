@@ -1,4 +1,16 @@
 (function() {
+    const DRAWER_CSS = [
+        '.nx-drawer { padding: var(--nx-drawer-padding, 16px); padding-bottom: calc(var(--nx-drawer-padding, 16px) + var(--nx-safe-bottom)); }'
+    ].join('\n');
+    if (window.NexusUtils && typeof NexusUtils.injectStyle === 'function') {
+        NexusUtils.injectStyle('nux-drawer-style', DRAWER_CSS);
+    } else if (!document.getElementById('nux-drawer-style')) {
+        const el = document.createElement('style');
+        el.id = 'nux-drawer-style';
+        el.textContent = DRAWER_CSS;
+        (document.head || document.documentElement).appendChild(el);
+    }
+
     const NuxDrawer = {
         name: 'NuxDrawer',
         props: {
@@ -21,8 +33,13 @@
 
             Vue.watch(() => props.modelValue, (open) => {
                 Vue.nextTick(() => {
-                    if (open) overlay.acquire();
-                    else overlay.release();
+                    if (open) {
+                        overlay.acquire();
+                        const panel = refs.value;
+                        if (panel && !String(panel.innerHTML || '').trim() && window.console) {
+                            window.console.warn('[nux-drawer] 面板已打开但内容为空——检查 v-if 加载沿（教训 lessons_archive:517 watch(active) 首载沿断链）');
+                        }
+                    } else overlay.release();
                 });
             });
             Vue.onBeforeUnmount(() => overlay.release());
