@@ -1,4 +1,5 @@
 (function() {
+    let fieldUid = 0;
     const NuxInputNumber = {
         name: 'NuxInputNumber',
         props: {
@@ -16,7 +17,14 @@
         emits: ['update:modelValue', 'change'],
         computed: {
             atMin() { return this.modelValue <= this.min; },
-            atMax() { return this.modelValue >= this.max; }
+            atMax() { return this.modelValue >= this.max; },
+            fieldId() {
+                if (!this._fieldId) this._fieldId = 'nux-input-number-' + (++fieldUid);
+                return this._fieldId;
+            },
+            describedBy() {
+                return this.error ? this.fieldId + '-error' : undefined;
+            }
         },
         methods: {
             clamp(v) {
@@ -53,22 +61,23 @@
         },
         template: `
             <div class="nux-field" :class="{ 'nux-field--error': error }">
-                <label v-if="label" class="nux-field-label">
+                <label v-if="label" class="nux-field-label" :for="fieldId">
                     {{ label }}<span v-if="required" class="nux-field-required">*</span>
                 </label>
                 <div class="nux-input-number" :class="{ 'nux-input-number--disabled': disabled }">
                     <button type="button" class="nux-input-number-btn" :disabled="disabled || atMin"
                         aria-label="减少" @click="stepBy(-1)">−</button>
-                    <input class="nux-input nux-input-number-native" type="number" inputmode="decimal"
+                    <input :id="fieldId" class="nux-input nux-input-number-native" type="number" inputmode="decimal"
                         :value="modelValue" :min="min === -Infinity ? undefined : min" :max="max === Infinity ? undefined : max"
                         :step="step" :disabled="disabled" :placeholder="placeholder"
-                        :aria-label="label || '数值输入'" @input="onInput" @blur="onBlur" />
+                        :aria-label="label || '数值输入'" :aria-invalid="error ? 'true' : undefined" :aria-describedby="describedBy"
+                        @input="onInput" @blur="onBlur" />
                     <span v-if="unit" class="nux-input-number-unit">{{ unit }}</span>
                     <button type="button" class="nux-input-number-btn" :disabled="disabled || atMax"
                         aria-label="增加" @click="stepBy(1)">＋</button>
                 </div>
                 <div class="nux-field-foot">
-                    <span v-if="error" class="nux-field-error">{{ error }}</span>
+                    <span v-if="error" :id="fieldId + '-error'" class="nux-field-error">{{ error }}</span>
                 </div>
             </div>
         `

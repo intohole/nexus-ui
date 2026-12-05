@@ -69,6 +69,7 @@
                     type="search"
                     :value="inner"
                     :placeholder="placeholder"
+                    :aria-label="placeholder"
                     :disabled="disabled"
                     @input="onInput"
                     @keydown.enter.prevent="onEnter"

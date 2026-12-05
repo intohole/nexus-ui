@@ -335,7 +335,7 @@
             '<button class="nxs-trigger" :aria-label="cfg.brandName+\'工具箱\'" @click="toggle">' + magic,
             '<span class="nxs-trigger-label">{{cfg.brandName}}</span><span class="nxs-trigger-dot"></span></button>',
             '<div v-if="open" class="nxs-overlay" @click.self="closeIt">',
-            '<div class="nxs-panel" role="dialog" aria-label="应用切换器">',
+            '<div class="nxs-panel" role="dialog" aria-modal="true" aria-label="应用切换器">',
             '<div class="nxs-head">',
             '<div class="nxs-brand" @click="goPortal"><span class="nxs-brand-logo">{{brandFirst}}</span>',
             '<span class="nxs-brand-t"><span class="nxs-brand-name">{{cfg.brandName}}</span><span class="nxs-brand-sub">{{cfg.brandTagline}}</span></span></div>',

@@ -108,6 +108,7 @@
                 </div>
                 <div v-else class="nux-select-wrap nux-select-wrap--combo" :class="{ 'nux-select-wrap--open': open }">
                     <input :id="fieldId" type="text" class="nux-input nux-select-input" autocomplete="off"
+                        role="combobox" :aria-expanded="open ? 'true' : 'false'"
                         :disabled="disabled" :value="displayValue" :placeholder="hasValue ? selectedLabel : placeholder"
                         @input="e => { query = e.target.value; $emit('query', e.target.value); }" @focus="open = true" @click.stop="open = true" @keydown="onFilterKey">
                     <button v-if="clearable && hasValue && !disabled && !open" type="button" class="nux-select-clear" aria-label="清空选择" @click.stop="clearValue">×</button>
