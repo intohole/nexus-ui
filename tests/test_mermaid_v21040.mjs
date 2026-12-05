@@ -44,7 +44,7 @@ check('mermaid: NexusMarkdown.ensureMermaid 公开面', typeof MD.ensureMermaid 
 /* ---------- 2. postProcess mermaid 拦截（真实 DOM 行为走 e2e probe，此处断言分支与守卫在源码面） ---------- */
 const mdSrc = readFileSync(ROOT + 'nexus-markdown.js', 'utf8');
 const src = readFileSync(ROOT + 'nexus-mermaid.js', 'utf8');
-check('mermaid: markdown postProcess 委托 attach', mdSrc.indexOf('NexusMermaid.attach(container)') !== -1);
+check('mermaid: markdown postProcess 委托 attach', mdSrc.indexOf('NexusMermaid.attach(container') !== -1);
 check('mermaid: attach 拦截 pre>code.language-mermaid', src.indexOf("pre > code.language-mermaid") !== -1);
 check('mermaid: htmlLabels:false 坑位（DOMPurify foreignObject 剥除判例，tutorCrew 12-03 空框根修）',
     src.indexOf('htmlLabels: false') !== -1);
