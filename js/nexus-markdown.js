@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '1.4.0';
+    const VERSION = '1.5.0';
 
     // vendor 相对路径（无版本字面量）。绝对地址在运行时按「加载 nexus-all.js / nexus-markdown.js 的
     // script 标签 src」推导同版本 vendor 目录，避免服务器清旧版本目录后固定版本回退 404。
@@ -280,11 +280,12 @@
         return render(text, options);
     }
 
-    function postProcess(container) {
+    function postProcess(container, options) {
         if (!container) return;
         // v2.104.0：mermaid 渲染面委托 nexus-mermaid.js（懒依赖，缺席时代码块保持原样
         // 走 hljs 展示不炸）。拦截后 pre 被容器替换，天然幂等。
-        if (window.NexusMermaid) window.NexusMermaid.attach(container);
+        // v2.108.0：options.mermaidMode:'manual' 透传——代码+「渲染图形」按钮懒渲染。
+        if (window.NexusMermaid) window.NexusMermaid.attach(container, options);
         if (window.hljs) {
             container.querySelectorAll('pre code').forEach(block => {
                 if (block.dataset.nxHighlighted) return;
@@ -331,7 +332,7 @@
         if (!el) return;
         el.innerHTML = render(text, options);
         el.classList.add('nx-md');
-        postProcess(el);
+        postProcess(el, options);
     }
 
     async function renderToAsync(element, text, options) { await injectLibs(); renderTo(element, text, options); }
@@ -356,7 +357,7 @@
         NexusMarkdown.injectLibs().then(() => {
             el.innerHTML = NexusMarkdown.render(text, opts);
             el.classList.add('nx-md');
-            NexusMarkdown.postProcess(el);
+            NexusMarkdown.postProcess(el, opts);
         }).catch(fallback);
     }
 

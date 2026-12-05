@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '1.0.0';
+    const VERSION = '1.1.0';
 
     // mermaid 渲染面（v2.104.0，自 nexus-markdown.js 架构面拆出单文件）：postProcess
     // 经 attach() 拦截 language-mermaid 代码块——容器替换 + 按需 CDN 加载（deps.json
@@ -62,14 +62,37 @@
         });
     }
 
+    // manual 档（options.mermaidMode==='manual'）：不自动加载 CDN，先落代码形态
+    // +「渲染图形」按钮，点击才替换容器走渲染——长文多图省 CDN 加载与渲染开销；
+    // 默认 auto 保持 v2.104 行为零变化。dataset.nxMmd 双档共用幂等守卫。
+    function renderManual(pre, code) {
+        if (pre.querySelector('.nx-md-mermaid-render')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nx-md-mermaid-render';
+        btn.textContent = '渲染图形';
+        btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.textContent = '渲染中…';
+            const box = document.createElement('div');
+            box.className = 'nx-md-mermaid';
+            pre.replaceWith(box);
+            renderMermaid(box, code.textContent || '');
+        });
+        pre.appendChild(btn);
+    }
+
     // postProcess 拦截入口：pre > code.language-mermaid → .nx-md-mermaid 容器替换。
     // 替换后选择器不再命中（无二次 postProcess 双渲染面），dataset 双守卫防并发。
-    function attach(container) {
+    function attach(container, opts) {
         if (!container || !container.querySelectorAll) return;
+        const manual = !!(opts && opts.mermaidMode === 'manual');
         container.querySelectorAll('pre > code.language-mermaid').forEach((code) => {
             const pre = code.parentElement;
             if (pre.dataset.nxMmd) return;
             pre.dataset.nxMmd = '1';
+            if (manual) { renderManual(pre, code); return; }
             const box = document.createElement('div');
             box.className = 'nx-md-mermaid';
             pre.replaceWith(box);

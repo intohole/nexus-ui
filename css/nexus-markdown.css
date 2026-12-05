@@ -357,3 +357,20 @@
     background: transparent;
     padding: 0;
 }
+
+/* manual 档（nexus-mermaid.js mermaidMode:'manual'）：代码形态右上角的懒渲染触发钮 */
+.nx-md-mermaid-render {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    padding: 0.25rem 0.625rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgb(226, 232, 240);
+    border-radius: var(--nx-radius-sm, 0.375rem);
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-family: inherit;
+}
+.nx-md-mermaid-render:hover { background: rgba(255, 255, 255, 0.2); }
+.nx-md-mermaid-render:disabled { opacity: 0.6; cursor: wait; }
