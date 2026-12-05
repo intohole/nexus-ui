@@ -663,7 +663,7 @@
 
 /* 键盘避让：视觉视口高度收缩时抬升输入区 */
 .nx-ai-chat.keyboard-open .nx-ai-chat-input-wrap {
-    padding-bottom: calc(var(--nx-space-2, 0.5rem) + var(--nx-chat-kb, 0px) + var(--nx-safe-bottom, 0px));
+    padding-bottom: calc(var(--nx-space-2, 0.5rem) + var(--nx-chat-kb, var(--nx-kb, 0px)) + var(--nx-safe-bottom, 0px));
     transition: padding-bottom 0.12s ease-out;
 }
 

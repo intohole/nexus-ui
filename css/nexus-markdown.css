@@ -32,6 +32,8 @@
     line-height: 1.4;
 }
 
+.nx-md h1, .nx-md h2, .nx-md h3, .nx-md h4 { text-wrap: var(--nx-text-wrap, pretty); }
+
 .nx-md h1, .nx-chat-content h1 { font-size: 1.5rem; }
 .nx-md h2, .nx-chat-content h2 { font-size: 1.3rem; }
 .nx-md h3, .nx-chat-content h3 { font-size: 1.15rem; }
