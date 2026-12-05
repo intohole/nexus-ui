@@ -1297,7 +1297,7 @@ a:hover { color: var(--app-accent-hover); }
   font-size: 14px; font-weight: 700;
   color: var(--app-accent, #6366f1); white-space: nowrap;
 }
-.nux-selection-actions { display: flex; align-items: center; gap: 8px; }
+.nux-selection-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .nux-selection-clear {
   background: none; border: none;
   color: var(--nx-text-secondary, #64748b);
@@ -2864,6 +2864,10 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
   margin: 0;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .nx-descriptions-grid { grid-template-columns: repeat(min(2, var(--nxd-cols, 2)), minmax(0, 1fr)); }
 }
 
 @media (max-width: 480px) {
