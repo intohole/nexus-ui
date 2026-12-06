@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NuxTable 四能力 E2E</title>
+<script src="/js/nexus-theme-init.js"></script>
+<link rel="stylesheet" href="/css/nexus-all.css">
+</head>
+<body style="margin:0;font-family:system-ui">
+  <div id="app" style="padding:16px">
+    <h3>NuxTable 四能力夹具</h3>
+
+    <h4>表1 row-class-name 三形态</h4>
+    <nux-table :data="rows1" :row-class-name="rowClass1"></nux-table>
+
+    <h4>表2 expand+stripe+row-click</h4>
+    <nux-table :data="rows2" stripe clickable @row-click="onRowClick" @expand-change="onExpandChange">
+      <nux-table-column type="expand">
+        <template #default="{ row }">
+          <div class="expand-detail">明细 {{ row.name }} / 预算 {{ row.budget }}</div>
+        </template>
+      </nux-table-column>
+      <nux-table-column label="名称" prop="name"></nux-table-column>
+      <nux-table-column label="预算" prop="budget"></nux-table-column>
+    </nux-table>
+
+    <h4>表3 header slot+header-click</h4>
+    <nux-table :data="rows3" @header-click="onHeaderClick">
+      <nux-table-column label="Key" prop="key">
+        <template #header="{ col }"><button class="hdr-btn" @click.stop="onHdrBtn('btn:' + col.prop)">K-{{ col.prop }}</button></template>
+      </nux-table-column>
+      <nux-table-column label="值" prop="val"></nux-table-column>
+    </nux-table>
+
+    <h4>表4 Fragment 动态列组</h4>
+    <nux-table :data="rows4">
+      <nux-table-column label="固定" prop="fix"></nux-table-column>
+      <template v-for="f in dynFields" :key="f">
+        <nux-table-column :label="f" :prop="f"></nux-table-column>
+      </template>
+    </nux-table>
+
+    <h4>表5 受控展开（expandedRows prop）</h4>
+    <nux-table :data="rows5" :expanded-rows="ctrlExpanded">
+      <nux-table-column type="expand">
+        <template #default="{ row }"><div class="ctrl-detail">受控明细 {{ row.name }}</div></template>
+      </nux-table-column>
+      <nux-table-column label="名称" prop="name"></nux-table-column>
+    </nux-table>
+
+    <div id="counters">row-click={{ rowClicks }} | expand-change={{ expandLog }} | header-click={{ headerClicks }} | hdr-btn={{ hdrBtnLog }}</div>
+  </div>
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/js/nexus-all.js"></script>
+<script src="/js/components/nux-table.js"></script>
+<script src="/js/components/nux-table-column.js"></script>
+<script>
+(function () {
+    window.__E2E = { rowClicks: 0, expandLog: '', headerClicks: 0, hdrCol: '', hdrBtnLog: '' };
+    const { createApp, ref } = Vue;
+    const app = createApp({
+        setup() {
+            const rows1 = [
+                { id: 1, name: 'a', neg: true, is_pinned: false },
+                { id: 2, name: 'b', neg: false, is_pinned: true },
+                { id: 3, name: 'c', neg: false, is_pinned: false }
+            ];
+            const rowClass1 = ({ row }) => row.neg ? 'neg-row' : (row.is_pinned ? { pinned: 1 } : '');
+            const rows2 = [
+                { id: 1, name: '甲', budget: 100 },
+                { id: 2, name: '乙', budget: 200 },
+                { id: 3, name: '丙', budget: 300 },
+                { id: 4, name: '丁', budget: 400 }
+            ];
+            const rows3 = [{ key: 'k1', val: 'v1' }];
+            const rows4 = [{ fix: 'f1', alpha: 1, beta: 2 }];
+            const dynFields = ['alpha', 'beta'];
+            const rows5 = [{ id: 1, name: '受控甲' }, { id: 2, name: '受控乙' }];
+            const ctrlExpanded = ref([0]);
+            const rowClicks = ref(0);
+            const expandLog = ref('');
+            const headerClicks = ref(0);
+            const hdrBtnLog = ref('');
+            const onRowClick = () => { rowClicks.value++; window.__E2E.rowClicks = rowClicks.value; };
+            const onExpandChange = (row, idx, open) => { expandLog.value = idx + ':' + (open ? 'open' : 'closed'); window.__E2E.expandLog = expandLog.value; };
+            const onHeaderClick = (col) => { headerClicks.value++; window.__E2E.headerClicks = headerClicks.value; window.__E2E.hdrCol = col.prop; };
+            const onHdrBtn = (v) => { hdrBtnLog.value = v; window.__E2E.hdrBtnLog = v; };
+            return { rows1, rowClass1, rows2, rows3, rows4, dynFields, rows5, ctrlExpanded, rowClicks, expandLog, headerClicks, hdrBtnLog, onRowClick, onExpandChange, onHeaderClick, onHdrBtn };
+    }
+    });
+    app.component('NuxTable', window.NuxTable);
+    app.component('NuxTableColumn', window.NuxTableColumn);
+    app.mount('#app');
+})();
+</script>
+</body>
+</html>
