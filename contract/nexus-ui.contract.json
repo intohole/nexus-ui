@@ -1,5 +1,5 @@
 {
- "version": "2.109.0",
+ "version": "2.111.0",
  "registryCount": 78,
  "components": [
   {
@@ -1369,10 +1369,14 @@
     "loading": "Boolean",
     "emptyText": "String",
     "maxHeight": "[String, Number]",
-    "clickable": "Boolean"
+    "clickable": "Boolean",
+    "rowClassName": "[String, Object, Function]",
+    "expandedRows": "Array"
    },
    "emits": [
-    "row-click"
+    "row-click",
+    "header-click",
+    "expand-change"
    ],
    "statics": [],
    "hasTemplate": true
@@ -1387,7 +1391,8 @@
     "width": "[String, Number]",
     "minWidth": "[String, Number]",
     "fixed": "String",
-    "cellClass": "String"
+    "cellClass": "String",
+    "type": "String"
    },
    "emits": [],
    "statics": [],
