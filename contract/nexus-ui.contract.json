@@ -1392,6 +1392,7 @@
     "minWidth": "[String, Number]",
     "fixed": "String",
     "cellClass": "String",
+    "cellAttrs": "[Object, Function]",
     "type": "String"
    },
    "emits": [],

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NuxTable td attr 透传+expand-detail E2E</title>
+<script src="/js/nexus-theme-init.js"></script>
+<link rel="stylesheet" href="/css/nexus-all.css">
+</head>
+<body style="margin:0;font-family:system-ui">
+  <div id="app" style="padding:16px">
+    <h3>NuxTable 五/六能力夹具</h3>
+
+    <h4>表1 cellAttrs 静态对象（data-label）</h4>
+    <nux-table :data="rows1" id="t1">
+      <nux-table-column label="名称" prop="name" :cell-attrs="{ 'data-label': '名称' }"></nux-table-column>
+      <nux-table-column label="数值" prop="val" :cell-attrs="{ 'data-label': '数值' }"></nux-table-column>
+      <nux-table-column label="备注" prop="note"></nux-table-column>
+    </nux-table>
+
+    <h4>表2 cellAttrs 函数形态</h4>
+    <nux-table :data="rows2" id="t2">
+      <nux-table-column label="名称" prop="name" :cell-attrs="fnAttrs"></nux-table-column>
+      <nux-table-column label="数值" prop="val"></nux-table-column>
+    </nux-table>
+
+    <h4>表3 cellAttrs 与基座 class/style 权威</h4>
+    <nux-table :data="rows3" id="t3">
+      <nux-table-column label="名称" prop="name" cell-class="base-cell-cls" :cell-attrs="{ class: 'consumer-cls', 'data-label': '名' }" width="120px"></nux-table-column>
+    </nux-table>
+
+    <h4>表4 expand-detail 无按钮展开（受控）</h4>
+    <nux-table :data="rows4" :expanded-rows="ctrlExpanded" id="t4">
+      <template #expand-detail="{ row, $index }"><div class="slot-detail" :data-scope="row.id + '@' + $index">slot明细 {{ row.name }}</div></template>
+      <nux-table-column label="名称" prop="name"></nux-table-column>
+      <nux-table-column label="数值" prop="val"></nux-table-column>
+      <nux-table-column label="备注" prop="note"></nux-table-column>
+    </nux-table>
+    <button id="toggle-btn" @click="cycleExpand">cycle</button>
+
+    <h4>表5 expand 列+expand-detail 同在（expand cell 优先）</h4>
+    <nux-table :data="rows5" :expanded-rows="[0]" id="t5">
+      <template #expand-detail="{ row }"><div class="slot-detail">slot侧 {{ row.name }}</div></template>
+      <nux-table-column type="expand">
+        <template #default="{ row }"><div class="expand-detail">列侧明细 {{ row.name }}</div></template>
+      </nux-table-column>
+      <nux-table-column label="名称" prop="name"></nux-table-column>
+    </nux-table>
+
+    <div id="expand-state">{{ ctrlExpanded }}</div>
+  </div>
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/js/nexus-all.js"></script>
+<script src="/js/components/nux-table.js"></script>
+<script src="/js/components/nux-table-column.js"></script>
+<script>
+(function () {
+    const { createApp, ref } = Vue;
+    const app = createApp({
+        setup() {
+            const rows1 = [{ id: 1, name: '甲', val: 10, note: 'n1' }, { id: 2, name: '乙', val: 20, note: 'n2' }];
+            const rows2 = [{ id: 1, name: '丙', val: 1 }, { id: 2, name: '丁', val: 2 }];
+            const fnAttrs = ({ row, $index }) => ({ 'data-label': 'r' + $index + '-' + row.name });
+            const rows3 = [{ id: 1, name: '戊' }];
+            const rows4 = [{ id: 1, name: '己', val: 5, note: 'a' }, { id: 2, name: '庚', val: 6, note: 'b' }, { id: 3, name: '辛', val: 7, note: 'c' }];
+            const seqs = [[1], [], [0]];
+            const ctrlExpanded = ref([1]);
+            let si = 0;
+            const cycleExpand = () => { si = (si + 1) % seqs.length; ctrlExpanded.value = seqs[si]; };
+            const rows5 = [{ id: 1, name: '壬' }];
+            return { rows1, rows2, fnAttrs, rows3, rows4, rows5, ctrlExpanded, cycleExpand };
+        }
+    });
+    app.component('NuxTable', window.NuxTable);
+    app.component('NuxTableColumn', window.NuxTableColumn);
+    app.mount('#app');
+})();
+</script>
+</body>
+</html>

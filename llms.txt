@@ -324,7 +324,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-switch | NuxSwitch | modelValue, label, description, ariaLabel, disabled | update:modelValue, change |
 | nux-tab-group | NuxTabGroup | modelValue, tabs, ariaLabel | update:modelValue |
 | nux-table | NuxTable | data, stripe, loading, emptyText, maxHeight, clickable, rowClassName, expandedRows | row-click, header-click, expand-change |
-| nux-table-column | NuxTableColumn | label, prop, width, minWidth, fixed, cellClass, type | — |
+| nux-table-column | NuxTableColumn | label, prop, width, minWidth, fixed, cellClass, cellAttrs, type | — |
 | nux-tag | NuxTag | type, size, plain | — |
 | nux-textarea | NuxTextarea | modelValue, placeholder, rows, disabled, readonly, autoResize, error, hint, maxlength, label, required | update:modelValue, blur |
 | nux-theme-toggle | NuxThemeToggle | — | change |

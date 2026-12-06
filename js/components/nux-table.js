@@ -2,6 +2,7 @@
     const normSize = v => (v === '' || v === null || v === undefined) ? '' : (typeof v === 'number' ? v + 'px' : String(v));
     const isFragment = v => !!v && (v.type === Vue.Fragment || (typeof v.type === 'symbol' && String(v.type).includes('Fragment')));
     const isColumn = v => !!v && v.type && v.type.name === 'NuxTableColumn';
+    const pick = (p, camel, kebab) => (p[camel] !== undefined ? p[camel] : p[kebab]);
     const NuxTable = {
         name: 'NuxTable',
         props: {
@@ -31,9 +32,10 @@
                             label: p.label || '',
                             prop: p.prop || '',
                             width: p.width,
-                            minWidth: p.minWidth,
+                            minWidth: pick(p, 'minWidth', 'min-width'),
                             fixed: p.fixed,
-                            cellClass: p.cellClass || '',
+                            cellClass: pick(p, 'cellClass', 'cell-class') || '',
+                            cellAttrs: pick(p, 'cellAttrs', 'cell-attrs') || null,
                             type: p.type || '',
                             cell: (v.children && typeof v.children.default === 'function') ? v.children.default : null,
                             header: (v.children && typeof v.children.header === 'function') ? v.children.header : null
@@ -72,6 +74,11 @@
                 if (col.minWidth) s['min-width'] = normSize(col.minWidth);
                 return s;
             },
+            resolveCellAttrs(col, row, idx) {
+                if (!col.cellAttrs) return {};
+                const raw = typeof col.cellAttrs === 'function' ? col.cellAttrs({ row, $index: idx }) : col.cellAttrs;
+                return raw ? Object.assign({}, raw) : {};
+            },
             headerContent(col) {
                 if (col.header) return col.header({ col });
                 return [col.label];
@@ -87,6 +94,7 @@
             const cols = this.columns();
             const expand = this.expandCol(cols);
             const normCols = expand ? cols.filter(c => c.type !== 'expand') : cols;
+            const expandDetailSlot = !expand && !!this.$slots['expand-detail'];
             const wrapStyle = this.maxHeight ? { 'max-height': normSize(this.maxHeight) } : {};
             const thCells = [];
             if (expand) thCells.push(h('th', { class: 'nux-table-th nux-table-th--expand', scope: 'col' }, ''));
@@ -113,18 +121,21 @@
                         class: 'nux-table-td nux-table-td--expand',
                         onClick: e => { e.stopPropagation(); this.toggleExpand(row, i); }
                     }, [h('span', { class: ['nux-table-expand-btn', this.isExpanded(i) ? 'nux-table-expand-btn--open' : ''], 'aria-hidden': 'true' })]));
-                    normCols.forEach(c => tds.push(h('td', {
+                    normCols.forEach(c => tds.push(h('td', Object.assign({}, this.resolveCellAttrs(c, row, i), {
                         class: { 'nux-table-td': true, 'nux-table-col--fixed-right': c.fixed === 'right', [c.cellClass]: !!c.cellClass },
                         style: this.cellStyle(c)
-                    }, this.cellContent(c, row, i))));
+                    }), this.cellContent(c, row, i))));
                     bodyRows.push(h('tr', {
                         class: Object.assign({ 'nux-table-tr': true, 'nux-table-tr--striped': this.stripe && i % 2 === 1 }, this.resolveRowClass(row, i)),
                         onClick: e => this.$emit('row-click', row, e)
                     }, tds));
-                    if (expand && this.isExpanded(i)) {
+                    if ((expand || expandDetailSlot) && this.isExpanded(i)) {
+                        let detail;
+                        if (expand && expand.cell) detail = expand.cell({ row, $index: i });
+                        else if (expandDetailSlot) detail = this.$slots['expand-detail']({ row, $index: i });
+                        else detail = [''];
                         bodyRows.push(h('tr', { class: 'nux-table-expand-row' }, [
-                            h('td', { colspan: totalSpan, class: 'nux-table-expand-cell' },
-                                expand.cell ? expand.cell({ row, $index: i }) : [''])
+                            h('td', { colspan: totalSpan, class: 'nux-table-expand-cell' }, detail)
                         ]));
                     }
                 });
