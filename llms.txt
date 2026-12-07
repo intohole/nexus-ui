@@ -271,6 +271,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-button | NuxButton | variant, size, block, disabled, loading | click |
 | nux-calendar | NuxCalendar | mode, modelValue, levels, counts, startDate, totalDays, endDate, records, cells, year, month, weekStart, legend, loading | update:modelValue, date-select, month-change |
 | nux-camera-recognize | NuxCameraRecognize | uploadUrl, apiInstance, handler, prompt, system, jsonMode, stages, allowCamera, allowGallery, autoRecognize, maxSizeMb, maxEdge, title, hint, recognizeText, compact | capture, change, start, success, error, cancel, reset |
+| nux-chat-input | NuxChatInput | modelValue, placeholder, disabled, busy, maxlength, maxRows, autoResize, enterToSend, shiftEnterNewline, sendLabel, hideSend | update:modelValue, send, paste |
 | nux-checkbox | NuxCheckbox | modelValue, label, disabled | update:modelValue, change |
 | nux-checkin | NuxCheckin | title, icon, subtitle, taskType, taskTitle, taskDesc, taskTarget, unit, direction, baseline, checkedIn, todayTotal, todayTarget, streak, prevStreak, completedDays, totalDays, startDate, endDate, records, shields, mendLeft, freezeLeft, missedDates, loading, error, celebrateText, task | checkin, quick-checkin, mend, freeze, repair, open-day |
 | nux-chip-group | NuxChipGroup | modelValue, options, multiple, removable, disabled | update:modelValue, change, remove |
@@ -333,7 +334,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-undo-toast | NuxUndoToast | text, undoLabel, duration, raised | undo, dismiss |
 | nux-voice-input | NuxVoiceInput | transcribeUrl, handler, apiInstance, disabled, maxSeconds, fieldName, size, target, appendMode | result, error, state-change |
 
-注册表 78 个，与 NexusComponents.list() 同步。
+注册表 79 个，与 NexusComponents.list() 同步。
 
 <!-- nux:generated:components END -->
 

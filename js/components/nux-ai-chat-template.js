@@ -177,42 +177,43 @@
                         </button>
                     </span>
                 </div>
-                <div class="nx-ai-chat-input-row">
-                    <nux-voice-input
-                        v-if="feat.voice && inputCfg.voiceUrl"
-                        class="nx-ai-chat-voice"
-                        :transcribe-url="inputCfg.voiceUrl"
-                        :max-seconds="inputCfg.voiceMaxSeconds || 60"
-                        :disabled="disabled"
-                        size="sm"
-                        @result="onVoiceResult"
-                    ></nux-voice-input>
-                    <button v-if="feat.attachments" type="button" class="nx-ai-chat-btn nx-ai-chat-attach" :disabled="disabled || isStreaming" aria-label="添加附件" @click="pickAttachmentFiles">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
-                    </button>
-                    <input ref="fileEl" type="file" class="nx-ai-chat-file-input" :accept="inputCfg.attachmentAccept || undefined" multiple hidden @change="addAttachmentFiles($event.target.files)">
-                    <textarea
-                        ref="inputEl"
-                        v-model="input"
-                        class="nx-ai-chat-input"
-                        :placeholder="placeholder"
-                        :aria-label="placeholder || '输入消息'"
-                        :disabled="disabled"
-                        :maxlength="inputCfg.maxLength"
-                        rows="1"
-                        @input="onInput"
-                        @keydown="onKeydown"
-                        @compositionstart="onCompositionStart"
-                        @compositionend="onCompositionEnd"
-                        @paste="onPaste"
-                    ></textarea>
-                    <button v-if="isStreaming && feat.stopButton" class="nx-ai-chat-btn nx-ai-chat-stop" @click="stop" aria-label="停止生成">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
-                    </button>
-                    <button v-else class="nx-ai-chat-btn nx-ai-chat-send" :class="{ 'is-empty': !input.trim() }" :disabled="isStreaming || disabled || hasPendingUpload || hasPendingInterrupt()" @click="send()" aria-label="发送">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                    </button>
-                </div>
+                <nux-chat-input
+                    ref="composerEl"
+                    :model-value="input"
+                    :placeholder="placeholder"
+                    :disabled="disabled"
+                    :busy="isStreaming || disabled || hasPendingUpload || hasPendingInterrupt()"
+                    :maxlength="inputCfg.maxLength || 0"
+                    :max-rows="inputCfg.maxRows || 4"
+                    :auto-resize="inputCfg.autoResize !== false"
+                    :enter-to-send="inputCfg.enterToSend !== false"
+                    :shift-enter-newline="inputCfg.shiftEnterNewline !== false"
+                    :hide-send="isStreaming && feat.stopButton"
+                    @update:model-value="input = $event"
+                    @send="send()"
+                    @paste="onPaste"
+                >
+                    <template #prefix>
+                        <nux-voice-input
+                            v-if="feat.voice && inputCfg.voiceUrl"
+                            class="nx-ai-chat-voice"
+                            :transcribe-url="inputCfg.voiceUrl"
+                            :max-seconds="inputCfg.voiceMaxSeconds || 60"
+                            :disabled="disabled"
+                            size="sm"
+                            @result="onVoiceResult"
+                        ></nux-voice-input>
+                        <button v-if="feat.attachments" type="button" class="nx-ai-chat-btn nx-ai-chat-attach" :disabled="disabled || isStreaming" aria-label="添加附件" @click="pickAttachmentFiles">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                        </button>
+                        <input ref="fileEl" type="file" class="nx-ai-chat-file-input" :accept="inputCfg.attachmentAccept || undefined" multiple hidden @change="addAttachmentFiles($event.target.files)">
+                    </template>
+                    <template #suffix>
+                        <button v-if="isStreaming && feat.stopButton" class="nx-ai-chat-btn nx-ai-chat-stop" @click="stop" aria-label="停止生成">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+                        </button>
+                    </template>
+                </nux-chat-input>
                 <slot name="input-after"></slot>
             </div>
         </div>

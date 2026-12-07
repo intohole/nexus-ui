@@ -20,6 +20,7 @@
         'nux-camera-recognize': 'NuxCameraRecognize',
         'nux-calendar': 'NuxCalendar',
         'nux-checkbox': 'NuxCheckbox',
+        'nux-chat-input': 'NuxChatInput',
         'nux-checkin': 'NuxCheckin',
         'nux-chip-group': 'NuxChipGroup',
         'nux-citations': 'NuxCitations',

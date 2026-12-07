@@ -32,6 +32,7 @@
         emits: ['update:messages', 'send', 'chunk', 'done', 'error', 'stop', 'retry', 'clear', 'stream-start', 'stream-end', 'meta', 'widget-action', 'voice-result', 'regenerate', 'edit-resend', 'attachment-pick', 'attachment-remove', 'interrupt-action'],
         components: Object.assign(
             { NuxAiWidgets: window.NuxAiWidgets },
+            window.NuxChatInput ? { NuxChatInput: window.NuxChatInput } : {},
             window.NuxVoiceInput ? { NuxVoiceInput: window.NuxVoiceInput } : {},
             window.NuxToolCall ? { NuxToolCall: window.NuxToolCall } : {},
             window.NuxCitations ? { NuxCitations: window.NuxCitations } : {},
@@ -51,13 +52,14 @@
             const showScrollBtn = ref(false);
             const newMsgCount = ref(0);
             const earlierLoading = ref(false);
-            const isComposing = ref(false);
             const lastSendTime = ref(0);
             const elapsed = ref(0);
             let elapsedTimer = null;
 
             const scrollEl = ref(null);
-            const inputEl = ref(null);
+            const composerEl = ref(null);
+            // v2.113.0 composer 收编 nux-chat-input：inputEl 变桥接 computed（helpers 契约不变）
+            const inputEl = computed(() => (composerEl.value && composerEl.value.domEl ? composerEl.value.domEl() : null));
             const listEl = ref(null);
             const fileEl = ref(null);
             const kbHeight = ref(0);
@@ -145,12 +147,7 @@
             }
 
             function autoResize() {
-                const el = inputEl.value;
-                if (!el || !inputCfg.autoResize) return;
-                el.style.height = 'auto';
-                const lineHeight = 24;
-                const maxH = lineHeight * inputCfg.maxRows;
-                el.style.height = Math.min(el.scrollHeight, maxH) + 'px';
+                if (composerEl.value) composerEl.value.resize();
             }
 
             function onScroll() {
@@ -306,17 +303,6 @@
                 if (inputEl.value) inputEl.value.focus();
             }
 
-            function onInput() { autoResize(); }
-            function onKeydown(e) {
-                if (!inputCfg.enterToSend) return;
-                if (e.key === 'Enter' && !e.shiftKey && !isComposing.value) {
-                    e.preventDefault();
-                    send();
-                }
-            }
-            function onCompositionStart() { isComposing.value = true; }
-            function onCompositionEnd() { isComposing.value = false; }
-
             function clickQuickReply(item) {
                 if (isStreaming.value || props.disabled) return;
                 const val = item.value || item.text;
@@ -387,7 +373,7 @@
                 metaChips, isCitedRefs, attachments, isDragOver, speakingId, hasPendingUpload,
                 addAttachmentFiles, removeAttachment, pickAttachmentFiles,
                 onDragOver, onDragLeave, onDrop, onPaste, speakMessage, onInterruptAction,
-                onScroll, onInput, onKeydown, onCompositionStart, onCompositionEnd,
+                onScroll, composerEl,
                 clickQuickReply, smartScroll, onWidgetAction, onVoiceResult,
                 earlierLoading, loadEarlier, errorKind,
                 hasPendingInterrupt: actions.hasPendingInterrupt

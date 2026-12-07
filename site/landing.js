@@ -40,10 +40,10 @@
         ],
         busy: false,
         quickCode: [
-          '<link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.112.0/css/nexus-all.css">',
-          '<script src="https://songguokr.com/nexus-ui/v2.112.0/vendor/vue.global.prod.js"><\/script>',
-          '<script src="https://songguokr.com/nexus-ui/v2.112.0/js/nexus-all.js"><\/script>',
-          '<script src="https://songguokr.com/nexus-ui/v2.112.0/js/components/nux-button.js"><\/script>',
+          '<link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.113.0/css/nexus-all.css">',
+          '<script src="https://songguokr.com/nexus-ui/v2.113.0/vendor/vue.global.prod.js"><\/script>',
+          '<script src="https://songguokr.com/nexus-ui/v2.113.0/js/nexus-all.js"><\/script>',
+          '<script src="https://songguokr.com/nexus-ui/v2.113.0/js/components/nux-button.js"><\/script>',
           '<script>NexusComponents.register(app)<\/script>'
         ],
         compCats: [
@@ -51,7 +51,7 @@
           { name: '反馈状态', count: 7, items: ['nux-modal', 'nux-drawer', 'nux-empty-state', 'nux-error-state', 'nux-skeleton', 'nux-loading', 'nux-undo-toast'] },
           { name: '数据展示', count: 12, items: ['nux-stat-card', 'nux-tag', 'nux-avatar', 'nux-progress', 'nux-calendar', 'nux-checkin', 'nux-poster', 'nux-pagination', 'nux-result-view', 'nux-conversation-list', 'nux-icon', 'nux-selection-bar'] },
           { name: '导航布局', count: 11, items: ['nux-tab-group', 'nux-accordion', 'nux-section', 'nux-backtop', 'nux-layout-sidebar', 'nux-layout-topnav', 'nux-bottom-nav', 'nux-app-switcher', 'nux-side-panel', 'nux-settings-drawer', 'nux-theme-toggle'] },
-          { name: 'AI 能力', count: 9, items: ['nux-ai-chat', 'nux-ai-badge', 'nux-ai-indicator', 'nux-ai-notice', 'nux-ai-task-progress', 'nux-ai-widgets', 'nux-clarify-card', 'nux-voice-input', 'nux-camera-recognize'] },
+          { name: 'AI 能力', count: 10, items: ['nux-ai-chat', 'nux-chat-input', 'nux-ai-badge', 'nux-ai-indicator', 'nux-ai-notice', 'nux-ai-task-progress', 'nux-ai-widgets', 'nux-clarify-card', 'nux-voice-input', 'nux-camera-recognize'] },
           { name: '业务套件', count: 13, items: ['nux-login-page', 'nux-forgot-password', 'nux-about-page', 'nux-notification-bell', 'nux-notification-panel', 'nux-menu-user', 'nux-menu-about', 'nux-footer', 'nux-onboarding', 'nux-onboarding-strip', 'nux-automation', 'nux-app-card', 'nux-swipe-actions'] },
           { name: '全局能力', count: 'JS', items: ['showToast / nuxConfirm / nuxPrompt', 'NexusApi 重试/超时/401', 'NexusMarkdown 安全渲染', 'NexusChat 流式工具集', 'NexusStructured 结构化渲染', 'NexusStream SSE 流', 'NexusCrud CRUD 工厂', 'NexusValidators 校验器', 'use-mobile / use-theme / use-recent'] }
         ],

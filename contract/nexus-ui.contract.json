@@ -1,6 +1,6 @@
 {
- "version": "2.112.0",
- "registryCount": 78,
+ "version": "2.113.0",
+ "registryCount": 79,
  "components": [
   {
    "tag": "nux-about-page",
@@ -330,6 +330,31 @@
     "error",
     "cancel",
     "reset"
+   ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-chat-input",
+   "global": "NuxChatInput",
+   "file": "js/components/nux-chat-input.js",
+   "props": {
+    "modelValue": "String",
+    "placeholder": "String",
+    "disabled": "Boolean",
+    "busy": "Boolean",
+    "maxlength": "Number",
+    "maxRows": "Number",
+    "autoResize": "Boolean",
+    "enterToSend": "Boolean",
+    "shiftEnterNewline": "Boolean",
+    "sendLabel": "String",
+    "hideSend": "Boolean"
+   },
+   "emits": [
+    "update:modelValue",
+    "send",
+    "paste"
    ],
    "statics": [],
    "hasTemplate": true

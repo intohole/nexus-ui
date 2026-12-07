@@ -615,6 +615,36 @@ async handler(text, cb) {
         }
       },
       {
+        id: 'chat-input',
+        tag: 'nux-chat-input',
+        title: 'AI 对话输入框',
+        desc: 'composer 单件（v2.113.0 自 nux-ai-chat 收编）：Enter 发送/Shift+Enter 换行/IME 三重守卫（组合态+229+repeat 防长按）/autoResize 全内置；prefix/suffix slot 挂语音与自定义钮，全舰队聊天输入一处守卫',
+        tpl: `
+<div style="max-width: 520px">
+  <nux-chat-input v-model="text" send-label="发送" placeholder="输入消息，Enter 发送 · Shift+Enter 换行"
+                  :maxlength="200" @send="onSend"></nux-chat-input>
+  <p style="margin-top:8px;font-size:13px;color:var(--nux-text-secondary)">已发送：{{ sent.join(' / ') || '（无）' }}</p>
+</div>`,
+        code: `<nux-chat-input v-model="text" send-label="发送"
+  placeholder="输入消息，Enter 发送 · Shift+Enter 换行"
+  :maxlength="200" @send="onSend">
+
+<!-- prefix/suffix slot：挂语音输入、自定义按钮 -->
+<nux-chat-input v-model="text" @send="onSend">
+  <template #prefix><nux-voice-input :transcribe-url="url"></nux-voice-input></template>
+  <template #suffix><button @click="stop">停止</button></template>
+</nux-chat-input>`,
+        data() {
+          return { text: '', sent: [] };
+        },
+        methods: {
+          onSend(text) {
+            this.sent.push(text);
+            this.text = '';
+          }
+        }
+      },
+      {
         id: 'tool-call',
         tag: 'nux-tool-call',
         title: 'AI 工具调用卡',

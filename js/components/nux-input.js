@@ -35,7 +35,10 @@
                 this.$emit('update:modelValue', e.target.value);
             },
             onKeydown(e) {
-                if (e.key === 'Enter') this.$emit('enter', e.target.value);
+                if (e.key !== 'Enter') return;
+                // v2.113.0 IME 三重守卫收编单源：组合态/229 兜底/长按连发（nux-chat-input 同款）
+                if (e.isComposing || e.keyCode === 229 || e.repeat) return;
+                this.$emit('enter', e.target.value);
             },
             onBlur(e) {
                 this.$emit('blur', e.target.value);

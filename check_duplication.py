@@ -62,6 +62,8 @@ KNOWN_EXCEPTIONS: dict[str, str] = {
     "tutorCrew/static/js/api.js#sse-reader": "v2.104.0 发版窗登记：tutorCrew AG-UI 流通道自实现 SSE pump（fetch+getReader+decoder 累积，12-04 14:09 活跃 WIP 在案勿代动），resp 消费链与 NexusStream 原语匹配度需 tutorCrew 线自查后收归，非本轮产物",
     "tutorCrew/static/js/views_home.js#clipboard": "v2.104.0 发版窗登记：tutorCrew 分享课程 copyLink（clipboard API 探测+execCommand 回退+失败降级直接展示链接原文 SR_NOTIFY），与 views.js#clipboard 既有例外（v2.102.0 登记）同族不同文件；两仓并行在写勿代动，留 tutorCrew 线复制族统一收归后摘牌",
     "tutorCrew/static/js/views_home.js#exec-command-copy": "同上 views_home.js#clipboard 手搓回退腿，触发条件同条",
+    "tutorCrew/static/js/blocks_viz.js#intersection-observer": "v2.113.0 发版窗登记：PhET 仿真块懒加载唤醒门（rootMargin 200px 预载+一次性 disconnect+无 IO 降级直渲），单元素单发观察器与 codeBlock canvas 唤醒门同族不同构（r162 定性），共享包装层不更简；若 tutorCrew 出现第二处同形态再收归 NexusUtils.onIntersect",
+    "tutorCrew/static/js/flows_course.js#clipboard": "v2.113.0 发版窗登记：助教 QA「复制选中即贴入输入框」组合动线（clipboard 探测+dispatchEvent input 注入+focus，成功后 notify 指引），非纯复制语义与 NexusUtils.copyText 有差；与 views_home/views.js clipboard 既有例外同仓不同文件，留 tutorCrew 复制族统一收归窗处置（flows_course 403 行拆分账同窗）",
 }
 
 RULES = [
