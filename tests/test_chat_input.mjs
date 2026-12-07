@@ -13,8 +13,9 @@ global.Vue = {
     ref: (v) => ({ value: v }),
     watch: () => {},
     nextTick: (fn) => { if (fn) fn(); },
-    onMounted: () => {}
+    onMounted: (fn) => { globalThis.__mountedCbs.push(fn); }
 };
+globalThis.__mountedCbs = [];
 load('components/nux-chat-input.js');
 const C = window.NuxChatInput;
 
@@ -30,6 +31,7 @@ function makeSetup(propsOver = {}) {
         emit: (...a) => emitted.push(a),
         expose: (o) => Object.assign(exposed, o)
     };
+    globalThis.__mountedCbs = [];
     const ret = C.setup(props, ctx);
     return { props, emitted, exposed, ret };
 }
@@ -116,6 +118,16 @@ const pd = (over = {}) => Object.assign({
     t2.ret.taEl.value = fake2;
     t2.ret.resize();
     check('⑥b autoResize=false 不动高度', fake2.style.height === '40px');
+}
+
+// ── ⑦mounted 初始 resize（review 三刀 P1：挂载前父级已预填不触发 watch，须首帧撑高） ──
+{
+    const t = makeSetup({ modelValue: '预填的三行内容', maxRows: 4 });
+    const fake = { style: {}, scrollHeight: 120 };
+    t.ret.taEl.value = fake;
+    check('⑦a mounted 回调已登记', globalThis.__mountedCbs.length === 1);
+    globalThis.__mountedCbs.forEach((fn) => fn());
+    check('⑦b 预填首帧撑高被 maxRows 帽 96px', fake.style.height === '96px');
 }
 
 let pass = 0;
