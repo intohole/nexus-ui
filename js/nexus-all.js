@@ -9153,7 +9153,7 @@ try {
 (function () {
     'use strict';
 
-    const { ref, watch, nextTick } = Vue;
+    const { ref, watch, nextTick, onMounted } = Vue;
 
     const NuxChatInput = {
         name: 'NuxChatInput',
@@ -9202,7 +9202,9 @@ try {
             }
 
             function send() {
-                const text = String(props.modelValue || '').trim();
+                // DOM-first（对齐 ai-chat helpers 的未提交 v-model 防御）：父级异步 v-model 时 prop 可能落后于输入框实况
+                const raw = (taEl.value && taEl.value.value != null) ? taEl.value.value : props.modelValue;
+                const text = String(raw || '').trim();
                 if (!text || props.disabled || props.busy) return;
                 ctx.emit('send', text);
             }
@@ -9210,6 +9212,8 @@ try {
             function onPaste(e) { ctx.emit('paste', e); }
 
             watch(() => props.modelValue, () => nextTick(resize));
+            // 初始预填场景（挂载前父级已赋值不触发 watch）：arcade seed idea 等需首帧撑高
+            onMounted(() => nextTick(resize));
 
             ctx.expose({
                 focus: () => { if (taEl.value) taEl.value.focus(); },

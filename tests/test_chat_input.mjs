@@ -12,7 +12,8 @@ const load = (f) => (0, eval)(readFileSync(ROOT + f, 'utf8'));
 global.Vue = {
     ref: (v) => ({ value: v }),
     watch: () => {},
-    nextTick: (fn) => { if (fn) fn(); }
+    nextTick: (fn) => { if (fn) fn(); },
+    onMounted: () => {}
 };
 load('components/nux-chat-input.js');
 const C = window.NuxChatInput;

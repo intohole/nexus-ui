@@ -32,7 +32,8 @@
         emits: ['update:messages', 'send', 'chunk', 'done', 'error', 'stop', 'retry', 'clear', 'stream-start', 'stream-end', 'meta', 'widget-action', 'voice-result', 'regenerate', 'edit-resend', 'attachment-pick', 'attachment-remove', 'interrupt-action'],
         components: Object.assign(
             { NuxAiWidgets: window.NuxAiWidgets },
-            window.NuxChatInput ? { NuxChatInput: window.NuxChatInput } : {},
+            window.NuxChatInput ? { NuxChatInput: window.NuxChatInput }
+                : (console.warn('[nux-ai-chat] 缺依赖 nux-chat-input：composer 不渲染（挂 nexus-all v2.113.0+ 或单挂 components/nux-chat-input.js）'), {}),
             window.NuxVoiceInput ? { NuxVoiceInput: window.NuxVoiceInput } : {},
             window.NuxToolCall ? { NuxToolCall: window.NuxToolCall } : {},
             window.NuxCitations ? { NuxCitations: window.NuxCitations } : {},
