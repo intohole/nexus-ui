@@ -69,6 +69,7 @@
         'nux-settings-drawer': 'NuxSettingsDrawer',
         'nux-side-panel': 'NuxSidePanel',
         'nux-subagent-track': 'NuxSubagentTrack',
+        'nux-suggestion': 'NuxSuggestion',
         'nux-skeleton': 'NuxSkeleton',
                         'nux-stat-card': 'NuxStatCard',
         'nux-switch': 'NuxSwitch',

@@ -6502,6 +6502,7 @@
         'nux-settings-drawer': 'NuxSettingsDrawer',
         'nux-side-panel': 'NuxSidePanel',
         'nux-subagent-track': 'NuxSubagentTrack',
+        'nux-suggestion': 'NuxSuggestion',
         'nux-skeleton': 'NuxSkeleton',
                         'nux-stat-card': 'NuxStatCard',
         'nux-switch': 'NuxSwitch',
@@ -9156,7 +9157,7 @@ try {
 (function () {
     'use strict';
 
-    const { ref, watch, nextTick, onMounted } = Vue;
+    const { ref, computed, watch, nextTick, onMounted } = Vue;
 
     const NuxChatInput = {
         name: 'NuxChatInput',
@@ -9171,9 +9172,12 @@ try {
             enterToSend: { type: Boolean, default: true },
             shiftEnterNewline: { type: Boolean, default: true },
             sendLabel: { type: String, default: '' },
-            hideSend: { type: Boolean, default: false }
+            hideSend: { type: Boolean, default: false },
+            suggestHandler: { type: Function, default: null },
+            suggestDebounce: { type: Number, default: 150 }
         },
-        emits: ['update:modelValue', 'send', 'paste'],
+        emits: ['update:modelValue', 'send', 'paste', 'suggest-pick'],
+        components: (window.NuxSuggestion ? { NuxSuggestion: window.NuxSuggestion } : {}),
         setup(props, ctx) {
             const taEl = ref(null);
             const isComposing = ref(false);
@@ -9182,6 +9186,72 @@ try {
             // isComposing 组合态 + keyCode 229（无候选框场景兜底）+ repeat（keydown 长按连发）。
             function imeBlocked(e) {
                 return !!(e.isComposing || e.keyCode === 229 || e.repeat || isComposing.value);
+            }
+
+            // 联想契约（v2.116.0，对标 antdx Suggestion）：suggestHandler(query) → Promise<items>
+            // 零默认直通：不传 handler 时浮层不挂载、键盘分支不进入、Enter 契约字节级不变。
+            const sugItems = ref([]);
+            const sugOpen = ref(false);
+            const sugLoading = ref(false);
+            const sugActive = ref(0);
+            const sugReady = computed(() => !!(props.suggestHandler && window.NuxSuggestion));
+            let sugTimer = null;
+            let sugSeq = 0;
+
+            function clearSugTimer() {
+                if (sugTimer) { clearTimeout(sugTimer); sugTimer = null; }
+            }
+
+            function closeSuggest() {
+                clearSugTimer();
+                sugOpen.value = false;
+                sugLoading.value = false;
+                sugItems.value = [];
+                sugActive.value = 0;
+            }
+
+            function scheduleSuggest(text) {
+                clearSugTimer();
+                const q = String(text || '').trim();
+                if (!q) { closeSuggest(); return; }
+                sugTimer = setTimeout(async () => {
+                    sugTimer = null;
+                    const seq = ++sugSeq;
+                    sugOpen.value = true;
+                    sugLoading.value = true;
+                    try {
+                        const items = await props.suggestHandler(q);
+                        if (seq !== sugSeq) return;
+                        sugItems.value = Array.isArray(items) ? items : [];
+                        sugLoading.value = false;
+                        if (!sugItems.value.length) { closeSuggest(); return; }
+                        sugActive.value = 0;
+                    } catch (err) {
+                        if (seq !== sugSeq) return;
+                        closeSuggest();
+                    }
+                }, Math.max(0, props.suggestDebounce));
+            }
+
+            function pickSuggest(item) {
+                if (!item) return;
+                const val = String(item.value != null ? item.value : (item.text != null ? item.text : (item.label != null ? item.label : ''))).trim();
+                if (!val) return;
+                closeSuggest();
+                ctx.emit('update:modelValue', val);
+                if (taEl.value) taEl.value.value = val;
+                nextTick(() => { resize(); if (taEl.value) taEl.value.focus(); });
+                ctx.emit('suggest-pick', item);
+            }
+
+            function onSugKeydown(e) {
+                if (e.key === 'Escape') { e.preventDefault(); closeSuggest(); return true; }
+                const n = sugItems.value.length;
+                if (!n) return false;
+                if (e.key === 'ArrowDown') { e.preventDefault(); sugActive.value = (sugActive.value + 1) % n; return true; }
+                if (e.key === 'ArrowUp') { e.preventDefault(); sugActive.value = (sugActive.value - 1 + n) % n; return true; }
+                if (e.key === 'Enter') { e.preventDefault(); pickSuggest(sugItems.value[sugActive.value]); return true; }
+                return false;
             }
 
             function resize() {
@@ -9194,9 +9264,18 @@ try {
             function onInput(e) {
                 ctx.emit('update:modelValue', e.target.value);
                 resize();
+                if (!sugReady.value) return;
+                if (e.isComposing) { clearSugTimer(); return; }
+                scheduleSuggest(e.target.value);
+            }
+
+            function onCompositionend(e) {
+                isComposing.value = false;
+                if (sugReady.value && taEl.value) scheduleSuggest(taEl.value.value);
             }
 
             function onKeydown(e) {
+                if (sugOpen.value && !imeBlocked(e) && (sugItems.value.length || e.key === 'Escape') && onSugKeydown(e)) return;
                 if (!props.enterToSend) return;
                 if (e.key !== 'Enter' || imeBlocked(e)) return;
                 if (e.shiftKey && props.shiftEnterNewline) return;
@@ -9209,6 +9288,7 @@ try {
                 const raw = (taEl.value && taEl.value.value != null) ? taEl.value.value : props.modelValue;
                 const text = String(raw || '').trim();
                 if (!text || props.disabled || props.busy) return;
+                closeSuggest();
                 ctx.emit('send', text);
             }
 
@@ -9224,10 +9304,13 @@ try {
                 domEl: () => taEl.value
             });
 
-            return { taEl, isComposing, resize, onInput, onKeydown, send, onPaste };
+            return { taEl, isComposing, resize, onInput, onCompositionend, onKeydown, send, onPaste, sugItems, sugOpen, sugLoading, sugActive, sugReady, pickSuggest };
         },
         template: `
             <div class="nx-ai-chat-input-row">
+                <nux-suggestion v-if="sugReady && sugOpen" class="nx-chat-suggest-pop"
+                    :items="sugItems" :loading="sugLoading" :active-index="sugActive"
+                    @pick="pickSuggest" @hover="sugActive = $event"></nux-suggestion>
                 <slot name="prefix"></slot>
                 <textarea
                     ref="taEl"
@@ -9241,7 +9324,7 @@ try {
                     @input="onInput"
                     @keydown="onKeydown"
                     @compositionstart="isComposing = true"
-                    @compositionend="isComposing = false"
+                    @compositionend="onCompositionend"
                     @paste="onPaste"
                 ></textarea>
                 <button v-if="!hideSend" type="button" class="nx-ai-chat-btn nx-ai-chat-send"
@@ -9258,6 +9341,67 @@ try {
     };
 
     window.NuxChatInput = NuxChatInput;
+})();
+
+/* ===== components/nux-suggestion.js ===== */
+(function() {
+    'use strict';
+    /* nux-suggestion —— 输入联想浮层（对标 Ant Design X Suggestion 范式：输入中候选/键盘导航/Esc 关闭）
+     * 受控组件：items/activeIndex 由宿主（nux-chat-input 联想契约）下发，本件只管渲染与选中回调，可独立使用。
+     * 零端点零默认：数据由消费方 suggestHandler 提供，库层不假设来源。
+     * 范式来源：docs/rounds/frontend/rounds/nexus-ui.md v2.114.0 调研定谳（模式移植自研路线）。
+     */
+    const NuxSuggestion = {
+        name: 'NuxSuggestion',
+        props: {
+            items: { type: Array, default: () => [] },
+            loading: { type: Boolean, default: false },
+            activeIndex: { type: Number, default: 0 },
+            title: { type: String, default: '' }
+        },
+        emits: ['pick', 'hover'],
+        computed: {
+            labelOf() {
+                return (it) => {
+                    if (!it) return '';
+                    return String(it.label != null ? it.label : (it.text != null ? it.text : (it.value != null ? it.value : '')));
+                };
+            },
+            descOf() {
+                return (it) => (it && it.desc != null) ? String(it.desc) : '';
+            }
+        },
+        methods: {
+            onPick(item) {
+                if (this.loading) return;
+                this.$emit('pick', item);
+            }
+        },
+        template: `
+            <div class="nx-suggest-panel" role="listbox" aria-label="输入联想">
+                <div v-if="title" class="nx-suggest-title">{{ title }}</div>
+                <div v-if="loading" class="nx-suggest-loading" aria-busy="true" aria-label="联想加载中">
+                    <span></span><span></span><span></span>
+                </div>
+                <template v-else>
+                    <button v-for="(it, i) in items" :key="i" type="button" role="option"
+                            class="nx-suggest-item"
+                            :class="{ 'is-active': i === activeIndex }"
+                            :aria-selected="i === activeIndex ? 'true' : 'false'"
+                            :aria-label="labelOf(it)"
+                            @mouseenter="$emit('hover', i)"
+                            @click="onPick(it)">
+                        <span v-if="it && it.icon" class="nx-suggest-icon" aria-hidden="true">{{ it.icon }}</span>
+                        <span class="nx-suggest-body">
+                            <span class="nx-suggest-label">{{ labelOf(it) }}</span>
+                            <span v-if="descOf(it)" class="nx-suggest-desc">{{ descOf(it) }}</span>
+                        </span>
+                    </button>
+                </template>
+            </div>
+        `
+    };
+    window.NuxSuggestion = NuxSuggestion;
 })();
 
 /* ===== components/nux-message-actions.js ===== */

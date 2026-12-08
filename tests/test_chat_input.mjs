@@ -11,11 +11,13 @@ const load = (f) => (0, eval)(readFileSync(ROOT + f, 'utf8'));
 
 global.Vue = {
     ref: (v) => ({ value: v }),
+    computed: (fn) => { const o = {}; Object.defineProperty(o, 'value', { get: () => fn() }); return o; },
     watch: () => {},
     nextTick: (fn) => { if (fn) fn(); },
     onMounted: (fn) => { globalThis.__mountedCbs.push(fn); }
 };
 globalThis.__mountedCbs = [];
+load('components/nux-suggestion.js');
 load('components/nux-chat-input.js');
 const C = window.NuxChatInput;
 

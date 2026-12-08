@@ -1,6 +1,6 @@
 {
  "version": "2.115.0",
- "registryCount": 81,
+ "registryCount": 82,
  "components": [
   {
    "tag": "nux-about-page",
@@ -349,12 +349,15 @@
     "enterToSend": "Boolean",
     "shiftEnterNewline": "Boolean",
     "sendLabel": "String",
-    "hideSend": "Boolean"
+    "hideSend": "Boolean",
+    "suggestHandler": "Function",
+    "suggestDebounce": "Number"
    },
    "emits": [
     "update:modelValue",
     "send",
-    "paste"
+    "paste",
+    "suggest-pick"
    ],
    "statics": [],
    "hasTemplate": true
@@ -1372,6 +1375,23 @@
     "activities": "Array"
    },
    "emits": [],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-suggestion",
+   "global": "NuxSuggestion",
+   "file": "js/components/nux-suggestion.js",
+   "props": {
+    "items": "Array",
+    "loading": "Boolean",
+    "activeIndex": "Number",
+    "title": "String"
+   },
+   "emits": [
+    "pick",
+    "hover"
+   ],
    "statics": [],
    "hasTemplate": true
   },

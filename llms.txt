@@ -235,7 +235,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 用户协议页面唯一事实源：本仓库 `agreement.html`（协议条款/隐私政策文案直接维护在该页）。
 
-### 全部组件索引（78 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
+### 全部组件索引（82 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
 
 | 分类 | 组件 |
 |------|------|
@@ -245,7 +245,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | 数据展示 | nux-stat-card / nux-tag / nux-avatar / nux-progress / nux-calendar / nux-checkin / nux-result-view / nux-selection-bar / nux-pagination / nux-poster / nux-conversation-list / nux-icon / nux-table / nux-table-column / nux-descriptions / nux-timeline |
 | 表单控件 | nux-form-group / nux-button / nux-input / nux-textarea / nux-select / nux-switch / nux-checkbox / nux-input-number / nux-search-box / nux-segmented / nux-chip-group / nux-accordion / nux-tab-group |
 | 交互增强 | nux-file-upload / nux-swipe-actions / nux-theme-toggle / nux-camera-recognize / nux-voice-input / nux-copy-button |
-| AI 能力 | nux-ai-badge / nux-ai-chat / nux-ai-indicator / nux-ai-notice / nux-ai-widgets / nux-clarify-card / nux-interrupt-card / nux-subagent-track / nux-tool-call / nux-citations / nux-confidence / nux-diff-review / nux-plan-card / nux-run-telemetry |
+| AI 能力 | nux-ai-badge / nux-ai-chat / nux-ai-indicator / nux-ai-notice / nux-ai-widgets / nux-clarify-card / nux-interrupt-card / nux-subagent-track / nux-suggestion / nux-tool-call / nux-citations / nux-confidence / nux-diff-review / nux-plan-card / nux-run-telemetry |
 | 应用与引导 | nux-app-card / nux-app-switcher / nux-automation / nux-onboarding / nux-onboarding-strip |
 
 <!-- nux:generated:components BEGIN -->
@@ -271,7 +271,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-button | NuxButton | variant, size, block, disabled, loading | click |
 | nux-calendar | NuxCalendar | mode, modelValue, levels, counts, startDate, totalDays, endDate, records, cells, year, month, weekStart, legend, loading | update:modelValue, date-select, month-change |
 | nux-camera-recognize | NuxCameraRecognize | uploadUrl, apiInstance, handler, prompt, system, jsonMode, stages, allowCamera, allowGallery, autoRecognize, maxSizeMb, maxEdge, title, hint, recognizeText, compact | capture, change, start, success, error, cancel, reset |
-| nux-chat-input | NuxChatInput | modelValue, placeholder, disabled, busy, maxlength, maxRows, autoResize, enterToSend, shiftEnterNewline, sendLabel, hideSend | update:modelValue, send, paste |
+| nux-chat-input | NuxChatInput | modelValue, placeholder, disabled, busy, maxlength, maxRows, autoResize, enterToSend, shiftEnterNewline, sendLabel, hideSend, suggestHandler, suggestDebounce | update:modelValue, send, paste, suggest-pick |
 | nux-checkbox | NuxCheckbox | modelValue, label, disabled | update:modelValue, change |
 | nux-checkin | NuxCheckin | title, icon, subtitle, taskType, taskTitle, taskDesc, taskTarget, unit, direction, baseline, checkedIn, todayTotal, todayTarget, streak, prevStreak, completedDays, totalDays, startDate, endDate, records, shields, mendLeft, freezeLeft, missedDates, loading, error, celebrateText, task | checkin, quick-checkin, mend, freeze, repair, open-day |
 | nux-chip-group | NuxChipGroup | modelValue, options, multiple, removable, disabled | update:modelValue, change, remove |
@@ -323,6 +323,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-skeleton | NuxSkeleton | loading, rows, avatar, variant, cards, ariaLabel, preset | — |
 | nux-stat-card | NuxStatCard | icon, value, label, subtext, trend, color, active | — |
 | nux-subagent-track | NuxSubagentTrack | items, activities | — |
+| nux-suggestion | NuxSuggestion | items, loading, activeIndex, title | pick, hover |
 | nux-swipe-actions | NuxSwipeActions | leftActions, rightActions, disabled | action |
 | nux-switch | NuxSwitch | modelValue, label, description, ariaLabel, disabled | update:modelValue, change |
 | nux-tab-group | NuxTabGroup | modelValue, tabs, ariaLabel | update:modelValue |
@@ -336,7 +337,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-undo-toast | NuxUndoToast | text, undoLabel, duration, raised | undo, dismiss |
 | nux-voice-input | NuxVoiceInput | transcribeUrl, handler, apiInstance, disabled, maxSeconds, fieldName, size, target, appendMode | result, error, state-change |
 
-注册表 81 个，与 NexusComponents.list() 同步。
+注册表 82 个，与 NexusComponents.list() 同步。
 
 <!-- nux:generated:components END -->
 
