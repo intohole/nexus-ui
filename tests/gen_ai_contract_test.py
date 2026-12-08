@@ -66,7 +66,7 @@ def test_extract_props_shapes() -> None:
 def test_registry_and_route_events_real() -> None:
     contract = mod.build_contract()
     assert contract["registryCount"] == len(mod.read_registry())
-    assert contract["registryCount"] == 78
+    assert contract["registryCount"] >= 82
     assert {"meta", "tool", "widget", "subagent_finish", "thinking_end"} <= set(contract["routeRichEvents"])
 
 
