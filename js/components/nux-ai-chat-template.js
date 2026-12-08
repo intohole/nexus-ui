@@ -3,7 +3,7 @@
     window.NuxAiChatTemplate = `
         <div class="nx-ai-chat" :class="{ 'keyboard-open': kbHeight > 0 }" :style="kbHeight > 0 ? { '--nx-chat-kb': kbHeight + 'px' } : null">
             <div class="nx-ai-chat-messages" ref="scrollEl" role="log" aria-live="polite" aria-relevant="additions" @scroll="onScroll">
-                <div class="nx-ai-chat-list" ref="listEl">
+                <div class="nx-ai-chat-list" :class="{ 'is-empty': !list.length }" ref="listEl">
                     <div v-if="feat.loadEarlier && (hasMore || earlierLoading)" class="nx-ai-chat-earlier">
                         <div v-if="earlierLoading" class="nx-ai-chat-earlier-loading">
                             <span class="nx-ai-chat-status-spinner"></span>
@@ -12,13 +12,16 @@
                         <button v-else type="button" class="nx-ai-chat-earlier-btn" @click="loadEarlier">加载更早的消息</button>
                     </div>
                     <div v-if="!list.length && !$slots.empty && !$slots.welcome" class="nx-ai-chat-welcome">
-                        <div class="nx-ai-chat-welcome-icon">{{ welcome.icon || '👋' }}</div>
+                        <div class="nx-ai-chat-welcome-icon" aria-hidden="true">{{ welcome.icon || '👋' }}</div>
                         <h3 class="nx-ai-chat-welcome-title">{{ welcome.title || 'AI助手为您服务' }}</h3>
                         <p class="nx-ai-chat-welcome-desc">{{ welcome.description || '有什么可以帮您的？请输入您的问题~' }}</p>
                         <div v-if="quickReplies.length" class="nx-ai-chat-quick">
-                            <button v-for="(q,i) in quickReplies" :key="i" class="nx-ai-chat-quick-btn" @click="clickQuickReply(q)">
-                                <span v-if="q.icon" class="nx-ai-chat-quick-icon">{{ q.icon }}</span>
-                                <span>{{ q.text }}</span>
+                            <button v-for="(q,i) in quickReplies" :key="i" type="button" class="nx-ai-chat-quick-btn" :class="{ 'has-desc': q.desc }" @click="clickQuickReply(q)">
+                                <span v-if="q.icon" class="nx-ai-chat-quick-icon" aria-hidden="true">{{ q.icon }}</span>
+                                <span class="nx-ai-chat-quick-body">
+                                    <span class="nx-ai-chat-quick-text">{{ q.text || q.label }}</span>
+                                    <span v-if="q.desc" class="nx-ai-chat-quick-desc">{{ q.desc }}</span>
+                                </span>
                             </button>
                         </div>
                     </div>

@@ -38,6 +38,7 @@
             window.NuxToolCall ? { NuxToolCall: window.NuxToolCall } : {},
             window.NuxCitations ? { NuxCitations: window.NuxCitations } : {},
             window.NuxConfidence ? { NuxConfidence: window.NuxConfidence } : {},
+            window.NuxMessageActions ? { NuxMessageActions: window.NuxMessageActions } : {},
             window.NuxInterruptCard ? { NuxInterruptCard: window.NuxInterruptCard } : {}
         ),
         setup(props, ctx) {
@@ -308,7 +309,8 @@
 
             function clickQuickReply(item) {
                 if (isStreaming.value || props.disabled) return;
-                const val = item.value || item.text;
+                const val = item.value || item.text || item.label;
+                if (!val) return;
                 input.value = val;
                 send(val);
                 if (input.value === val) input.value = '';
