@@ -262,6 +262,8 @@
             const regenerate = actions.regenerate;
             const editResend = actions.editResend;
 
+            // v2.114.0 消息动作条收编 nux-message-actions（模板复制钮自包含退役）；
+            // copyMessage 保留为 expose 契约薄壳（消费仓 ref 调用面保缝），模板消费面已收编
             function copyMessage(msg) {
                 if (!msg || !msg.content) return;
                 if (window.NexusUtils && NexusUtils.copyText) {
@@ -370,7 +372,7 @@
                 elapsed, kbHeight, scrollEl, inputEl, listEl, fileEl, feat, inputCfg, roleCfg,
                 hasTts: !!window.NexusTts,
                 renderMarkdown, send, stop, retry, clear, regenerate, editResend,
-                copyMessage, copyMessageError, startEdit, cancelEdit, confirmEdit, scrollToBottom,
+                copyMessageError, startEdit, cancelEdit, confirmEdit, scrollToBottom,
                 metaChips, isCitedRefs, attachments, isDragOver, speakingId, hasPendingUpload,
                 addAttachmentFiles, removeAttachment, pickAttachmentFiles,
                 onDragOver, onDragLeave, onDrop, onPaste, speakMessage, onInterruptAction,

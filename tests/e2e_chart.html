@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nux-ai-widgets chart 真渲染 e2e（C.1-C.6：echarts init/无兜底/尺寸非零/resize 无错/负路径兜底）</title>
+    <script>
+    // 负路径（?neg=1）：不预载 echarts，并把 vendor base 指向缺失目录（验收项 C.5）
+    if (location.search.indexOf('neg=1') >= 0) {
+        window.NEXUS_VENDOR_BASE = '/definitely-missing/';
+    } else {
+        document.write('<script src="../vendor/echarts.min.js?v=e2e"><\/script>');
+    }
+    </script>
+    <script src="../vendor/vue.global.prod.js?v=e2e"></script>
+    <script src="../js/nexus-utils.js?v=e2e"></script>
+    <link rel="stylesheet" href="../css/nexus-tokens.css?v=e2e">
+    <link rel="stylesheet" href="../css/nexus-base.css?v=e2e">
+    <link rel="stylesheet" href="../css/nexus-themes.css?v=e2e">
+    <style>
+        body { padding: 16px 24px; margin: 0; }
+        h2 { font-size: 13px; margin: 6px 0 8px; color: #475569; }
+        #chart-box { width: 640px; }
+    </style>
+</head>
+<body>
+<h2>C 系列：chart widget 真渲染（?neg=1 为负路径）</h2>
+<div id="app"><nux-ai-widgets :widgets="widgets"></nux-ai-widgets></div>
+<script src="../js/components/nux-ai-widgets.js?v=e2e"></script>
+<script src="../js/components/nux-ai-widgets-rich.js?v=e2e"></script>
+<script src="../js/nexus-components.js?v=e2e"></script>
+<script>
+window.__E2E = { phase: 'init', errors: [], mode: location.search.indexOf('neg=1') >= 0 ? 'negative' : 'positive' };
+window.addEventListener('error', function (e) { window.__E2E.errors.push(String(e.message)); });
+window.addEventListener('unhandledrejection', function (e) {
+    window.__E2E.errors.push('unhandledrejection:' + String(e.reason));
+});
+
+const app = Vue.createApp({
+    setup: function () {
+        const widgets = Vue.ref([
+            // 验收面 C：bar 图最小数据集
+            { type: 'chart', data: { chart: 'bar', title: '测试图', data: { categories: ['A', 'B'], values: [3, 7] } } }
+        ]);
+        return { widgets: widgets };
+    }
+});
+if (window.NexusComponents && window.NexusComponents.register) {
+    window.NexusComponents.register(app, { silent: true });
+}
+['NuxAiWidgets'].forEach(function (n) { if (window[n]) app.component(n, window[n]); });
+app.mount('#app');
+
+setTimeout(function () { window.__E2E.phase = 'done'; }, 120);
+</script>
+</body>
+</html>

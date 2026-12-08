@@ -63,6 +63,7 @@ FILES: list[str] = [
     "core/nexus-error-text.js",
     "components/nux-ai-badge.js",
     "components/nux-chat-input.js",
+    "components/nux-message-actions.js",
     "components/nux-skeleton.js",
     "components/nux-empty-state.js",
     "components/nux-error-state.js",

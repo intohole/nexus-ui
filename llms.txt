@@ -299,6 +299,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-login-page | NuxLoginPage | appName, appIcon, appLogo, slogan, description, features, stats, themeColor, showRegister, showPhoneLogin, phoneLogin, showEmailField, requireEmail, showInviteCode, inviteCodeMode, showSmsLogin, showRememberMe, remember, showForgot, sdk, showTerms, termsText, termsUrl, privacyUrl, thirdPartyLogin, authMode, minPasswordLength, loading, smsLoading, smsSentAt, error, useCustomRegister, defaultMode, variant, ageGate, minorAge, captchaEnabled, captchaBase, autoLogin | login, register, registered, sms-login, send-sms, third-party-login, success |
 | nux-menu-about | NuxMenuAbout | label | — |
 | nux-menu-user | NuxMenuUser | appName, loginUrl, label | logout |
+| nux-message-actions | NuxMessageActions | message, variant, features, speaking, hasTts, streaming, disabled, errorText | edit, regenerate, speak-toggle, feedback |
 | nux-modal | NuxModal | modelValue, title, width, showFooter, closeOnOverlay, escClose | update:modelValue, confirm, cancel |
 | nux-notification-bell | NuxNotificationBell | baseUrl, pollInterval, maxVisible, title, centerUrl | — |
 | nux-notification-panel | NuxNotificationPanel | — | — |
@@ -308,6 +309,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-plan-card | NuxPlanCard | items, title, collapsible, interactive | item-click |
 | nux-poster | NuxPoster | blueprint, maxWidth, downloadable | — |
 | nux-progress | NuxProgress | value, type, size, strokeWidth, label, showPercent, status | — |
+| nux-prompts | NuxPrompts | items, title, columns, loading | pick |
 | nux-result-view | NuxResultView | struct, editable, readonly, instruct, busy | edit, instruct |
 | nux-reveal-strip | NuxRevealStrip | variant, icon, title, desc, ctaText, ctaLoading, dismissible, dismissKey, dismissTtl | cta, dismiss |
 | nux-run-telemetry | NuxRunTelemetry | runs, messages, title, collapsible | — |
@@ -334,7 +336,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-undo-toast | NuxUndoToast | text, undoLabel, duration, raised | undo, dismiss |
 | nux-voice-input | NuxVoiceInput | transcribeUrl, handler, apiInstance, disabled, maxSeconds, fieldName, size, target, appendMode | result, error, state-change |
 
-注册表 79 个，与 NexusComponents.list() 同步。
+注册表 81 个，与 NexusComponents.list() 同步。
 
 <!-- nux:generated:components END -->
 

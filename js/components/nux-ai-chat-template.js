@@ -135,14 +135,14 @@
                                     <button class="nx-ai-chat-retry-btn" @click="retry(m)">重试</button>
                                 </span>
                             </div>
-                            <div v-if="m.role === 'user' && feat.chatActions && feat.editResend !== 'off' && !m._editing && !isStreaming" class="nx-ai-chat-actions">
-                                <button class="nx-ai-chat-action-btn" @click="startEdit(m)" :aria-label="'编辑并重发'">编辑</button>
-                            </div>
-                            <div v-else-if="!m.streaming && !m.error && m.content && feat.messageCopy" class="nx-ai-chat-actions">
-                                <button v-if="feat.chatActions && feat.regenerate !== 'off' && m.role === 'assistant'" class="nx-ai-chat-action-btn" @click="regenerate(m)">重新生成</button>
-                                <button v-if="feat.speakButton && hasTts" class="nx-ai-chat-action-btn" @click="speakMessage(m)">{{ speakingId === m.id ? '停止朗读' : '朗读' }}</button>
-                                <button class="nx-ai-chat-action-btn" @click="copyMessage(m)">复制</button>
-                            </div>
+                            <nux-message-actions v-if="m.role === 'user' && feat.chatActions && feat.editResend !== 'off' && !m._editing && !isStreaming"
+                                variant="user" :message="m" :features="{ actions: true }" :streaming="isStreaming"
+                                @edit="startEdit(m)"></nux-message-actions>
+                            <nux-message-actions v-else-if="!m.streaming && !m.error && m.content && feat.messageCopy"
+                                variant="assistant" :message="m"
+                                :features="{ actions: feat.chatActions, copy: true, regenerate: feat.chatActions && feat.regenerate !== 'off', speak: feat.speakButton, feedback: feat.messageFeedback }"
+                                :speaking="speakingId === m.id" :has-tts="hasTts" :streaming="m.streaming"
+                                @regenerate="regenerate(m)" @speak-toggle="speakMessage(m)"></nux-message-actions>
                         </div>
                     </div>
                 </div>

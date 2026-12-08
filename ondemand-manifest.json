@@ -33,6 +33,7 @@
     "components/nux-ai-chat-helpers.js",
     "components/nux-ai-chat-template.js",
     "components/nux-ai-widgets.js",
+    "components/nux-chat-input.js",
     "components/nux-citations.js",
     "components/nux-confidence.js",
     "components/nux-interrupt-card.js",
@@ -52,6 +53,7 @@
   "components/nux-ai-widgets-rich.js": {
    "hard": {},
    "soft": [
+    "components/nux-clarify-card.js",
     "nexus-utils.js"
    ]
   },
@@ -98,6 +100,12 @@
    ]
   },
   "components/nux-checkin.js": {
+   "hard": {},
+   "soft": [
+    "nexus-utils.js"
+   ]
+  },
+  "components/nux-citations.js": {
    "hard": {},
    "soft": [
     "nexus-utils.js"
@@ -189,6 +197,14 @@
     "user-center-sdk.js"
    ]
   },
+  "components/nux-message-actions.js": {
+   "hard": {
+    "nexus-utils.js": [
+     "NexusUtils"
+    ]
+   },
+   "soft": []
+  },
   "components/nux-modal.js": {
    "hard": {
     "nexus-utils.js": [
@@ -199,11 +215,11 @@
   },
   "components/nux-notification-bell.js": {
    "hard": {
-    "nexus-api.js": [
-     "NexusApi"
-    ],
     "nexus-utils.js": [
      "NexusUtils"
+    ],
+    "nexus-api.js": [
+     "NexusApi"
     ]
    },
    "soft": [
@@ -220,36 +236,36 @@
   },
   "components/nux-notification-mute.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "components/nux-notification-panel.js": [
      "NuxNotificationPanel"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
   },
   "components/nux-notification-panel.js": {
    "hard": {
-    "nexus-api.js": [
-     "NexusApi"
-    ],
     "nexus-utils.js": [
      "NexusUtils"
     ],
     "components/nux-notification-digest.js": [
      "NuxNotificationDigest"
+    ],
+    "nexus-api.js": [
+     "NexusApi"
     ]
    },
    "soft": []
   },
   "components/nux-notification-webpush.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "components/nux-notification-panel.js": [
      "NuxNotificationPanel"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
@@ -265,6 +281,14 @@
    "soft": [
     "nexus-utils.js"
    ]
+  },
+  "components/nux-search-box.js": {
+   "hard": {
+    "nexus-utils.js": [
+     "NexusUtils"
+    ]
+   },
+   "soft": []
   },
   "components/nux-segmented.js": {
    "hard": {},
@@ -326,11 +350,11 @@
   },
   "components/nux-webpush-invite.js": {
    "hard": {
-    "nexus-api.js": [
-     "NexusApi"
-    ],
     "nexus-utils.js": [
      "NexusUtils"
+    ],
+    "nexus-api.js": [
+     "NexusApi"
     ]
    },
    "soft": []
@@ -353,11 +377,11 @@
   },
   "nexus-ai-chat-core.js": {
    "hard": {
-    "nexus-streamdown.js": [
-     "NexusStreamdown"
-    ],
     "nexus-tts.js": [
      "NexusTts"
+    ],
+    "nexus-streamdown.js": [
+     "NexusStreamdown"
     ]
    },
    "soft": [
@@ -384,11 +408,11 @@
   },
   "nexus-api-helpers.js": {
    "hard": {
-    "nexus-stream.js": [
-     "NexusStream"
-    ],
     "nexus-utils.js": [
      "NexusUtils"
+    ],
+    "nexus-stream.js": [
+     "NexusStream"
     ]
    },
    "soft": [
@@ -420,6 +444,7 @@
    },
    "soft": [
     "nexus-api.js",
+    "nexus-dialect.js",
     "nexus-markdown.js"
    ]
   },
@@ -447,6 +472,7 @@
     "components/nux-calendar.js",
     "components/nux-camera-recognize-template.js",
     "components/nux-camera-recognize.js",
+    "components/nux-chat-input.js",
     "components/nux-checkbox.js",
     "components/nux-checkin.js",
     "components/nux-chip-group.js",
@@ -456,6 +482,7 @@
     "components/nux-conversation-list.js",
     "components/nux-copy-button.js",
     "components/nux-descriptions.js",
+    "components/nux-diff-review.js",
     "components/nux-drawer.js",
     "components/nux-empty-state.js",
     "components/nux-error-state.js",
@@ -475,16 +502,20 @@
     "components/nux-login-page.js",
     "components/nux-menu-about.js",
     "components/nux-menu-user.js",
+    "components/nux-message-actions.js",
     "components/nux-modal.js",
     "components/nux-notification-bell.js",
     "components/nux-notification-panel.js",
     "components/nux-onboarding-strip.js",
     "components/nux-onboarding.js",
     "components/nux-pagination.js",
+    "components/nux-plan-card.js",
     "components/nux-poster.js",
     "components/nux-progress.js",
+    "components/nux-prompts.js",
     "components/nux-result-view.js",
     "components/nux-reveal-strip.js",
+    "components/nux-run-telemetry.js",
     "components/nux-search-box.js",
     "components/nux-section.js",
     "components/nux-segmented.js",
@@ -494,6 +525,7 @@
     "components/nux-side-panel.js",
     "components/nux-skeleton.js",
     "components/nux-stat-card.js",
+    "components/nux-subagent-track.js",
     "components/nux-swipe-actions.js",
     "components/nux-switch.js",
     "components/nux-tab-group.js",
@@ -524,6 +556,12 @@
     "nexus-utils.js"
    ]
   },
+  "nexus-dialect.js": {
+   "hard": {},
+   "soft": [
+    "nexus-subagent.js"
+   ]
+  },
   "nexus-feedback-float-helpers.js": {
    "hard": {
     "nexus-utils.js": [
@@ -544,7 +582,9 @@
      "NexusUtils"
     ]
    },
-   "soft": []
+   "soft": [
+    "nexus-mermaid.js"
+   ]
   },
   "nexus-overlay-host.js": {
    "hard": {},

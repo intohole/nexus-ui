@@ -990,3 +990,119 @@
 .nx-ai-chat-stopped-line svg {
     flex: none;
 }
+
+/* v2.114.0 nux-prompts 欢迎建议墙（对标 Ant Design X Prompts 范式：分组/图标/描述/网格；
+ * 数据驱动零端点，经 #welcome slot 投放；浅色卡片克制描边不抢对话主体） */
+.nux-prompts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-3, 0.75rem);
+    padding: var(--nx-space-3, 0.75rem) 0;
+}
+.nux-prompts-heading {
+    font-size: var(--nx-text-base, 1rem);
+    font-weight: 600;
+    color: var(--nx-text, rgb(15, 23, 42));
+}
+.nux-prompts-loading {
+    display: flex;
+    gap: var(--nx-space-2, 0.5rem);
+}
+.nux-prompts-loading span {
+    height: 64px;
+    flex: 1;
+    border-radius: var(--nx-radius-md, 0.5rem);
+    background: linear-gradient(90deg, var(--nx-bg-surface, #f1f5f9) 25%, var(--nx-border, #e2e8f0) 50%, var(--nx-bg-surface, #f1f5f9) 75%);
+    background-size: 200% 100%;
+    animation: nux-prompts-shimmer 1.4s ease infinite;
+}
+@keyframes nux-prompts-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+.nux-prompts-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-space-3, 0.75rem);
+}
+.nux-prompts-group-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--nx-text-sm, 0.875rem);
+    font-weight: 600;
+    color: var(--nx-text-muted, rgb(100, 116, 139));
+    margin-bottom: var(--nx-space-2, 0.5rem);
+}
+.nux-prompts-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--nux-prompts-cols, 2), minmax(0, 1fr));
+    gap: var(--nx-space-2, 0.5rem);
+}
+.nux-prompts-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+    padding: var(--nx-space-2, 0.5rem) var(--nx-space-3, 0.75rem);
+    border: 1px solid var(--nx-border, #e2e8f0);
+    border-radius: var(--nx-radius-md, 0.5rem);
+    background: var(--nx-bg-surface, #fff);
+    color: var(--nx-text, rgb(15, 23, 42));
+    font-size: var(--nx-text-sm, 0.875rem);
+    line-height: 1.45;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.nux-prompts-card:hover {
+    border-color: var(--nx-accent, rgb(15, 118, 110));
+    background: color-mix(in srgb, var(--nx-accent, rgb(15, 118, 110)) 6%, var(--nx-bg-surface, #fff));
+}
+.nux-prompts-card:active {
+    transform: translateY(1px);
+}
+.nux-prompts-card:focus-visible {
+    outline: 2px solid var(--nx-accent, rgb(15, 118, 110));
+    outline-offset: 1px;
+}
+.nux-prompts-card-icon {
+    font-size: 1.05em;
+    line-height: 1.2;
+}
+.nux-prompts-card-label {
+    font-weight: 500;
+}
+.nux-prompts-card-desc {
+    font-size: var(--nx-text-xs, 0.75rem);
+    color: var(--nx-text-muted, rgb(100, 116, 139));
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* v2.114.0 nux-message-actions 反馈宿主（👍👎，feat.messageFeedback 零默认） */
+.nux-msg-actions-feedback {
+    display: inline-flex;
+    gap: 4px;
+    margin-left: 2px;
+}
+.nux-msg-actions-thumb {
+    font-size: 12px;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: var(--nx-radius-sm, 0.375rem);
+    filter: grayscale(1);
+    opacity: 0.65;
+    transition: filter 0.15s ease, opacity 0.15s ease;
+}
+.nux-msg-actions-thumb:hover {
+    filter: none;
+    opacity: 1;
+}
+.nux-msg-actions-thumb.is-active {
+    filter: none;
+    opacity: 1;
+    background: color-mix(in srgb, var(--nx-accent, rgb(15, 118, 110)) 10%, transparent);
+}

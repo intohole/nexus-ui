@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nux-prompts e2e（A.1 空态 / A.2 加载态 / A.3-A.6 分组网格三槽位点击 / A.7 注册面）</title>
+    <script src="../vendor/vue.global.prod.js?v=e2e"></script>
+    <link rel="stylesheet" href="../css/nexus-tokens.css?v=e2e">
+    <link rel="stylesheet" href="../css/nexus-base.css?v=e2e">
+    <link rel="stylesheet" href="../css/nexus-themes.css?v=e2e">
+    <link rel="stylesheet" href="../css/nexus-ai-chat.css?v=e2e">
+    <style>
+        body { padding: 16px 24px; margin: 0; }
+        .e2e-case { margin-bottom: 28px; }
+        .e2e-case h2 { font-size: 13px; margin: 6px 0 8px; color: #475569; }
+    </style>
+</head>
+<body>
+<!-- 挂载容器内只放被测标签（h2 在容器外，防 textContent 污染断言） -->
+<!-- 验收项 A.1：items 空数组 → 渲染空无报错 -->
+<div class="e2e-case">
+    <h2>A.1 items=[] 空态</h2>
+    <div id="app-empty"><nux-prompts :items="[]"></nux-prompts></div>
+</div>
+<!-- 验收项 A.2：loading=true → 加载态，不渲染卡片 -->
+<div class="e2e-case">
+    <h2>A.2 loading 加载态</h2>
+    <div id="app-loading"><nux-prompts :items="items" loading></nux-prompts></div>
+</div>
+<!-- 验收项 A.3-A.6：分组渲染/三槽位/点击 pick/卡片为 button；columns=2 -->
+<div class="e2e-case">
+    <h2>A.3-A.6 分组+三槽位+点击（columns=2）</h2>
+    <div id="app-main"><nux-prompts :items="items" title="推荐提问" :columns="2" @pick="onPick"></nux-prompts></div>
+</div>
+<!-- 验收项 A.3：列数=columns（columns=3 网格断言） -->
+<div class="e2e-case">
+    <h2>A.3 columns=3</h2>
+    <div id="app-cols3"><nux-prompts :items="items" :columns="3"></nux-prompts></div>
+</div>
+<!-- 被测组件文件若尚未实现（404）属正常——用例仍按签名面写，探针将以明确 FAIL 提示实现未就绪 -->
+<script src="../js/components/nux-prompts.js?v=e2e"></script>
+<script src="../js/nexus-components.js?v=e2e"></script>
+<script>
+window.__E2E = { phase: 'init', events: [], errors: [] };
+window.addEventListener('error', function (e) { window.__E2E.errors.push(String(e.message)); });
+
+const ITEMS = [
+    {
+        key: 'finance', title: '财务分析', icon: '📊',
+        children: [
+            { icon: '📈', label: '估值透视', value: 'valuation', description: '市盈率与市净率联动分析' },
+            { label: '仅标签卡（无value无icon无描述）' },
+            { icon: '🧮', label: '现金流体检', description: '经营性现金流三档评估' }
+        ]
+    },
+    {
+        key: 'market', title: '市场观察', children: [
+            { icon: '🌐', label: '全球指数', value: 'global-index', description: '主要市场指数涨跌一览' }
+        ]
+    }
+];
+
+function mountApp(sel, withTitle) {
+    const app = Vue.createApp({
+        setup: function () {
+            return {
+                items: ITEMS,
+                onPick: function (payload) { window.__E2E.events.push(['pick', payload]); }
+            };
+        }
+    });
+    if (window.NexusComponents && window.NexusComponents.register) {
+        window.NexusComponents.register(app, { silent: true });
+    }
+    if (window.NuxPrompts) app.component('nux-prompts', window.NuxPrompts);
+    return app.mount(sel);
+}
+
+mountApp('#app-empty', false);
+mountApp('#app-loading', false);
+mountApp('#app-main', true);
+mountApp('#app-cols3', false);
+
+setTimeout(function () { window.__E2E.phase = 'done'; }, 120);
+</script>
+</body>
+</html>

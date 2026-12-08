@@ -1,6 +1,6 @@
 {
- "version": "2.113.0",
- "registryCount": 79,
+ "version": "2.114.0",
+ "registryCount": 81,
  "components": [
   {
    "tag": "nux-about-page",
@@ -925,6 +925,29 @@
    "hasTemplate": true
   },
   {
+   "tag": "nux-message-actions",
+   "global": "NuxMessageActions",
+   "file": "js/components/nux-message-actions.js",
+   "props": {
+    "message": "Object",
+    "variant": "String",
+    "features": "Object",
+    "speaking": "Boolean",
+    "hasTts": "Boolean",
+    "streaming": "Boolean",
+    "disabled": "Boolean",
+    "errorText": "String"
+   },
+   "emits": [
+    "edit",
+    "regenerate",
+    "speak-toggle",
+    "feedback"
+   ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
    "tag": "nux-modal",
    "global": "NuxModal",
    "file": "js/components/nux-modal.js",
@@ -1067,6 +1090,22 @@
     "status": "String"
    },
    "emits": [],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-prompts",
+   "global": "NuxPrompts",
+   "file": "js/components/nux-prompts.js",
+   "props": {
+    "items": "Array",
+    "title": "String",
+    "columns": "Number",
+    "loading": "Boolean"
+   },
+   "emits": [
+    "pick"
+   ],
    "statics": [],
    "hasTemplate": true
   },

@@ -31,6 +31,7 @@
             editResend: 'local',
             voice: false,
             speakButton: false,
+            messageFeedback: false,
             attachments: false,
             interrupts: true
         },
