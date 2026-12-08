@@ -34,7 +34,7 @@ CDN地址（全工作区统一，版本见 `nexus-ui/deps.json`）：`https://so
 
 <!-- toast/confirm/prompt 不需要引脚本：nexus-all.js 已提供全局函数 window.showToast / window.nuxConfirm / window.nuxPrompt -->
 <!-- 积分浮标与反馈浮标随 nexus-all.js 自动激活（详见下方「全局件」一节），不需要任何接入代码 -->
-<!-- 以下 8 个组件已随 nexus-all.js 内置，无需再单引脚本：nux-result-view / nux-ai-badge / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-indicator / nux-reveal-strip / nux-interrupt-card -->
+<!-- 以下 11 个组件已随 nexus-all.js 内置，无需再单引脚本：nux-result-view / nux-ai-badge / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-indicator / nux-reveal-strip / nux-interrupt-card / nux-chat-input（v2.113） / nux-message-actions（v2.114） / nux-suggestion（v2.116，nux-chat-input 联想契约依赖，加载顺序须在 nux-chat-input.js 之前） -->
 <!-- NexusPageTransition 视图切换原语随 nexus-all.js 直接可用，无需引脚本（详见「工具脚本」一节） -->
 <!-- NexusDeepLink / NexusPager 全局工厂随 nexus-all.js 直接可用，无需引脚本（详见「工具脚本」一节） -->
 <!-- 图标依赖说明：nux-checkin / nux-app-card / nux-notification-bell / nux-about-page（含 about 数据）使用 font-awesome 6.x 图标类，宿主需自行引入 FA（deps.json 已纳管 CDN）；其余组件均为内联 SVG，无外部图标依赖 -->
