@@ -189,6 +189,8 @@
                     :maxlength="inputCfg.maxLength || 0"
                     :max-rows="inputCfg.maxRows || 4"
                     :auto-resize="inputCfg.autoResize !== false"
+                    :suggest-handler="inputCfg.suggestHandler || null"
+                    :suggest-debounce="inputCfg.suggestDebounce || 150"
                     :enter-to-send="inputCfg.enterToSend !== false"
                     :shift-enter-newline="inputCfg.shiftEnterNewline !== false"
                     :hide-send="isStreaming && feat.stopButton"

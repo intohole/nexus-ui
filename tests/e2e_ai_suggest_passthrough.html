@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ai-chat→composer suggestHandler 透传 e2e（v2.116.1）</title>
+    <script src="../vendor/vue.global.prod.js?v=2.116.1"></script>
+    <script src="../js/components/nux-suggestion.js?v=2.116.1"></script>
+    <script src="../js/components/nux-chat-input.js?v=2.116.1"></script>
+    <script src="../js/nexus-chat.js?v=2.116.1"></script>
+    <script src="../js/nexus-ai-chat-core.js?v=2.116.1"></script>
+    <script src="../js/components/nux-ai-chat-helpers.js?v=2.116.1"></script>
+    <script src="../js/components/nux-ai-chat-template.js?v=2.116.1"></script>
+    <script src="../js/components/nux-ai-chat.js?v=2.116.1"></script>
+    <link rel="stylesheet" href="../css/nexus-tokens.css?v=2.116.1">
+    <link rel="stylesheet" href="../css/nexus-base.css?v=2.116.1">
+    <link rel="stylesheet" href="../css/nexus-ai-chat.css?v=2.116.1">
+    <style>body { padding: 24px; max-width: 560px; }</style>
+</head>
+<body>
+<div id="app">
+    <nux-ai-chat ref="chat" :send-handler="fakeStream"
+        :input-config="{ suggestHandler: fakeSuggest, suggestDebounce: 60 }"
+        :features="{ voice: false }"></nux-ai-chat>
+</div>
+<script>
+    window.__E2E = { picks: 0, phase: 'mounting' };
+    const app = Vue.createApp({
+        methods: {
+            async fakeSuggest(q) {
+                await new Promise((r) => setTimeout(r, 120));
+                return [{ icon: '📦', label: q + ' related', value: q + '！' }];
+            },
+            async fakeStream(content, callbacks) {
+                callbacks.onChunk('回复', '回复');
+                callbacks.onDone('回复');
+            },
+        },
+        mounted() { window.__E2E.phase = 'done'; },
+    });
+    ['NuxAiChat', 'NuxChatInput', 'NuxSuggestion'].forEach(function (n) {
+        if (window[n]) app.component(n, window[n]);
+    });
+    app.mount('#app');
+</script>
+</body>
+</html>
