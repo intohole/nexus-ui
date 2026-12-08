@@ -248,9 +248,15 @@ def _disk_used_pct(ssh_alias: str) -> tuple[int, str]:
 
 
 def ship(version: str, only: str | None = None) -> int:
+    import sri_link
+
     snap = REPO / f"v{version}"
     if not snap.is_dir():
         print(f"[ship] 本地快照 v{version}/ 不存在，先 publish_version")
+        return 2
+    guard = sri_link.c8_sri_guard()
+    if not guard.ok:
+        print(f"[ship] 阻断发版：{guard.report()}（消费仓 SRI 与已发布快照不一致，先 sri_resync 并提交各仓）")
         return 2
     local_count, local_du, local_md5 = snapshot_stats(version)
     local_du_mb = sh(["du", "-sm", str(snap)], REPO)[1].split("\t")[0]

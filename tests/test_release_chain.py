@@ -158,3 +158,16 @@ def test_node_map_apps_roots_are_git_bodies() -> None:
     for name, ssh_alias, apps_root in rc.NODE_MAP:
         assert apps_root.endswith("miniDeploy/apps/nexus-ui")
         assert ssh_alias
+
+
+def test_ship_blocks_on_sri_mismatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """同版重发聚合包后消费仓 SRI 未重算：ship 必须阻断，禁止把坏哈希推向节点。"""
+    repo = _fake_repo(tmp_path, "9.8.7", "9.8.7")
+    for key in ("package.json", "deps.json", "js/nexus-all.js", "index.html"):
+        _write(repo / "v9.8.7" / key, "x")
+    monkeypatch.setattr(rc, "REPO", repo)
+
+    import sri_link
+
+    monkeypatch.setattr(sri_link, "c8_sri_guard", lambda: rc.Check("C8", "SRI 守底"))
+    assert rc.ship("9.8.7") == 2
