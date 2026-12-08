@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nux-suggestion e2e（v2.116.0：联想浮层/键盘导航/零默认直通）</title>
+    <script src="../vendor/vue.global.prod.js?v=2.116.0"></script>
+    <script src="../js/components/nux-suggestion.js?v=2.116.0"></script>
+    <script src="../js/components/nux-chat-input.js?v=2.116.0"></script>
+    <link rel="stylesheet" href="../css/nexus-tokens.css?v=2.116.0">
+    <link rel="stylesheet" href="../css/nexus-base.css?v=2.116.0">
+    <link rel="stylesheet" href="../css/nexus-ai-chat.css?v=2.116.0">
+    <style>
+        body { display: flex; flex-direction: column; gap: 24px; padding: 24px; }
+        .e2e-row { max-width: 520px; }
+        .e2e-row h2 { font-size: 13px; margin: 0 0 8px; color: #475569; }
+    </style>
+</head>
+<body>
+<div class="e2e-row" id="app-on">
+    <h2>联想开（suggestHandler 在场）</h2>
+    <nux-chat-input v-model="text" :suggest-handler="fakeSuggest" :suggest-debounce="80"
+        placeholder="试试输入：宠物" @suggest-pick="onPick"></nux-chat-input>
+    <p class="e2e-pick-log">picks: {{ picks.length }} | text: {{ text }}</p>
+</div>
+<div class="e2e-row" id="app-off">
+    <h2>零默认对照（无 suggestHandler，Enter 契约不变）</h2>
+    <nux-chat-input v-model="text2" @send="sends.push($event)"></nux-chat-input>
+    <p class="e2e-off-log">sends: {{ sends.length }}</p>
+</div>
+<script>
+    window.__E2E = { picks: [], phase: 'mounting' };
+    const mkApp = (mountId) => {
+        const app = Vue.createApp({
+            data() {
+                return { text: '', text2: '', picks: [], sends: [] };
+            },
+            methods: {
+                async fakeSuggest(q) {
+                    await new Promise((r) => setTimeout(r, 300));
+                    if (q.indexOf('空') >= 0) return [];
+                    if (q.indexOf('错') >= 0) throw new Error('mock 失败');
+                    return [
+                        { icon: '🔍', label: q + '怎么找', desc: '按位置查找物品', value: q + '放在哪？' },
+                        { icon: '⏰', label: q + '状态', desc: '查最新状态', value: q + '现在状态如何？' },
+                        { label: q + '历史', value: q + '的记录' }
+                    ];
+                },
+                onPick(item) { this.picks.push(item); window.__E2E.picks.push(item); }
+            },
+            mounted() { window.__E2E.phase = 'done'; }
+        });
+        ['NuxChatInput', 'NuxSuggestion'].forEach(function (n) {
+            if (window[n]) app.component(n, window[n]);
+        });
+        return app.mount(mountId);
+    };
+    mkApp('#app-on');
+    mkApp('#app-off');
+</script>
+</body>
+</html>
