@@ -1,5 +1,5 @@
 {
- "version": "2.117.0",
+ "version": "2.118.0",
  "registryCount": 82,
  "components": [
   {
@@ -148,10 +148,10 @@
    "global": "NuxAiWidgets",
    "file": "js/components/nux-ai-widgets.js",
    "props": {
-    "data": "Object"
+    "widgets": "Array"
    },
    "emits": [
-    "open"
+    "action"
    ],
    "statics": [],
    "hasTemplate": true
@@ -1549,7 +1549,9 @@
    "props": {
     "items": "Array"
    },
-   "emits": [],
+   "emits": [
+    "action"
+   ],
    "statics": [],
    "hasTemplate": true
   },
@@ -1607,6 +1609,20 @@
      "snapshotAttachments",
      "speakMessage",
      "uploadAttachment"
+    ]
+   }
+  },
+  {
+   "file": "js/nexus-ai-registry.js",
+   "exports": {
+    "NexusAIRegistry": [
+     "icons",
+     "register",
+     "registerTool",
+     "registerWidget",
+     "toolOf",
+     "tools",
+     "types"
     ]
    }
   },

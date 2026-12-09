@@ -4104,6 +4104,57 @@
     };
 })();
 
+/* ===== nexus-ai-registry.js ===== */
+(function () {
+    'use strict';
+
+    /* NexusAIRegistry —— AI 对话插件注册中枢（v2.118.0）
+     * 单源收编 NuxAiWidgetsRegistry 各处 bootstrap（widgets/rich/消费端各自为政三份），
+     * 并新增 tool 生成式 UI 注册面：按 tool 名 → 渲染组件，未命中走 nux-tool-call
+     * 通用行降级（对标 assistant-ui defineToolkit / AI Elements Tool 范式：
+     * 注册表 + 匹配键 + unknown fallback）。
+     * 兼容：window.NuxAiWidgetsRegistry 与本对象同一引用（wp-chat-widgets 等消费端
+     * 直写 types/icons + register(type,def,icon) 旧签名零改动，P2-7 同址别名裁决）。
+     * 分发：随 nexus-all.js 聚合包内置（build_all.py FILES 登记，dialect 邻位）；
+     * 散引未载 nexus-all 的场景由 nux-ai-widgets.js 内 fallback 自举兜底。
+     * 用法：NexusAIRegistry.registerWidget('my_type', MyComp, '📋') 消息内卡片；
+     *       NexusAIRegistry.registerTool('tool_name', { component: MyToolCard })
+     *       工具调用行整行换渲染（nux-tool-call @action 透传业务）。
+     */
+    var types = {};
+    var icons = {};
+    var tools = {};
+    // 反序装载兜底：散引场景 widgets/rich 先于本文件载入时已自举旧形 registry，
+    // 此处原对象承接其 types/icons（同一对象引用，组件闭包捕获面不孤儿化）。
+    var legacy = window.NuxAiWidgetsRegistry;
+    if (legacy && legacy.types) types = legacy.types;
+    if (legacy && legacy.icons) icons = legacy.icons;
+
+    window.NexusAIRegistry = {
+        types: types,
+        icons: icons,
+        tools: tools,
+        registerWidget: function (type, def, icon) {
+            if (!type || !def) return;
+            types[type] = def;
+            if (icon) icons[type] = icon;
+        },
+        registerTool: function (name, def) {
+            if (!name || !def) return;
+            tools[name] = def;
+        },
+        toolOf: function (name) {
+            return (name && tools[name]) || null;
+        },
+        register: function (type, def, icon) {
+            if (!type || !def) return;
+            types[type] = def;
+            if (icon) icons[type] = icon;
+        }
+    };
+    window.NuxAiWidgetsRegistry = window.NexusAIRegistry;
+})();
+
 /* ===== nexus-stop.js ===== */
 /* NexusStop —— 「停止/取消 AI 生成」原语（前21，六仓手搓形态的单源收编）
  *
@@ -7239,7 +7290,12 @@ class UserCenterSDK {
 
     async logout() {
         try {
-            await this._request('POST', '/api/auth/logout', null, true, true);
+            // 携带 refresh_token：服务端吊销链按它拉黑 refresh jti+作废 family+失活
+            // session（旧版 UC 无 body 时忽略，兼容非阻断）。清 token 前取，登出后旧
+            // refresh 必须失效——「登出即全链吊销」的客户端侧一半。
+            const refreshToken = this.getRefreshToken();
+            await this._request('POST', '/api/auth/logout',
+                refreshToken ? { refresh_token: refreshToken } : null, true, true);
         } catch (e) {}
         this.clearTokens();
         try { window.NexusUtils && window.NexusUtils.markSsoLogout && window.NexusUtils.markSsoLogout(); } catch (e) {}

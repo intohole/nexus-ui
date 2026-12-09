@@ -72,6 +72,27 @@ check('tool-call: template 存在', TC && TC.template && TC.template.includes('n
     check('tool-call: 对象 result JSON 美化', c.views[0].result.includes('"a": 1'));
 }
 
+// v2.118.0 tool 生成式 UI：registry 分发（命中整行换渲染 / 未命中通用行降级）
+load('nexus-ai-registry.js');
+check('tool-call: emits 声明 action 通道', Array.isArray(TC.emits) && TC.emits.includes('action'));
+check('tool-call: 模板含自定义渲染宿主', TC.template.includes('nx-tool-call-custom') && TC.template.includes(':is="v.custom.component"'));
+window.NexusAIRegistry.registerTool('stock_quote', { component: { template: '<div class="stock-card">K线</div>' } });
+{
+    const c = makeCtx(TC, { items: [
+        { id: 'r1', name: 'stock_quote', status: 'done', result: 'MA5 上穿' },
+        { id: 'r2', name: 'db_query', status: 'done', result: 'rows: 1' }
+    ] });
+    check('tool-call: 注册名命中自定义渲染器', !!c.views[0].custom && !!c.views[0].custom.component);
+    check('tool-call: 自定义行不可展开（整行换渲染）', c.views[0].expandable === false);
+    check('tool-call: 未命中走通用行降级', c.views[1].custom === null && c.views[1].expandable === true);
+    check('tool-call: raw 原始 item 透传', c.views[0].raw.id === 'r1' && c.views[0].raw.result === 'MA5 上穿');
+    check('tool-call: view 归一态经模板内联透传', TC.template.includes(':view="{ label: v.label, status: v.status'));
+}
+{
+    const c = makeCtx(TC, { items: [{ toolName: 'stock_quote', name: 'inner_alias', status: 'done' }] });
+    check('tool-call: toolName 匹配键优先', !!c.views[0].custom);
+}
+
 const H = window.NuxAiChatHelpers;
 check('helpers: defaultFeatures 不含破坏性变化', H.defaultFeatures.richTools === true && H.defaultFeatures.richReferences === true);
 

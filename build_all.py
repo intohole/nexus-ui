@@ -35,6 +35,7 @@ FILES: list[str] = [
     "nexus-streamdown.js",
     "nexus-chat.js",
     "nexus-dialect.js",
+    "nexus-ai-registry.js",
     "nexus-stop.js",
     "nexus-subagent.js",
     "nexus-ai-chat-core.js",
@@ -155,6 +156,12 @@ def build_css() -> str:
 
 
 def main() -> int:
+    # JS 侧单向幽灵项对账（v2.118.0 对齐 CSS 侧 :134 惯例；只查 FILES 项磁盘缺席，
+    # 不做反向「磁盘文件必须登记」——components/ 散引组件与 nexus-theme-init.js
+    # 等独立分发文件合法不进聚合包，双向校验必误报）。
+    ghosts = [f for f in FILES if not os.path.isfile(os.path.join(JS_DIR, f))]
+    if ghosts:
+        raise SystemExit(f"[build] js FILES 幽灵项（登记但磁盘缺席）: {ghosts}")
     parts: list[str] = []
     for name in FILES:
         with open(os.path.join(JS_DIR, name), encoding="utf-8") as f:

@@ -66,7 +66,7 @@
                                     </div>
                                 </div>
                                 <nux-subagent-track v-if="feat.richSubagents && m.subagents && m.subagents.length" :items="m.subagents" :activities="m.activities"></nux-subagent-track>
-                                <nux-tool-call v-if="feat.richTools && m.toolCalls && m.toolCalls.length" :items="m.toolCalls"></nux-tool-call>
+                                <nux-tool-call v-if="feat.richTools && m.toolCalls && m.toolCalls.length" :items="m.toolCalls" @action="(ev) => onWidgetAction(ev, m)"></nux-tool-call>
                                 <div v-else-if="feat.richTools && m.tools && m.tools.length" class="nx-ai-chat-tools">
                                     <span v-for="(t, ti) in m.tools" :key="'t' + ti" class="nx-ai-chat-tool-chip">
                                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>

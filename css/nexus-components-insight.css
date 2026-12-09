@@ -478,6 +478,12 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
 
 .nx-tool-call-result code { font-family: var(--nx-font-mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
 
+/* v2.118.0 tool 生成式 UI：自定义渲染器宿主（.nx-tool-call-custom 兜底布局，
+ * 组件自带样式优先；business 渲染器无需自处理列表项间距） */
+.nx-tool-call-custom { margin: 2px 0 6px; }
+.nx-tool-call-item.is-error .nx-tool-call-custom.is-error,
+.nx-tool-call-custom.is-error { color: var(--nx-danger, #ef4444); }
+
 @media (prefers-reduced-motion: reduce) {
   .nx-tool-call-spinner { animation-duration: 2.4s; }
   .nx-tool-call-chevron { transition: none; }

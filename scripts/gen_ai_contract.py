@@ -116,6 +116,24 @@ def extract_props(src: str) -> dict[str, str]:
     return props
 
 
+def exported_component_block(src: str, global_name: str) -> str:
+    """定位导出组件的定义块。多组件文件（如 nux-ai-widgets.js 内嵌 WidgetTable 等 6 个
+    变体）按全文首个 props/emits 块采样会失真（v2.117.0 契约 nux-ai-widgets 条目
+    props=data:Object/emits=[open] 实为 WidgetTable/WidgetCards 误采，v2.118.0 根治）：
+    优先 window.<gn> = { 直出对象，其次 window.<gn> = <Ident> 变量回指 const 块；
+    定位不到回退全文（旧行为，兜住非常规导出形）。"""
+    m = re.search(rf"window\.{global_name}\s*=\s*\{{", src)
+    if m:
+        return brace_block(src, m.end() - 1)
+    m = re.search(rf"window\.{global_name}\s*=\s*([A-Za-z_$][\w$]*)\s*[;,]", src)
+    if m:
+        ident = m.group(1)
+        m2 = re.search(rf"(?:const|let|var)\s+{ident}\s*=\s*\{{", src)
+        if m2:
+            return brace_block(src, m2.end() - 1)
+    return src
+
+
 def extract_emits(src: str) -> list[str]:
     m = EMITS_RE.search(src)
     if not m:
@@ -161,8 +179,9 @@ def build_component(tag: str, global_name: str) -> dict[str, object]:
         entry["missing"] = True
         return entry
     src = path.read_text(encoding="utf-8")
-    entry["props"] = extract_props(src)
-    entry["emits"] = extract_emits(src)
+    block = exported_component_block(src, global_name)
+    entry["props"] = extract_props(block)
+    entry["emits"] = extract_emits(block)
     entry["statics"] = extract_statics(src, global_name)
     entry["hasTemplate"] = "template:" in src or "render(" in src
     return entry

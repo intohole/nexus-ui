@@ -6,6 +6,7 @@
   B diff-review 直挂：双 hunk 渲染、+/- stats、逐块标记后整体决定 scope=hunk、decide-note 落地
   C run-telemetry 直挂：两次 run（r1 interrupted 1.2k tok + 2 工具 + 1 席；r2 error 2.5k）、汇总 tokens
   D widget 路由：plan/diff/telemetry 三型经 nux-ai-widgets 分发渲染 + plan item-click → open 动作
+  E tool 生成式 UI（v2.118.0）：注册名 stock_quote 整行换自定义卡 + 未命中 db_query 走通用行 + action 透传
 
 --prove-red：fixture 清空 routeWidgets → D 段三型渲染断言必须变红（判红力自证）
 用法: python3 nexus-ui/tests/e2e_v3000_probe.py [--prove-red]
@@ -93,6 +94,9 @@ async def run_theme(pw, port: str, theme: str, prove_red: bool) -> list[tuple[st
         await page.wait_for_timeout(300)
         rendered = await route.locator(".nx-plan-card, .nx-diff, .nx-run-tel").count()
         results.append((f"{tag}: [判红] routeWidgets 空 → 三型全缺席", rendered == 0, f"rendered={rendered}"))
+        tools_route = page.locator("#tools-route")
+        custom_n = await tools_route.locator(".e2e-stock-card").count()
+        results.append((f"{tag}: [判红] toolItems 空 → 自定义 tool 卡缺席", custom_n == 0, f"custom={custom_n}"))
     else:
         n_plan = await route.locator(".nx-plan-card").count()
         n_diff = await route.locator(".nx-diff").count()
@@ -103,6 +107,22 @@ async def run_theme(pw, port: str, theme: str, prove_red: bool) -> list[tuple[st
         action = await page.locator("#action-note").inner_text()
         results.append((f"{tag}: D plan item-click → open 动作透传（interactive=true 首个活跃项 p1）",
                         action.startswith("action:plan:open:") and '"p1"' in action, f"action={action!r}"))
+
+        # E. tool 生成式 UI（v2.118.0）
+        tools_route = page.locator("#tools-route")
+        stock_card = tools_route.locator(".e2e-stock-card")
+        results.append((f"{tag}: E 注册名 stock_quote 整行换自定义卡", await stock_card.count() == 1,
+                        f"count={await stock_card.count()}"))
+        if await stock_card.count():
+            card_txt = await stock_card.inner_text()
+            results.append((f"{tag}: E 卡片透传原始 item.result", "MA5 上穿" in card_txt, f"txt={card_txt!r}"))
+            await stock_card.locator(".e2e-stock-open").click()
+            tool_note = await page.locator("#tool-action-note").inner_text()
+            results.append((f"{tag}: E action 单通道透传 open", tool_note.startswith("tool-action:open:") and '"k1"' in tool_note,
+                            f"note={tool_note!r}"))
+        generic_row = tools_route.locator(".nx-tool-call-row")
+        results.append((f"{tag}: E 未命中 db_query 走通用行", await generic_row.count() == 1
+                        and "db_query" in await generic_row.inner_text(), f"rows={await generic_row.count()}"))
 
     if errors:
         results.append((f"{tag}: 零页面异常", False, f"errors={errors[:2]}"))

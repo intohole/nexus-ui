@@ -4,11 +4,17 @@
     var RUNNING_SET = { running: 1, executing: 1, in_progress: 1, pending: 1 };
     var ERROR_SET = { error: 1, failed: 1, failure: 1, cancelled: 1 };
 
-    function normalizeStatus(status, detail) {
+    // v2.118.0：状态归一单源化——call-time 解析 NexusDialect.normalizeToolStatus
+    // （nexus-all 聚合包内置；禁模块顶层捕获，散引 tool-call 先载时不会永久锁 fallback），
+    // 本地表仅作 dialect 缺席时的 fail-soft 兜底（词表与 nexus-dialect.js 同步）。
+    function normalizeStatus(status) {
+        var dialect = window.NexusDialect;
+        if (dialect && typeof dialect.normalizeToolStatus === 'function') {
+            return dialect.normalizeToolStatus(status);
+        }
         var s = String(status || '').toLowerCase();
         if (RUNNING_SET[s]) return 'running';
         if (ERROR_SET[s]) return 'error';
-        if (detail) return 'done';
         return 'done';
     }
 
@@ -38,7 +44,7 @@
     }
 
     function entryStatus(item) {
-        return normalizeStatus(item.status, item.result !== undefined && item.result !== null && item.result !== '' || item.error);
+        return normalizeStatus(item.status);
     }
 
     function argPairs(args) {
@@ -53,11 +59,24 @@
         });
     }
 
+    // v2.118.0：tool 生成式 UI 分发——按 tool 名查 NexusAIRegistry.tools（注册中枢单源），
+    // 命中且有 component 时整行换自定义渲染（透传原始 item + 归一 view），未命中走通用行
+    // 降级（assistant-ui defineToolkit / AI Elements Tool 同范式：注册表+匹配键+fallback）。
+    // 事件经 'action' 单通道透传（复用 widget-action 语义，nux-ai-chat 模板绑 onWidgetAction）。
+    function toolDefOf(item) {
+        var reg = window.NexusAIRegistry;
+        if (!reg || !reg.tools) return null;
+        var name = item.toolName || item.name || item.tool;
+        var def = reg.toolOf ? reg.toolOf(name) : (name ? reg.tools[name] : null);
+        return def && def.component ? def : null;
+    }
+
     var NuxToolCall = {
         name: 'NuxToolCall',
         props: {
             items: { type: Array, default: function () { return []; } }
         },
+        emits: ['action'],
         data: function () {
             return { expanded: {} };
         },
@@ -66,6 +85,7 @@
                 var self = this;
                 return (this.items || []).map(function (item, i) {
                     var status = entryStatus(item);
+                    var custom = toolDefOf(item);
                     return {
                         key: item.id || ('c' + i),
                         label: entryLabel(item),
@@ -76,7 +96,9 @@
                         summary: status === 'running' ? '正在执行…' : (formatDuration(item.duration_ms) || (status === 'error' ? '执行失败' : '已完成')),
                         args: argPairs(item.args !== undefined ? item.args : item.input),
                         result: item.result != null && item.result !== '' ? truncate(stringifyValue(item.result), 2000) : '',
-                        expandable: status !== 'running' && !!(item.error || item.result != null || item.args != null)
+                        expandable: !custom && status !== 'running' && !!(item.error || item.result != null || item.args != null),
+                        raw: item,
+                        custom: custom
                     };
                 });
             },
@@ -96,22 +118,28 @@
         template: `
             <ol class="nx-tool-call" v-if="views.length" :data-running="runningCount > 0 ? '1' : '0'">
                 <li v-for="v in views" :key="v.key" class="nx-tool-call-item" :class="['is-' + v.status, { 'is-open': isOpen(v) }]">
-                    <button type="button" class="nx-tool-call-row" :aria-expanded="isOpen(v) ? 'true' : 'false'" :disabled="!v.expandable" @click="toggle(v)">
-                        <span v-if="v.running" class="nx-tool-call-spinner" aria-hidden="true"></span>
-                        <span v-else-if="v.error" class="nx-tool-call-mark nx-tool-call-mark--error" aria-hidden="true">✕</span>
-                        <span v-else class="nx-tool-call-mark nx-tool-call-mark--done" aria-hidden="true">✓</span>
-                        <span class="nx-tool-call-name">{{ v.label }}</span>
-                        <span class="nx-tool-call-summary" :class="{ 'is-error': v.error }">{{ v.errorText || v.summary }}</span>
-                        <svg v-if="v.expandable" class="nx-tool-call-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    <div v-if="isOpen(v) && v.expandable" class="nx-tool-call-detail">
-                        <dl v-if="v.args.length" class="nx-tool-call-args">
-                            <div v-for="p in v.args" :key="p.k" class="nx-tool-call-arg">
-                                <dt>{{ p.k }}</dt><dd>{{ p.v }}</dd>
-                            </div>
-                        </dl>
-                        <pre v-if="v.result" class="nx-tool-call-result"><code>{{ v.result }}</code></pre>
-                    </div>
+                    <component v-if="v.custom" :is="v.custom.component"
+                        :item="v.raw" :view="{ label: v.label, status: v.status, running: v.running, error: v.error }"
+                        @action="$emit('action', $event)"
+                        class="nx-tool-call-custom"></component>
+                    <template v-else>
+                        <button type="button" class="nx-tool-call-row" :aria-expanded="isOpen(v) ? 'true' : 'false'" :disabled="!v.expandable" @click="toggle(v)">
+                            <span v-if="v.running" class="nx-tool-call-spinner" aria-hidden="true"></span>
+                            <span v-else-if="v.error" class="nx-tool-call-mark nx-tool-call-mark--error" aria-hidden="true">✕</span>
+                            <span v-else class="nx-tool-call-mark nx-tool-call-mark--done" aria-hidden="true">✓</span>
+                            <span class="nx-tool-call-name">{{ v.label }}</span>
+                            <span class="nx-tool-call-summary" :class="{ 'is-error': v.error }">{{ v.errorText || v.summary }}</span>
+                            <svg v-if="v.expandable" class="nx-tool-call-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div v-if="isOpen(v) && v.expandable" class="nx-tool-call-detail">
+                            <dl v-if="v.args.length" class="nx-tool-call-args">
+                                <div v-for="p in v.args" :key="p.k" class="nx-tool-call-arg">
+                                    <dt>{{ p.k }}</dt><dd>{{ p.v }}</dd>
+                                </div>
+                            </dl>
+                            <pre v-if="v.result" class="nx-tool-call-result"><code>{{ v.result }}</code></pre>
+                        </div>
+                    </template>
                 </li>
             </ol>
         `

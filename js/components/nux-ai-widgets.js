@@ -113,14 +113,18 @@
 
     const { reactive, computed } = Vue;
 
-    const registry = window.NuxAiWidgetsRegistry || (window.NuxAiWidgetsRegistry = {});
-    registry.types = registry.types || {};
-    registry.icons = registry.icons || {};
-    registry.register = function (type, def, icon) {
-        if (!type || !def) return;
-        registry.types[type] = def;
-        if (icon) registry.icons[type] = icon;
-    };
+    // v2.118.0：registry 单源化——NexusAIRegistry（nexus-all 聚合包内置）在场即用；
+    // 缺席（散引未载 nexus-all）时保底自举旧形三键（消费端 WisePath bootstrap 同构面）。
+    const registry = window.NexusAIRegistry || (window.NuxAiWidgetsRegistry = window.NuxAiWidgetsRegistry || {});
+    if (!registry.register) {
+        registry.types = registry.types || {};
+        registry.icons = registry.icons || {};
+        registry.register = function (type, def, icon) {
+            if (!type || !def) return;
+            registry.types[type] = def;
+            if (icon) registry.icons[type] = icon;
+        };
+    }
     const register = registry.register;
 
     const WidgetTable = {

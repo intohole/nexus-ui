@@ -39,10 +39,11 @@
 
     const { ref, reactive, computed, onMounted, onBeforeUnmount, watch } = Vue;
 
-    const registry = window.NuxAiWidgetsRegistry || (window.NuxAiWidgetsRegistry = {});
-    registry.types = registry.types || {};
-    registry.icons = registry.icons || {};
+    // v2.118.0：registry 单源化——NexusAIRegistry（nexus-all 内置）在场即用，缺席保底自举。
+    const registry = window.NexusAIRegistry || (window.NuxAiWidgetsRegistry = window.NuxAiWidgetsRegistry || {});
     if (!registry.register) {
+        registry.types = registry.types || {};
+        registry.icons = registry.icons || {};
         registry.register = function (type, def, icon) {
             registry.types[type] = def;
             if (icon) registry.icons[type] = icon;
