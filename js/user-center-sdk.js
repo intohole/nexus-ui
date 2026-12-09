@@ -403,7 +403,12 @@ class UserCenterSDK {
 
     async logout() {
         try {
-            await this._request('POST', '/api/auth/logout', null, true, true);
+            // 携带 refresh_token：服务端吊销链按它拉黑 refresh jti+作废 family+失活
+            // session（旧版 UC 无 body 时忽略，兼容非阻断）。清 token 前取，登出后旧
+            // refresh 必须失效——「登出即全链吊销」的客户端侧一半。
+            const refreshToken = this.getRefreshToken();
+            await this._request('POST', '/api/auth/logout',
+                refreshToken ? { refresh_token: refreshToken } : null, true, true);
         } catch (e) {}
         this.clearTokens();
         try { window.NexusUtils && window.NexusUtils.markSsoLogout && window.NexusUtils.markSsoLogout(); } catch (e) {}

@@ -159,39 +159,21 @@
                 localError.value = '';
                 submitted.value = true;
                 if (isSmsMode.value) {
-                    if (!/^1[3-9]\d{9}$/.test(form.phone)) {
-                        localError.value = '请输入正确的手机号';
-                        return;
-                    }
-                    if (!smsCode.value) {
-                        localError.value = '请输入验证码';
-                        return;
-                    }
+                    var smsErr = H.smsLoginError(form, smsCode.value);
+                    if (smsErr) { localError.value = smsErr; return; }
                     if (!requireAgreed()) return;
                     emit('sms-login', { phone: form.phone, code: smsCode.value });
                     return;
                 }
                 if (props.phoneLogin) {
-                    if (!/^1[3-9]\d{9}$/.test(form.phone)) {
-                        localError.value = '请输入正确的手机号';
-                        return;
-                    }
-                    if (!form.password) {
-                        localError.value = '请输入密码';
-                        return;
-                    }
+                    var ppErr = H.phonePasswordLoginError(form);
+                    if (ppErr) { localError.value = ppErr; return; }
                     if (!requireAgreed()) return;
                     emit('login', { username: form.phone, phone: form.phone, password: form.password, rememberMe: rememberMe.value });
                     return;
                 }
-                if (!form.username && !form.email) {
-                    localError.value = '请输入用户名或邮箱';
-                    return;
-                }
-                if (!form.password) {
-                    localError.value = '请输入密码';
-                    return;
-                }
+                var accErr = H.accountLoginError(form);
+                if (accErr) { localError.value = accErr; return; }
                 if (!requireAgreed()) return;
                 try {
                     var ident = props.phoneLogin ? (form.phone || '').trim() : (form.username || '').trim();
@@ -236,10 +218,8 @@
 
             function sendSms() {
                 localError.value = '';
-                if (!/^1[3-9]\d{9}$/.test(form.phone)) {
-                    localError.value = '请输入正确的手机号';
-                    return;
-                }
+                var pe = H.phoneError(form.phone);
+                if (pe) { localError.value = pe; return; }
                 if (smsCountdown.value > 0) return;
                 emit('send-sms', { phone: form.phone, mode: mode.value === 'login' ? 'login' : 'register' });
             }
@@ -272,55 +252,12 @@
             function onRegister() {
                 localError.value = '';
                 submitted.value = true;
-                if (!form.username && !form.email && !form.phone) {
-                    localError.value = '请填写用户名、邮箱或手机号';
-                    return;
-                }
-                if (props.requireEmail && !form.email) {
-                    localError.value = '请填写邮箱';
-                    return;
-                }
-                if (form.username && form.username.length < 3) {
-                    localError.value = '用户名至少3个字符';
-                    return;
-                }
-                if (form.email && window.NexusValidators && NexusValidators.email) {
-                    var emailErr = NexusValidators.email()(form.email);
-                    if (emailErr) {
-                        localError.value = emailErr;
-                        return;
-                    }
-                }
-                if (isSmsMode.value || regSms.value) {
-                    if (!/^1[3-9]\d{9}$/.test(form.phone)) {
-                        localError.value = '请输入正确的手机号';
-                        return;
-                    }
-                    if (!smsCode.value) {
-                        localError.value = '请输入验证码';
-                        return;
-                    }
-                }
-                if (form.password.length < props.minPasswordLength) {
-                    localError.value = '密码至少' + props.minPasswordLength + '位';
-                    return;
-                }
-                if (!/[a-zA-Z]/.test(form.password) || !/\d/.test(form.password)) {
-                    localError.value = '密码需同时包含字母和数字';
-                    return;
-                }
-                if (form.password !== form.confirmPassword) {
-                    localError.value = '两次密码不一致';
-                    return;
-                }
-                if (props.ageGate && props.minorAge && age.value < props.minorAge && !guardianAgreed.value) {
-                    localError.value = '未满' + props.minorAge + '周岁使用需获得监护人授权';
-                    return;
-                }
-                if (props.showTerms && !agreed.value) {
-                    localError.value = '请先同意用户协议和隐私政策';
-                    return;
-                }
+                var regErr = H.registerFormError(props, form, {
+                    age: age.value, guardianAgreed: guardianAgreed.value,
+                    agreed: agreed.value, smsCode: smsCode.value,
+                    isSmsMode: isSmsMode.value, regSms: regSms.value
+                });
+                if (regErr) { localError.value = regErr; return; }
                 var captcha = captchaPayload();
                 var isReferral = props.inviteCodeMode === 'referral';
                 var payload = {
