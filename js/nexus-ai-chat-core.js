@@ -122,7 +122,7 @@
                 if (!window.NexusStreamdown || !window.NexusMarkdown) return;
                 let s = streamers.get(m);
                 if (!s) {
-                    s = { raf: 0 };
+                    s = { raf: 0, thinkRaf: 0, think: {} };
                     streamers.set(m, s);
                 }
                 if (s.raf) return;
@@ -139,13 +139,38 @@
                     }
                 });
             }
+            /* v2.117.0：thinking 思考过程同构通道。独立 rAF 槽+独立缓存对象——共键复用
+             * 会在单 rAF 槽互吞帧，且两文本互不为前缀致 streamdown 稳定缓存每帧作废。
+             * 折叠态门控（showReasoning），展开时由 watch 源含 showReasoning 触发补渲。 */
+            function refreshThink(m) {
+                if (!env.enabled() || !m.streaming || !m.showReasoning) return;
+                if (!window.NexusStreamdown || !window.NexusMarkdown) return;
+                let s = streamers.get(m);
+                if (!s) {
+                    s = { raf: 0, thinkRaf: 0, think: {} };
+                    streamers.set(m, s);
+                }
+                if (s.thinkRaf) return;
+                s.thinkRaf = requestAnimationFrame(() => {
+                    s.thinkRaf = 0;
+                    if (!streamers.has(m) || !m.streaming || !m.showReasoning) return;
+                    if (!env.inList(m)) { streamers.delete(m); return; }
+                    const out = NexusStreamdown.update(m.thinking, s.think);
+                    if (out) {
+                        m._thinkStableHtml = out.stableHtml;
+                        m._thinkActiveHtml = out.activeHtml;
+                        m._thinkUnclosed = !!out.unclosed;
+                    }
+                });
+            }
             function stopStreamers() {
                 (env.list || []).forEach((m) => {
                     const s = streamers.get(m);
                     if (s && s.raf) cancelAnimationFrame(s.raf);
+                    if (s && s.thinkRaf) cancelAnimationFrame(s.thinkRaf);
                 });
             }
-            return { refreshStream: refreshStream, stopStreamers: stopStreamers };
+            return { refreshStream: refreshStream, refreshThink: refreshThink, stopStreamers: stopStreamers };
         },
 
         /* ---------- 编辑重发状态机工厂（自 nux-ai-chat.js 下沉） ----------

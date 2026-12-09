@@ -88,6 +88,55 @@ function installRaf() {
     delete window.NexusMarkdown;
 }
 
+/* ---------- v2.117.0 thinking 同构通道（refreshThink） ---------- */
+{
+    const raf = installRaf();
+    let sdCalls = 0;
+    window.NexusStreamdown = { update: (content, s) => { sdCalls += 1; s.usedText = content; return { stableHtml: '<p>' + content + '</p>', activeHtml: '<em>尾</em>', unclosed: false }; } };
+    window.NexusMarkdown = {};
+    const list = [];
+    const m = { content: '', thinking: '思考草稿', streaming: true, showReasoning: true };
+    list.push(m);
+    const st = Core.createStreamers({ list, enabled: () => true, inList: (x) => list.includes(x) });
+
+    st.refreshThink(m);
+    await raf.drain();
+    check('think: 展开态写入双块', m._thinkStableHtml === '<p>思考草稿</p>' && typeof m._thinkActiveHtml === 'string');
+    const n1 = sdCalls;
+
+    st.refreshThink(m);
+    st.refreshThink(m);
+    await raf.drain();
+    check('think: 同帧合帧（两次刷新一帧只渲一次）', sdCalls === n1 + 1);
+
+    m.showReasoning = false;
+    st.refreshThink(m);
+    await raf.drain();
+    check('think: 折叠态门控不渲', sdCalls === n1 + 1);
+
+    m.showReasoning = true;
+    m.thinking = '思考草稿第二段';
+    st.refreshThink(m);
+    await raf.drain();
+    check('think: 展开补渲吃到新文本', sdCalls === n1 + 2 && m._thinkStableHtml === '<p>思考草稿第二段</p>');
+
+    m.streaming = false;
+    st.refreshThink(m);
+    await raf.drain();
+    check('think: 非流式跳过', sdCalls === n1 + 2);
+
+    // 正文与 thinking 双通道同帧并存：独立 rAF 槽互不吞帧
+    const m2 = { content: '正文', thinking: '思考', streaming: true, showReasoning: true };
+    list.push(m2);
+    st.refreshStream(m2);
+    st.refreshThink(m2);
+    await raf.drain();
+    check('think: 双槽并存（正文+思考同帧双渲）', m2.stableHtml === '<p>正文</p>' && m2._thinkStableHtml === '<p>思考</p>');
+
+    delete window.NexusStreamdown;
+    delete window.NexusMarkdown;
+}
+
 /* ---------- 编辑重发工厂 ---------- */
 {
     const feat = { chatActions: true, editResend: 'local' };

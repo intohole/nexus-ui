@@ -98,6 +98,10 @@
                 if (msg._settled) return;
                 msg._settled = true;
                 msg.streaming = false;
+                // v2.117.0：thinking 流式双块退役（完成态模板走 renderMarkdown 全文），
+                // 清残防冻结快照在重开折叠时复现；thinking 文本本体保留供回看。
+                msg._thinkStableHtml = '';
+                msg._thinkActiveHtml = '';
                 if (feat.reasoningAuto && !msg._reasoningManual && msg.showReasoning) {
                     msg.showReasoning = false;
                 }
@@ -183,7 +187,10 @@
                                 assistantMsg.thinkingMs = Math.round((assistantMsg._firstChunkAt - assistantMsg._turnStart) / 100) / 10;
                             }
                         }
-                        if (assistantMsg.thinking) assistantMsg.thinking = '';
+                        // v2.117.0：thinking 不再清空（原首 token wipe 致完成后思考过程
+                        // 不可回看，与 2026 共识「收起但保留」相悖，v2.10.77 7799e49 引入）；
+                        // 改设 ended 信号，保住 onEvent 的 reasoningAuto 展开判定语义。
+                        assistantMsg._reasoningEnded = true;
                         smartScroll(false);
                         emit('chunk', chunk, full, assistantMsg);
                     },

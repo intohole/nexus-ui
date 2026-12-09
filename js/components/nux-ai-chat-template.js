@@ -56,7 +56,14 @@
                                         <span v-if="m.streaming" class="nx-ai-chat-reasoning-live">思考中…</span>
                                         <span v-else-if="m.thinkingMs" class="nx-ai-chat-reasoning-ms">{{ m.thinkingMs }}s</span>
                                     </button>
-                                    <div v-if="m.showReasoning" class="nx-ai-chat-reasoning-body">{{ m.thinking }}</div>
+                                    <div v-if="m.showReasoning" class="nx-ai-chat-reasoning-body">
+                                        <div v-if="m.streaming && (m._thinkStableHtml || m._thinkActiveHtml)" class="nx-md">
+                                            <div class="nx-md-stream-stable" v-html="m._thinkStableHtml"></div>
+                                            <div class="nx-md-stream-active" v-html="m._thinkActiveHtml"></div>
+                                        </div>
+                                        <div v-else class="nx-md" v-html="renderMarkdown(m.thinking)"></div>
+                                        <span v-if="m.streaming && m.thinking && !m._thinkUnclosed" class="nx-ai-chat-cursor"></span>
+                                    </div>
                                 </div>
                                 <nux-subagent-track v-if="feat.richSubagents && m.subagents && m.subagents.length" :items="m.subagents" :activities="m.activities"></nux-subagent-track>
                                 <nux-tool-call v-if="feat.richTools && m.toolCalls && m.toolCalls.length" :items="m.toolCalls"></nux-tool-call>

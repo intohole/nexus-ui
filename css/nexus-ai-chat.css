@@ -830,6 +830,32 @@
     word-break: break-word;
 }
 
+/* v2.117.0：thinking 折叠区 markdown 渲染覆盖——pre-wrap 与块级元素边距叠加出
+ * 双倍空行，markdown 容器收 normal；标题降级边距防 xs 折叠盒内层级失衡。 */
+.nx-ai-chat-reasoning-body .nx-md {
+    white-space: normal;
+}
+
+.nx-ai-chat-reasoning-body .nx-md h1,
+.nx-ai-chat-reasoning-body .nx-md h2,
+.nx-ai-chat-reasoning-body .nx-md h3,
+.nx-ai-chat-reasoning-body .nx-md h4,
+.nx-ai-chat-reasoning-body .nx-md h5,
+.nx-ai-chat-reasoning-body .nx-md h6 {
+    margin: 0.5rem 0 0.25rem;
+    line-height: 1.4;
+}
+
+.nx-ai-chat-reasoning-body .nx-md h1:first-child,
+.nx-ai-chat-reasoning-body .nx-md h2:first-child,
+.nx-ai-chat-reasoning-body .nx-md h3:first-child {
+    margin-top: 0;
+}
+
+.nx-ai-chat-reasoning-body .nx-md pre {
+    font-size: 0.6875rem;
+}
+
 .nx-ai-chat-reasoning.is-open {
     border-color: rgba(var(--app-accent-rgb), 0.25);
 }

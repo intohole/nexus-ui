@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>thinking 思考过程 markdown 渲染 e2e（v2.117.0：同构 streamdown 流式双块+完成态保留回看）</title>
+    <script src="../vendor/vue.global.prod.js?v=2.117.0"></script>
+    <script src="../js/nexus-utils.js?v=2.117.0"></script>
+    <script src="../js/nexus-markdown.js?v=2.117.0"></script>
+    <script src="../js/nexus-stream.js?v=2.117.0"></script>
+    <script src="../js/nexus-streamdown.js?v=2.117.0"></script>
+    <link rel="stylesheet" href="../css/nexus-tokens.css?v=2.117.0">
+    <link rel="stylesheet" href="../css/nexus-base.css?v=2.117.0">
+    <link rel="stylesheet" href="../css/nexus-markdown.css?v=2.117.0">
+    <link rel="stylesheet" href="../css/nexus-ai-chat.css?v=2.117.0">
+    <style>
+        body { display: flex; gap: 16px; }
+        .e2e-col { flex: 1; min-width: 0; height: 100vh; display: flex; flex-direction: column; }
+        .e2e-col h2 { font-size: 13px; margin: 8px 0 4px; color: #475569; }
+        .e2e-chat { flex: 1; min-height: 0; }
+    </style>
+</head>
+<body>
+<div class="e2e-col" id="app">
+    <h2>thinking markdown（第一问=带思考过程 / 第二问=无思考对照）</h2>
+    <nux-ai-chat ref="chat" class="e2e-chat" :send-handler="fakeStream"></nux-ai-chat>
+</div>
+<script src="../js/nexus-chat.js?v=2.117.0"></script>
+<script src="../js/nexus-ai-chat-core.js?v=2.117.0"></script>
+<script src="../js/components/nux-ai-chat-helpers.js?v=2.117.0"></script>
+<script src="../js/components/nux-ai-chat-template.js?v=2.117.0"></script>
+<script src="../js/components/nux-chat-input.js?v=2.117.0"></script>
+<script src="../js/components/nux-ai-widgets.js?v=2.117.0"></script>
+<script src="../js/components/nux-message-actions.js?v=2.117.0"></script>
+<script src="../js/components/nux-tool-call.js?v=2.117.0"></script>
+<script src="../js/components/nux-citations.js?v=2.117.0"></script>
+<script src="../js/components/nux-ai-chat.js?v=2.117.0"></script>
+<script>
+window.__E2E = { phase: 'init', errors: [], result: null };
+window.addEventListener('error', function (e) { window.__E2E.errors.push(String(e.message)); });
+
+const THINK_PARTS = [
+    '用户在问**第一问**，我先分析领域模型：',
+    '\n\n- 要点一：接口走 `GET /api/parse`\n- 要点二：校验入参非空',
+    '\n\n**结论**：条件齐备，可以作答。'
+];
+
+Vue.createApp({
+    setup: function () {
+        const chat = Vue.ref(null);
+        let stopFn = null;
+        function fakeStream(text, callbacks) {
+            if (text !== '第一问') {
+                window.__E2E.phase = 'answering2';
+                setTimeout(function () {
+                    callbacks.onChunk('这是**第二问**的答案。', '这是**第二问**的答案。');
+                    callbacks.onDone('这是**第二问**的答案。');
+                    window.__E2E.phase = 'done2';
+                }, 60);
+                return null;
+            }
+            let i = 0;
+            const iv = setInterval(function () {
+                callbacks.onEvent('thinking', { content: THINK_PARTS[i] });
+                i += 1;
+                // i===2：粗体+列表+行内码全要素齐（探针在流式窗口断言全要素渲染）
+                if (i === 2) window.__E2E.phase = 'thinking';
+                if (i >= THINK_PARTS.length) {
+                    clearInterval(iv);
+                    window.__E2E.phase = 'answering';
+                    setTimeout(function () {
+                        const full = '这是**第一问**的答案。';
+                        callbacks.onChunk(full, full);
+                        callbacks.onDone(full);
+                        window.__E2E.phase = 'done1';
+                    }, 120);
+                }
+            }, 130);
+            stopFn = function () { clearInterval(iv); };
+            return stopFn;
+        }
+        window.__E2E.chatRef = chat;
+        return { chat: chat, fakeStream: fakeStream };
+    }
+}).use({
+    install: function (app) {
+        ['NuxAiChat', 'NuxAiWidgets', 'NuxToolCall', 'NuxCitations', 'NuxConfidence', 'NuxChatInput', 'NuxMessageActions'].forEach(function (n) {
+            if (window[n]) app.component(n, window[n]);
+        });
+    }
+}).mount('#app');
+</script>
+</body>
+</html>

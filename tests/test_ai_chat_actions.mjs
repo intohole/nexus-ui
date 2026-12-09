@@ -377,8 +377,13 @@ load('nexus-dialect.js');
     check('reasoningAuto: thinking 事件自动展开（流式中）', m.showReasoning === true);
     finish();
     await p;
-    check('reasoningAuto: 收口自动收起（未手动干预）', m.showReasoning === false && m.thinking === '');
+    // v2.117.0 行为变更（评审 R1 附锚）：首 token 不再 wipe thinking（旧断言锚
+    // m.thinking === '' 为 v2.10.77 7799e49 行为，与 2026 共识「收起但保留」相悖）；
+    // 改锚保留语义 + _reasoningEnded 信号（onEvent 展开判定的 ended 语义承接）。
+    check('reasoningAuto: 收口自动收起且 thinking 保留可回看', m.showReasoning === false && m.thinking === '我先想想');
+    check('reasoningEnded: 首正文 chunk 置位（正文期不再自动弹开）', m._reasoningEnded === true);
     check('reasoningAuto: thinkingMs 首响记账', typeof m.thinkingMs === 'number' && m.thinkingMs >= 0);
+    check('settle: 流式双块清残（完成态模板走 renderMarkdown）', m._thinkStableHtml === '' && m._thinkActiveHtml === '');
 }
 {
     const env = makeEnv();

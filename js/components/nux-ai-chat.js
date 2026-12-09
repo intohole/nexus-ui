@@ -210,9 +210,11 @@
             }
 
             // 流式块级渲染（nexus-streamdown）：稳定区 html 仅块推进时变化（v-html 值
-            // 不变不重建 DOM），活跃尾块经 rAF 合帧每帧最多渲一次。watch 挂在消息
-            // content 上，helpers 的直写路径无需感知。（v2.97.0 工厂下沉 NexusAiChatCore）
-            const { refreshStream, stopStreamers } = C.createStreamers({
+            // 不变不重建 DOM），活跃尾块经 rAF 合帧每帧最多渲一次。watch 源含 content/
+            // thinking/showReasoning 三源：thinking 走同构 refreshThink 通道（v2.117.0，
+            // showReasoning 入源即展开时补渲），helpers 的直写路径无需感知。
+            // （v2.97.0 工厂下沉 NexusAiChatCore）
+            const { refreshStream, refreshThink, stopStreamers } = C.createStreamers({
                 list: list,
                 enabled: () => feat.streamBlocks,
                 inList: (m) => list.includes(m)
@@ -232,7 +234,7 @@
                     showReasoning: false, created_at: new Date().toISOString()
                 });
                 if (feat.streamBlocks) {
-                    const stopWatch = watch(() => m.content, () => refreshStream(m));
+                    const stopWatch = watch(() => [m.content, m.thinking, m.showReasoning], () => { refreshStream(m); refreshThink(m); });
                     m._stopStreamWatch = stopWatch;
                 }
                 return m;
