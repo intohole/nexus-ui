@@ -7,7 +7,8 @@ challengePlanet(8-22)/nexus-agent(9-06)/goldenFish(9-30)/WisePath 已在消费�
 
   C1 脚本引用存在性：业务仓引用的 /nexus-ui/vX.Y.Z/js/... 文件必须在 nexus-ui 盘上存在
   C2 标签可解析性：业务代码里的 <nux-*> 标签必须能被现有机制解析
-     （在 NexusComponents 注册表内，或在 nexus-all.js 内置集内，或页面显式加载了对应组件脚本）
+     （打包内置件/库内锚点，或本仓显式加载了对应 components/nux-*.js，
+      或本仓局部注册同名 nux-*）——仅出现在注册表不等于已加载，防漏引脚本静默空白
   C3 平台侧命名避让：业务仓本地注册的 nux-* 名单（goldenStock/truemirror 判例）
      不得被平台注册表新增占用（r115 反向防撞登记的机制化）
 
@@ -30,13 +31,15 @@ SKIP_DIRS = {
     "build", "logs", "data", ".trae", ".trae-html-share-packages", "handoff",
     ".know", "drawio", "tests", "test", "e2e", ".mypy_cache", ".pytest_cache",
     "out", "v2.68.0", "v2.69.0", "v2.70.0", "v2.70.1", "v2.70.2", "v2.70.3",
-    "v2.70.4", "v2.70.5", "v2.70.6", "v2.70.7",
+    "v2.70.4", "v2.70.5", "v2.70.6", "v2.70.7", ".v2c", "docs",
 }
 SKIP_NAME_PARTS = ("e2e", ".min.", "audit", "verify_")
 # miniDeploy 的 nexus-ui rsync 镜像 = 库本体非消费方
 SKIP_PATH_PREFIXES = ("miniDeploy/static/nexus-ui",)
 SCRIPT_REF_RE = re.compile(r"nexus-ui/v\d+\.\d+\.\d+/(js/[\w./-]+?\.(?:js|css))")
+COMPONENT_SCRIPT_RE = re.compile(r"js/components/(nux-[a-z0-9-]+)\.js$")
 TAG_RE = re.compile(r"<(nux-[a-z0-9-]+)")
+LOCAL_REGISTER_RE = re.compile(r"(?:app|Vue)\.component\(\s*['\"](nux-[a-z0-9-]+)['\"]")
 
 # 业务仓本地注册占用的 nux-* 名单（goldenStock 15 + truemirror 1，2026-10-24 实测）。
 # 平台新增组件必须避开；命中即在 C3 FAIL。名单扩充随各仓前端轮实测登记。
@@ -112,11 +115,12 @@ def main() -> int:
 
     registry = load_registry_tags()
     builtin = load_builtin_tags()
-    library_known = registry | builtin | load_anchor_tags()
+    anchors = load_anchor_tags() - registry
 
     missing_scripts: dict[str, list[str]] = {}
-    unknown_tags: dict[str, set[str]] = {}
-    quoted_by_repo: dict[str, set] = {}
+    tags_by_repo: dict[str, set[str]] = {}
+    scripts_by_repo: dict[str, set[str]] = {}
+    local_regs_by_repo: dict[str, set] = {}
     scanned = 0
     for path, rel in iter_files(root):
         scanned += 1
@@ -125,25 +129,28 @@ def main() -> int:
         except (UnicodeDecodeError, OSError):
             continue
         repo = rel.parts[0]
-        quoted_by_repo.setdefault(repo, set()).update(re.findall(r"['\"](nux-[a-z0-9-]+)['\"]", text))
+        local_regs_by_repo.setdefault(repo, set()).update(LOCAL_REGISTER_RE.findall(text))
+        if not args.skip_c2:
+            tags_by_repo.setdefault(repo, set()).update(TAG_RE.findall(text))
+            for target in SCRIPT_REF_RE.findall(text):
+                comp = COMPONENT_SCRIPT_RE.match(target)
+                if comp:
+                    scripts_by_repo.setdefault(repo, set()).add(comp.group(1))
         for m in SCRIPT_REF_RE.finditer(text):
             target = m.group(1)
             if not (NEXUS_UI / target).is_file():
                 missing_scripts.setdefault(target, []).append(str(rel))
-        if not args.skip_c2:
-            page_scripts = set(SCRIPT_REF_RE.findall(text))
-            for tag in set(TAG_RE.findall(text)):
-                if tag in library_known:
-                    continue
-                if any(s.endswith(f"components/{tag}.js") for s in page_scripts):
-                    continue
-                unknown_tags.setdefault(tag, set()).add(str(rel))
 
-    # 本仓局部注册/自定义的 nux-*（app.component('nux-x',...) 等字符串形态）视为可解析
-    unknown_tags = {
-        tag: pages for tag, pages in unknown_tags.items()
-        if not any(tag in quoted_by_repo.get(p.split('/')[0], set()) for p in pages)
-    }
+    unknown_tags: dict[str, set[str]] = {}
+    for repo, tags in tags_by_repo.items():
+        if repo == "nexus-ui":
+            continue
+        loaded = scripts_by_repo.get(repo, set())
+        local = local_regs_by_repo.get(repo, set())
+        for tag in tags:
+            if tag in builtin or tag in anchors or tag in loaded or tag in local:
+                continue
+            unknown_tags.setdefault(tag, set()).add(repo)
 
     fail = False
     if missing_scripts:
@@ -153,9 +160,9 @@ def main() -> int:
             print(f"  {target}  <- {', '.join(sorted(pages)[:4])}")
     if unknown_tags:
         fail = True
-        print("[C2][FAIL] 页面使用了无法解析的 nux-* 标签（不在注册表/内置集，也未显式加载组件脚本）：")
-        for tag, pages in sorted(unknown_tags.items()):
-            print(f"  <{tag}>  <- {', '.join(sorted(pages)[:4])}")
+        print("[C2][FAIL] 使用了未显式加载脚本的 nux-* 标签（非打包内置件，本仓也未引 components/<tag>.js）：")
+        for tag, repos in sorted(unknown_tags.items()):
+            print(f"  <{tag}>  <- {', '.join(sorted(repos)[:4])}")
     reserved_hits = sorted(RESERVED_NAMES & registry)
     if reserved_hits:
         fail = True

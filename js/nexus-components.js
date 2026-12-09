@@ -120,14 +120,12 @@
             if (isComponent(def)) {
                 app.component(tag, def);
                 registered++;
-            } else {
+            } else if (!def) {
                 missing.push(tag);
             }
         });
-        if (missing.length && !opts.silent && window.console) {
-            missing.forEach(function (tag) {
-                window.console.error('[nexus-ui] 组件未注册: ' + tag + ' — script 未加载或加载失败（检查引入链）');
-            });
+        if (missing.length && opts.warnMissing === true && !opts.silent && window.console) {
+            window.console.warn('[nexus-ui] 未加载组件（按需引入下正常，排查引入链时关注）: ' + missing.join(', '));
         }
         lastMissing = missing;
         return { registered: registered, missing: missing };

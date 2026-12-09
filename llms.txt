@@ -53,7 +53,7 @@ NexusComponents.register(app);   // 一次性注册所有已加载的 nux-* 组�
 app.mount('#app');
 ```
 
-`NexusComponents.register(app)` 返回已注册的标签数组；按需加载下「未加载的组件」属正常状态，默认静默跳过；需要排查缺失脚本时传 `NexusComponents.register(app, { warnMissing: true })` 输出缺失清单。
+`NexusComponents.register(app)` 返回 `{ registered, missing }`；按需加载下「未加载的组件」属正常状态，默认静默跳过；需要排查缺失脚本时传 `NexusComponents.register(app, { warnMissing: true })` 输出缺失清单。已加载但非组件形态的插件全局（如 `NuxAppSwitcher`，自挂载用 `init/open/configure`）不参与组件注册，也不计入 missing。
 `NexusComponents.list()` 返回全部可注册标签；`NexusComponents.components` 是 `标签 → window 全局名` 映射；`NexusComponents.helpers` 列出非组件导出（NuxAiChatHelpers / NuxAiChatTemplate / NuxAiWidgetsRegistry / nux-ai-widgets-rich.js 扩展 / NuxLoginHelpers / NuxLoginPageTemplate / PosterRender）。
 `NexusAIRegistry`（v2.118.0，js/nexus-ai-registry.js，随 nexus-all 内置）= AI 对话插件注册中枢，`window.NuxAiWidgetsRegistry` 与其同一对象（旧签名 register(type,def,icon) 零漂移）。两注册面：①`registerWidget(type, component, icon?)` 注册 msg.widgets 卡型（nux-ai-widgets 内置 table/cards/steps/related/choice/feedback，rich 追加 form/chart/confirm/clarify；WisePath volunteer_shortlist 即此面）；②`registerTool(toolName, { component })` 注册工具调用生成式渲染——nux-tool-call 按 item.toolName/name/tool 匹配，命中整行换自定义组件（props 透传原始 item + 归一 view，事件经 `@action` 单通道透传 nux-ai-chat 的 widget-action 语义），未命中走通用行降级。散引未载 nexus-all 时 nux-ai-widgets.js 内保留旧形 fallback 自举（registry 后到经 legacy 同对象种子承接，两序收敛）。
 
