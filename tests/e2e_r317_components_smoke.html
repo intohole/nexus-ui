@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script src="https://songguokr.com/nexus-ui/v2.118.0/vendor/vue.global.prod.js"></script>
+<script src="https://songguokr.com/nexus-ui/v2.118.0/js/nexus-all.js"></script>
+<script src="https://songguokr.com/nexus-ui/v2.118.0/js/components/nux-empty-state.js"></script>
+<script src="https://songguokr.com/nexus-ui/v2.118.0/js/components/nux-skeleton.js"></script>
+<script src="https://songguokr.com/nexus-ui/v2.118.0/js/components/nux-loading.js"></script>
+</head><body>
+<div id="app">
+  <nux-empty-state icon="👤" title="测试空态" description="描述文案" primary-text="创建" @primary="ok1=true"></nux-empty-state>
+  <nux-skeleton :rows="4"></nux-skeleton>
+  <nux-skeleton preset="report" v-if="showSk"></nux-skeleton>
+  <nux-loading text="加载中"></nux-loading>
+</div>
+<script>
+window.__r317 = { ok1: false };
+var app = Vue.createApp({
+  data: function(){ return { ok1: false, showSk: true }; }
+});
+NexusComponents.register(app);
+app.mount('#app');
+</script>
+</body></html>
