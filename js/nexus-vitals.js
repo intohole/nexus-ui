@@ -49,7 +49,7 @@
         try { payload = JSON.stringify(body); } catch (e) { return; }
         try {
             if (navigator.sendBeacon) {
-                var blob = new Blob([payload], { type: 'application/json' });
+                var blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
                 if (navigator.sendBeacon(state.endpoint, blob)) return;
             }
         } catch (e) { }
@@ -57,7 +57,7 @@
             fetch(state.endpoint, {
                 method: 'POST',
                 keepalive: true,
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
                 body: payload
             }).catch(function () { });
         } catch (e) { }
