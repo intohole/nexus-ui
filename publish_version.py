@@ -53,7 +53,7 @@ def tree_files(root: Path) -> dict[str, Path]:
             for rel_text in names:
                 parts = Path(rel_text).parts
                 hit = any(part in EXCLUDE_DIRS or SNAPSHOT_RE.match(part) for part in parts)
-                if hit and not (len(parts) >= 2 and parts[0] == "js" and parts[1] == "data"):
+                if hit:
                     continue
                 p = root / rel_text
                 if p.is_file():
@@ -68,9 +68,7 @@ def tree_files(root: Path) -> dict[str, Path]:
         rel = p.relative_to(root)
         parts = rel.parts
         if any(part in EXCLUDE_DIRS or SNAPSHOT_RE.match(part) for part in parts):
-            # 例外: js/data/ 是组件演示数据, 随 .gitignore 的 !js/data/ 语义保留
-            if not (len(parts) >= 2 and parts[0] == "js" and parts[1] == "data"):
-                continue
+            continue
         if p.suffix == ".pyc":
             continue
         out[rel.as_posix()] = p

@@ -307,7 +307,7 @@
                     <button type="button" class="nxw-primary" :disabled="!canSubmit || isDisabled" @click="confirm">确认</button>
                 </div>
                 <div v-if="data.disabled" class="nxw-choice-expired">该问题已超时失效，请重新提问</div>
-                <div v-else-if="state.done" class="nxw-choice-done">已提交，等管家继续回答…</div>
+                <div v-else-if="state.done" class="nxw-choice-done">已提交，等待继续回答…</div>
             </div>
         `
     };

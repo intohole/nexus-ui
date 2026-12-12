@@ -14,11 +14,27 @@
     // wire 方言 type="token"（agent_service.py 实发，原落 handled=false 正文丢失）。
     const TEXT_EVENTS = ['token'];
 
+    // v2.120.0：tool 行级审批态（AI SDK 6 approval-* / AG-UI interrupts 对应物）。
+    // approval=工具待人工批准（行内审批条）；denied=已拒绝（终态，落历史有痕）。
+    // 与消息级 interrupt 卡（v2.89.0）正交：interrupt=整轮暂停卡，tool approval=单行审批。
+    const TOOL_APPROVAL_SET = { approval: 1, approval_requested: 1, 'approval-requested': 1, approval_required: 1, needs_approval: 1, waiting_approval: 1 };
+    const TOOL_DENIED_SET = { denied: 1, rejected: 1, output_denied: 1, 'output-denied': 1 };
+
     function normalizeToolStatus(status) {
         const s = String(status || '').toLowerCase();
         if ({ running: 1, executing: 1, in_progress: 1, pending: 1 }[s]) return 'running';
         if ({ error: 1, failed: 1, failure: 1, cancelled: 1 }[s]) return 'error';
+        if (TOOL_APPROVAL_SET[s]) return 'approval';
+        if (TOOL_DENIED_SET[s]) return 'denied';
         return 'done';
+    }
+
+    // tool 事件 payload 携带 approval 元数据（{request_reason}）时落 call.approval，
+    // 审批决议由业务侧 tool_update（status: running/denied）驱动回写，零新增事件。
+    function approvalOf(payload) {
+        const a = payload && payload.approval;
+        if (!a || typeof a !== 'object') return null;
+        return { requestReason: a.request_reason || a.requestReason || a.reason || '', resolved: false };
     }
 
     function routeRichEvent(msg, event, data) {
@@ -79,7 +95,8 @@
                     args: payload.args !== undefined ? payload.args : payload.input,
                     result: payload.result !== undefined ? payload.result : payload.output,
                     error: payload.error || '',
-                    duration_ms: payload.duration_ms || 0
+                    duration_ms: payload.duration_ms || 0,
+                    approval: approvalOf(payload)
                 });
                 return true;
             }
@@ -121,7 +138,8 @@
                 args: payload.args !== undefined ? payload.args : payload.input,
                 result: payload.result !== undefined ? payload.result : payload.output,
                 error: payload.error || '',
-                duration_ms: payload.duration_ms || 0
+                duration_ms: payload.duration_ms || 0,
+                approval: approvalOf(payload)
             });
         } else if (type === 'interrupt' || type === 'interrupt_request') {
             // v2.89.0：AG-UI Interrupts 对应物——human-in-loop 暂停请求，一消息一活跃卡。

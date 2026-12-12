@@ -2959,6 +2959,46 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
 .nx-tool-call-mark { flex: none; font-size: 11px; line-height: 1; }
 .nx-tool-call-mark--done { color: var(--nx-success, #22c55e); }
 .nx-tool-call-mark--error { color: var(--nx-danger, #ef4444); }
+/* v2.120.0 tool 行级审批态（approval / denied） */
+.nx-tool-call-mark--approval { color: var(--nx-warning, #f59e0b); font-weight: 700; }
+.nx-tool-call-mark--denied { color: var(--nx-text-muted, #94a3b8); }
+.nx-tool-call-summary.is-approval { color: var(--nx-warning, #f59e0b); }
+.nx-tool-call-summary.is-denied { color: var(--nx-text-muted, #94a3b8); }
+
+.nx-tool-call-approval {
+  margin: 4px 0 6px 27px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--nx-warning, #f59e0b) 35%, transparent);
+  background: color-mix(in srgb, var(--nx-warning, #f59e0b) 7%, transparent);
+  border-radius: var(--nx-radius-sm, 6px);
+}
+.nx-tool-call-approval-reason { margin: 0 0 8px; font-size: 12px; line-height: 1.55; color: var(--nx-text-body, inherit); }
+.nx-tool-call-approval-actions { display: flex; gap: 8px; }
+.nx-tool-call-approve,
+.nx-tool-call-deny {
+  min-height: 30px;
+  padding: 5px 14px;
+  border-radius: var(--nx-radius-sm, 6px);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--nx-transition-fast, 0.15s), border-color var(--nx-transition-fast, 0.15s);
+}
+.nx-tool-call-approve {
+  border: 1px solid transparent;
+  background: var(--app-accent, #0f766e);
+  color: var(--nx-text-on-accent, #fff);
+}
+.nx-tool-call-approve:hover { background: var(--app-accent-hover, #0d9488); }
+.nx-tool-call-deny {
+  border: 1px solid var(--nx-border, rgba(148, 163, 184, 0.35));
+  background: var(--nx-bg-surface, #fff);
+  color: var(--nx-text-secondary, inherit);
+}
+.nx-tool-call-deny:hover { border-color: var(--nx-danger, #ef4444); color: var(--nx-danger, #ef4444); }
+.nx-tool-call-approve:focus-visible,
+.nx-tool-call-deny:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent, #0f766e) 25%, transparent); }
+@media(hover:none) and (pointer:coarse) { .nx-tool-call-approve, .nx-tool-call-deny { min-height: 44px; } }
 
 .nx-tool-call-spinner {
   flex: none;

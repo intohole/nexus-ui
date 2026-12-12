@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>nux-ai-chat AI 面演示</title>
+<script src="https://registry.npmmirror.com/vue/3.4.21/files/dist/vue.global.prod.js"></script>
+<link rel="stylesheet" href="../css/nexus-all.css">
+<style>
+  body{margin:0;background:linear-gradient(160deg,#eef2f7,#f8fafc);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .mock-wrap{max-width:720px;margin:32px auto;padding:0 16px 48px}
+  .mock-h1{font-size:22px;font-weight:700;color:#0f172a;margin:0 0 6px}
+  .mock-p{color:#64748b;font-size:13px;line-height:1.7;margin:0 0 18px}
+  .mock-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(15,23,42,.05);margin-bottom:18px}
+  .chat-box{height:480px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#fafcff}
+  .msg{margin-bottom:12px;max-width:86%}
+  .msg.user{margin-left:auto;background:#0f766e;color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:13.5px;line-height:1.6}
+  .msg.assistant{background:#fff;border:1px solid #e2e8f0;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13.5px;line-height:1.7;color:#1e293b}
+  .msg .md p{margin:.4em 0}
+  .msg .md pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;font-size:12px;overflow:auto}
+  .composer{display:flex;gap:8px;margin-top:10px}
+  .composer input{flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;font-size:13.5px;outline:none}
+  .composer input:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+  .composer button{border:none;background:#0f766e;color:#fff;border-radius:10px;padding:9px 18px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .composer button:disabled{opacity:.5;cursor:default}
+  .demo-note{font-size:12px;color:#94a3b8;margin-top:6px}
+  .log{font-family:ui-monospace,monospace;font-size:11px;color:#475569;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin-top:10px;white-space:pre-wrap;max-height:120px;overflow:auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="mock-wrap">
+    <h1 class="mock-h1">nux-ai-chat AI 面演示</h1>
+    <p class="mock-p">本地假流式数据源走 NexusDialect.routeRichEvent 真链路：正文流式（auto-close）、tool 五态（含 v2.120.0 行级审批）、widget schema 卡。全部数据为演示假数据，与业务仓无关。</p>
+
+    <div class="mock-card">
+      <div class="chat-box" ref="box">
+        <div v-for="m in msgs" :key="m.id" class="msg" :class="m.role">
+          <div class="md" v-html="renderMd(m)"></div>
+          <nux-tool-call v-if="m.toolCalls && m.toolCalls.length" :items="m.toolCalls" @action="onToolAction(m, $event)"></nux-tool-call>
+          <nux-ai-widgets v-if="m.widgets && m.widgets.length" :widgets="m.widgets" @action="onWidgetAction"></nux-ai-widgets>
+        </div>
+      </div>
+      <div class="composer">
+        <input v-model="draft" :disabled="streaming" placeholder="输入任意内容触发演示（或点下面按钮）" @keydown.enter="send" />
+        <button :disabled="streaming" @click="send">发送</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer" @click="sceneApproval()" :disabled="streaming">演示：tool 审批流</button>
+        <button style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer" @click="sceneWidget()" :disabled="streaming">演示：widget 卡</button>
+        <button style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer" @click="sceneFence()" :disabled="streaming">演示：未闭合代码围栏流式</button>
+      </div>
+      <p class="demo-note">审批流：tool 事件 status=approval + approval.request_reason → 行内审批条 → 点「批准/拒绝」emit tool_approval → 本 demo 直改 toolCalls 状态（生产由业务侧 tool_update 回写）。</p>
+      <div class="log">{{ log }}</div>
+    </div>
+  </div>
+</div>
+<script src="../js/nexus-all.js"></script>
+<script src="../js/components/nux-tool-call.js"></script>
+<script src="../js/components/nux-ai-widgets.js"></script>
+<script>
+(function () {
+  const { createApp, reactive, ref } = Vue;
+  let seq = 0;
+  const uid = (p) => p + '_' + (++seq) + '_' + Date.now();
+
+  function newAssistant() {
+    return reactive({ id: uid('a'), role: 'assistant', content: '', toolCalls: [], widgets: [], streaming: true });
+  }
+
+  // 假流式源：句子按 30ms/帧推 token 事件，走 routeRichEvent 真链路
+  function fakeStream(m, text, onDone) {
+    const parts = text.match(/[\s\S]{1,3}/g) || [];
+    let i = 0;
+    const timer = setInterval(() => {
+      if (i >= parts.length) { clearInterval(timer); m.streaming = false; if (onDone) onDone(); return; }
+      window.NexusDialect.routeRichEvent(m, 'token', { content: parts[i++] });
+      boxScroll();
+    }, 30);
+  }
+
+  function boxScroll() {
+    const el = document.querySelector('.chat-box');
+    if (el) el.scrollTop = el.scrollHeight;
+  }
+
+  createApp({
+    components: { NuxToolCall: window.NuxToolCall, NuxAiWidgets: window.NuxAiWidgets },
+    setup() {
+      if (window.NexusMarkdown) NexusMarkdown.injectLibs();
+      const msgs = reactive([]);
+      const draft = ref('');
+      const streaming = ref(false);
+      const log = ref('');
+
+      function appendLog(s) { log.value = (log.value + s + '\n').split('\n').slice(-8).join('\n'); }
+
+      function renderMd(m) {
+        if (!window.NexusMarkdown) return (m.content || '').replace(/\n/g, '<br>');
+        return NexusMarkdown.render(m.content || '');
+      }
+
+      function pushUser(text) {
+        msgs.push({ id: uid('u'), role: 'user', content: text });
+        boxScroll();
+      }
+
+      function send() {
+        const text = (draft.value || '').trim() || '帮我跑一次部署前检查';
+        if (streaming.value) return;
+        draft.value = '';
+        sceneApproval(text);
+      }
+
+      // 场景一：tool 审批流（approval → 批准 → running → done；或拒绝 → denied）
+      function sceneApproval(q) {
+        if (typeof q !== 'string' || !q.trim()) q = '帮我跑一次部署前检查';
+        streaming.value = true;
+        pushUser(q);
+        const m = newAssistant();
+        msgs.push(m);
+        fakeStream(m, '好的，执行部署前检查需要先运行门禁脚本，该操作会重启生产服务。\n', () => {
+          m.toolCalls.push({ id: 'c1', name: 'restart_service', status: 'approval', args: { service: 'demo-api' }, approval: { requestReason: '该操作会重启生产服务，影响线上流量' } });
+          appendLog('[tool] status=approval approval={request_reason: 重启生产服务}');
+          streaming.value = false;
+          boxScroll();
+        });
+      }
+
+      function onToolAction(m, ev) {
+        appendLog('[action] ' + JSON.stringify(ev));
+        const target = (m.toolCalls || []).find((c) => c.id === ev.id);
+        if (!target || ev.type !== 'tool_approval') return;
+        if (ev.approved) {
+          target.approval.resolved = true;
+          target.status = 'running';
+          setTimeout(() => { target.status = 'done'; target.duration_ms = 820; target.result = 'restart ok (demo)'; boxScroll(); }, 900);
+        } else {
+          target.status = 'denied';
+        }
+      }
+
+      // 场景二：widget schema 卡（choice 选项卡，emit action 通道）
+      function sceneWidget() {
+        streaming.value = true;
+        pushUser('给我两个方案选一个');
+        const m = newAssistant();
+        msgs.push(m);
+        fakeStream(m, '下面两个执行方案，请选择：\n', () => {
+          m.widgets.push({ id: uid('w'), type: 'choice', title: '执行方案', data: { question: '选择执行方式', options: [{ label: '快速模式', value: 'fast', recommended: true, description: '跳过完整检查' }, { label: '完整模式', value: 'full', description: '全量门禁+回归' }], other_placeholder: '自定义方案…' } });
+          streaming.value = false;
+          boxScroll();
+        });
+      }
+
+      function onWidgetAction(ev) { appendLog('[widget] ' + JSON.stringify(ev).slice(0, 160)); }
+
+      // 场景三：未闭合代码围栏流式（streamdown auto-close：流式期不闪正文）
+      function sceneFence() {
+        streaming.value = true;
+        pushUser('写个 hello 例子');
+        const m = newAssistant();
+        msgs.push(m);
+        fakeStream(m, '好的：\n\n```js\nconsole.log("hello");\n```\n\n这就是全部内容，围栏已正确闭合，**加粗**也正常。',
+          () => { streaming.value = false; boxScroll(); });
+      }
+
+      return { msgs, draft, streaming, log, send, renderMd, onToolAction, onWidgetAction, sceneApproval, sceneWidget, sceneFence };
+    }
+  }).mount('#app');
+})();
+</script>
+</body>
+</html>

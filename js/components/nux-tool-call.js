@@ -3,6 +3,9 @@
 
     var RUNNING_SET = { running: 1, executing: 1, in_progress: 1, pending: 1 };
     var ERROR_SET = { error: 1, failed: 1, failure: 1, cancelled: 1 };
+    // v2.120.0：审批态本地兜底词表（与 nexus-dialect.js TOOL_APPROVAL_SET/TOOL_DENIED_SET 同步）。
+    var APPROVAL_SET = { approval: 1, approval_requested: 1, 'approval-requested': 1, approval_required: 1, needs_approval: 1, waiting_approval: 1 };
+    var DENIED_SET = { denied: 1, rejected: 1, output_denied: 1, 'output-denied': 1 };
 
     // v2.118.0：状态归一单源化——call-time 解析 NexusDialect.normalizeToolStatus
     // （nexus-all 聚合包内置；禁模块顶层捕获，散引 tool-call 先载时不会永久锁 fallback），
@@ -15,6 +18,8 @@
         var s = String(status || '').toLowerCase();
         if (RUNNING_SET[s]) return 'running';
         if (ERROR_SET[s]) return 'error';
+        if (APPROVAL_SET[s]) return 'approval';
+        if (DENIED_SET[s]) return 'denied';
         return 'done';
     }
 
@@ -86,17 +91,24 @@
                 return (this.items || []).map(function (item, i) {
                     var status = entryStatus(item);
                     var custom = toolDefOf(item);
+                    var approval = item.approval && typeof item.approval === 'object' ? item.approval : null;
                     return {
                         key: item.id || ('c' + i),
                         label: entryLabel(item),
                         status: status,
                         running: status === 'running',
                         error: status === 'error',
+                        pendingApproval: status === 'approval',
+                        denied: status === 'denied',
+                        approvalReason: approval ? String(approval.requestReason || '') : '',
                         errorText: item.error ? truncate(item.error, 300) : '',
-                        summary: status === 'running' ? '正在执行…' : (formatDuration(item.duration_ms) || (status === 'error' ? '执行失败' : '已完成')),
+                        summary: status === 'running' ? '正在执行…'
+                            : (status === 'approval' ? '等待审批'
+                            : (status === 'denied' ? '已拒绝'
+                            : (formatDuration(item.duration_ms) || (status === 'error' ? '执行失败' : '已完成')))),
                         args: argPairs(item.args !== undefined ? item.args : item.input),
                         result: item.result != null && item.result !== '' ? truncate(stringifyValue(item.result), 2000) : '',
-                        expandable: !custom && status !== 'running' && !!(item.error || item.result != null || item.args != null),
+                        expandable: !custom && status !== 'running' && status !== 'approval' && !!(item.error || item.result != null || item.args != null),
                         raw: item,
                         custom: custom
                     };
@@ -125,12 +137,21 @@
                     <template v-else>
                         <button type="button" class="nx-tool-call-row" :aria-expanded="isOpen(v) ? 'true' : 'false'" :disabled="!v.expandable" @click="toggle(v)">
                             <span v-if="v.running" class="nx-tool-call-spinner" aria-hidden="true"></span>
+                            <span v-else-if="v.pendingApproval" class="nx-tool-call-mark nx-tool-call-mark--approval" aria-hidden="true">?</span>
+                            <span v-else-if="v.denied" class="nx-tool-call-mark nx-tool-call-mark--denied" aria-hidden="true">⃠</span>
                             <span v-else-if="v.error" class="nx-tool-call-mark nx-tool-call-mark--error" aria-hidden="true">✕</span>
                             <span v-else class="nx-tool-call-mark nx-tool-call-mark--done" aria-hidden="true">✓</span>
                             <span class="nx-tool-call-name">{{ v.label }}</span>
-                            <span class="nx-tool-call-summary" :class="{ 'is-error': v.error }">{{ v.errorText || v.summary }}</span>
+                            <span class="nx-tool-call-summary" :class="{ 'is-error': v.error, 'is-approval': v.pendingApproval, 'is-denied': v.denied }">{{ v.errorText || v.summary }}</span>
                             <svg v-if="v.expandable" class="nx-tool-call-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </button>
+                        <div v-if="v.pendingApproval" class="nx-tool-call-approval">
+                            <p v-if="v.approvalReason" class="nx-tool-call-approval-reason">{{ v.approvalReason }}</p>
+                            <div class="nx-tool-call-approval-actions">
+                                <button type="button" class="nx-tool-call-approve" @click.stop="$emit('action', { type: 'tool_approval', id: v.key, tool: v.label, approved: true })">批准执行</button>
+                                <button type="button" class="nx-tool-call-deny" @click.stop="$emit('action', { type: 'tool_approval', id: v.key, tool: v.label, approved: false })">拒绝</button>
+                            </div>
+                        </div>
                         <div v-if="isOpen(v) && v.expandable" class="nx-tool-call-detail">
                             <dl v-if="v.args.length" class="nx-tool-call-args">
                                 <div v-for="p in v.args" :key="p.k" class="nx-tool-call-arg">

@@ -140,6 +140,33 @@ check('helpers: defaultFeatures 不含破坏性变化', H.defaultFeatures.richTo
     check('route: isCitedReferences 对象无 verdict 判负', H.isCitedReferences([{ title: 'a', url: 'https://x' }]) === false);
     check('route: isCitedReferences 非数组判负', H.isCitedReferences(null) === false);
 }
+// ---- v2.120.0 tool 行级审批态（approval / denied）----
+{
+    check('approval: dialect 词表归一 approval', window.NexusDialect.normalizeToolStatus('approval_requested') === 'approval');
+    check('approval: dialect 词表归一 denied', window.NexusDialect.normalizeToolStatus('output-denied') === 'denied');
+    const c = makeCtx(TC, { items: [{ id: 'c9', name: 'restart_service', status: 'approval_requested', args: { service: 'api' }, approval: { requestReason: '会重启生产服务' } }] });
+    const v = c.views[0];
+    check('approval: 行级态判定 pendingApproval', v.pendingApproval === true);
+    check('approval: summary 等待审批', v.summary === '等待审批');
+    check('approval: requestReason 透传', v.approvalReason === '会重启生产服务');
+    check('approval: 审批行不可展开', v.expandable === false);
+    check('approval: 模板含审批条', TC.template.includes('nx-tool-call-approval'));
+    check('approval: 模板含 tool_approval 事件', TC.template.includes("'tool_approval'"));
+    const c2 = makeCtx(TC, { items: [{ id: 'c10', name: 'del_file', status: 'denied' }] });
+    check('denied: 行级态判定+摘要', c2.views[0].denied === true && c2.views[0].summary === '已拒绝');
+    check('denied: 不误判 error', c2.views[0].error === false);
+}
+{
+    const m = {};
+    window.NexusDialect.routeRichEvent(m, 'tool', { id: 'cx', name: 'deploy', status: 'approval_requested', approval: { request_reason: '部署到生产' } });
+    const call = (m.toolCalls || []).find((c) => c.id === 'cx');
+    check('route: approval 元数据落 call', !!call && call.approval && call.approval.requestReason === '部署到生产');
+    check('route: approval status 归一', call.status === 'approval');
+    window.NexusDialect.routeRichEvent(m, 'tool_update', { id: 'cx', status: 'running' });
+    check('route: tool_update 批准后回写 running', call.status === 'running');
+    window.NexusDialect.routeRichEvent(m, 'tool_update', { id: 'cx', status: 'output-denied' });
+    check('route: tool_update 拒绝后回写 denied', call.status === 'denied');
+}
 
 let failed = 0;
 for (const [name, ok] of results) {

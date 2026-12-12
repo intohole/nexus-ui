@@ -1,6 +1,12 @@
-"""nexus-ui AI 契约机读生成器：组件注册表+工具面+事件面 → contract/*.json + llms.txt GENERATED 区块。--check 双向校验。"""
+"""nexus-ui AI 契约机读生成器：组件注册表+工具面+事件面 → contract/*.json + llms.txt GENERATED 区块。--check 双向校验。
+
+kind 门禁（contract/component-kinds.json 为手工分类真源）：
+- components[].kind 显影进 contract.json 与 llms.txt 表（core/platform/business-data）
+- kind=business-data 的文件禁止进入 build_all.py FILES 聚合清单（业务数据/玩法不入 nexus-all）
+"""
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
@@ -14,6 +20,8 @@ REGISTRY_PATH = JS_DIR / "nexus-components.js"
 CHAT_PATH = JS_DIR / "nexus-chat.js"
 DIALECT_PATH = JS_DIR / "nexus-dialect.js"
 CONTRACT_PATH = ROOT / "contract" / "nexus-ui.contract.json"
+KINDS_PATH = ROOT / "contract" / "component-kinds.json"
+BUILD_ALL_PATH = ROOT / "build_all.py"
 SCHEMA_PATH = ROOT / "contract" / "ai-events.schema.json"
 LLMS_PATH = ROOT / "llms.txt"
 DEPS_PATH = ROOT / "deps.json"
@@ -34,6 +42,24 @@ ROUTE_FN = "function routeRichEvent"
 def read_registry() -> dict[str, str]:
     src = REGISTRY_PATH.read_text(encoding="utf-8")
     return dict(REGISTRY_RE.findall(src))
+
+
+def load_kinds() -> dict[str, dict[str, str]]:
+    if not KINDS_PATH.exists():
+        return {"components": {}, "files": {}}
+    data = json.loads(KINDS_PATH.read_text(encoding="utf-8"))
+    return {"components": data.get("components", {}), "files": data.get("files", {})}
+
+
+def build_all_files() -> list[str]:
+    """ast 提取 build_all.py 的 FILES 字面量清单（不 import，避免脚本副作用）。"""
+    tree = ast.parse(BUILD_ALL_PATH.read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "FILES" and isinstance(node.value, ast.List):
+                    return [cast(ast.Constant, e).value for e in node.value.elts if isinstance(e, ast.Constant)]
+    return []
 
 
 def deps_version() -> str:
@@ -164,12 +190,13 @@ def object_export_methods(src: str, global_name: str) -> list[str]:
     return sorted(set(methods))
 
 
-def build_component(tag: str, global_name: str) -> dict[str, object]:
+def build_component(tag: str, global_name: str, kind: str = "core") -> dict[str, object]:
     path = COMPONENTS_DIR / f"{tag}.js"
     entry: dict[str, object] = {
         "tag": tag,
         "global": global_name,
         "file": f"js/components/{tag}.js",
+        "kind": kind,
         "props": {},
         "emits": [],
         "statics": [],
@@ -237,7 +264,8 @@ def schema_event_enum() -> set[str]:
 
 def build_contract() -> dict[str, object]:
     registry = read_registry()
-    components = [build_component(tag, g) for tag, g in sorted(registry.items())]
+    kinds = load_kinds()["components"]
+    components = [build_component(tag, g, kinds.get(tag, "core")) for tag, g in sorted(registry.items())]
     return {
         "version": deps_version(),
         "registryCount": len(registry),
@@ -249,16 +277,17 @@ def build_contract() -> dict[str, object]:
 
 def generated_table(contract: dict[str, object]) -> str:
     lines = [BLOCK_BEGIN, "", "### 组件机读索引（GENERATED，勿手改；真源 js/components/，由 scripts/gen_ai_contract.py 产出）", ""]
-    lines.append("| tag | window 全局 | props | emits |")
-    lines.append("|------|------|------|------|")
+    lines.append("| tag | window 全局 | kind | props | emits |")
+    lines.append("|------|------|------|------|------|")
     comps = cast(list[dict[str, object]], contract["components"])
     for c in comps:
         props = cast(dict[str, str], c["props"])
         emits = cast(list[str], c["emits"])
+        kind = cast(str, c.get("kind", "core"))
         lines.append(
-            f"| {c['tag']} | {c['global']} | {', '.join(props.keys()) if props else '—'} | {', '.join(emits) if emits else '—'} |"
+            f"| {c['tag']} | {c['global']} | {kind} | {', '.join(props.keys()) if props else '—'} | {', '.join(emits) if emits else '—'} |"
         )
-    lines += ["", f"注册表 {contract['registryCount']} 个，与 NexusComponents.list() 同步。", "", BLOCK_END]
+    lines += ["", f"注册表 {contract['registryCount']} 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。", "", BLOCK_END]
     return "\n".join(lines)
 
 
@@ -275,6 +304,42 @@ def update_llms(contract: dict[str, object]) -> str:
     return text.rstrip() + "\n\n" + table + "\n"
 
 
+def check_kinds(registry: dict[str, str], on_disk: dict[str, object]) -> list[str]:
+    """kind 门禁：分类表合法性 + business-data 禁入聚合清单 + 盘上 contract kind 防手改。"""
+    problems: list[str] = []
+    kinds = load_kinds()
+    comp_kinds = kinds["components"]
+    unknown = sorted(set(comp_kinds) - set(registry))
+    if unknown:
+        problems.append(f"component-kinds.json 登记 tag 不在注册表: {unknown}")
+    bad_kind = sorted(t for t, k in comp_kinds.items() if k not in ("core", "platform", "business-data"))
+    if bad_kind:
+        problems.append(f"component-kinds.json 非法 kind 值: {bad_kind}")
+    try:
+        files = set(build_all_files())
+    except (SyntaxError, ValueError):
+        problems.append("build_all.py FILES 解析失败")
+        files = set()
+    for tag, kind in comp_kinds.items():
+        if kind != "business-data" or tag not in registry:
+            continue
+        rel = f"components/{tag}.js"
+        if rel in files:
+            problems.append(f"kind=business-data 组件 {rel} 禁入 build_all.py FILES 聚合清单")
+    for rel, kind in kinds["files"].items():
+        if kind == "business-data" and rel in files:
+            problems.append(f"kind=business-data 文件 {rel} 禁入 build_all.py FILES 聚合清单")
+    disk_kinds = {
+        cast(dict[str, object], c)["tag"]: cast(dict[str, object], c).get("kind", "core")
+        for c in cast(list[dict[str, object]], on_disk.get("components", []))
+    }
+    for tag in registry:
+        expect = comp_kinds.get(tag, "core")
+        if disk_kinds.get(tag) not in (None, expect):
+            problems.append(f"contract {tag}.kind={disk_kinds.get(tag)} 与 component-kinds.json ({expect}) 漂移")
+    return problems
+
+
 def check_drift(contract: dict[str, object]) -> list[str]:
     problems: list[str] = []
     registry = read_registry()
@@ -284,6 +349,7 @@ def check_drift(contract: dict[str, object]) -> list[str]:
     disk_tags = {cast(dict[str, str], c)["tag"] for c in cast(list[dict[str, object]], on_disk.get("components", []))}
     if disk_tags != set(registry):
         problems.append(f"contract tags drift: -{sorted(disk_tags - set(registry))} +{sorted(set(registry) - disk_tags)}")
+    problems.extend(check_kinds(registry, on_disk))
     text = LLMS_PATH.read_text(encoding="utf-8")
     table = generated_table(contract)
     if BLOCK_BEGIN in text:

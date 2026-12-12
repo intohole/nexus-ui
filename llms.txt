@@ -11,6 +11,7 @@ CDN地址（全工作区统一，版本见 `nexus-ui/deps.json`）：`https://so
 3. **全局名禁劫持**：`window.nuxConfirm/nuxPrompt/showToast/nux-*` 等平台全局名禁止赋值覆盖（加载顺序决定生效者=静默劫持，codeBlock 判例）；业务本地组件名与 `nux-*` 前缀冲突前先查 `check_component_refs.py` 的 RESERVED_NAMES（goldenStock 15 + nux-mcp-manager 等已预留）。
 4. **版本钉法**：应用侧引用统一带版本段 `nexus-ui/v{version}/`，版本唯一事实源=`deps.json` 的 `deps["nexus-ui"].version`；升级必须改 deps.json 后跑 `sync_version.py` 全工作区同步，禁止只改单仓。
 5. **机读契约**：组件 props/emits 全量清单=contract/nexus-ui.contract.json；AI 事件 payload 形状=contract/ai-events.schema.json。两者由 `scripts/gen_ai_contract.py` 从源码生成（`--check` 模式做漂移门禁），禁止手改。
+6. **组件业务度分类（解耦门禁）**：kind 真源=contract/component-kinds.json（core=纯通用 / platform=平台服务与舰队品牌默认值 / business-data=业务玩法或数据语义不可配入库）。`--check` 强制：business-data 文件禁入 build_all.py 聚合清单（业务数据不进 nexus-all）；新收归组件若含业务玩法语义必须登记 business-data，纯平台件登记 platform，缺省 core。业务营销数据（如 about 页数据）放消费页面自持，禁止新建 js/data 类库内数据字典。
 
 ## 引入方式
 
@@ -253,92 +254,92 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 ### 组件机读索引（GENERATED，勿手改；真源 js/components/，由 scripts/gen_ai_contract.py 产出）
 
-| tag | window 全局 | props | emits |
-|------|------|------|------|
-| nux-about-page | NuxAboutPage | appName, appIcon, slogan, description, story, features, promises, ecosystem, showEcosystem, version, backUrl, contactText, contactEmail | — |
-| nux-accordion | NuxAccordion | items, modelValue | update:modelValue, change |
-| nux-ai-badge | NuxAiBadge | size, text, tone | — |
-| nux-ai-chat | NuxAiChat | messages, apiConfig, sendHandler, cancelRequest, features, inputConfig, welcome, quickReplies, roles, placeholder, disabled, scrollThreshold, streaming, hasMore | update:messages, send, chunk, done, error, stop, retry, clear, stream-start, stream-end, meta, widget-action, voice-result, regenerate, edit-resend, attachment-pick, attachment-remove, interrupt-action |
-| nux-ai-indicator | NuxAiIndicator | state, label | — |
-| nux-ai-notice | NuxAiNotice | text, note, size, tone | — |
-| nux-ai-task-progress | NuxAiTaskProgress | title, stages, current, percent, message, cancellable, compact, findings, state | cancel |
-| nux-ai-widgets | NuxAiWidgets | widgets | action |
-| nux-app-card | NuxAppCard | app, accent, desc, badge, showFav, faved, editable | open, fav, edit |
-| nux-app-switcher | NuxAppSwitcher | — | — |
-| nux-automation | NuxAutomation | rules, templates, triggerPresets, loading | create, update, toggle, remove, run |
-| nux-avatar | NuxAvatar | src, name, size, shape, initial | — |
-| nux-backtop | NuxBacktop | threshold, bottom, right | click |
-| nux-bottom-nav | NuxBottomNav | items, currentKey, themeClass, bottomNavLimit, moreActive, showMore | navigate, more |
-| nux-button | NuxButton | variant, size, block, disabled, loading | click |
-| nux-calendar | NuxCalendar | mode, modelValue, levels, counts, startDate, totalDays, endDate, records, cells, year, month, weekStart, legend, loading | update:modelValue, date-select, month-change |
-| nux-camera-recognize | NuxCameraRecognize | uploadUrl, apiInstance, handler, prompt, system, jsonMode, stages, allowCamera, allowGallery, autoRecognize, maxSizeMb, maxEdge, title, hint, recognizeText, compact | capture, change, start, success, error, cancel, reset |
-| nux-chat-input | NuxChatInput | modelValue, placeholder, disabled, busy, maxlength, maxRows, autoResize, enterToSend, shiftEnterNewline, sendLabel, hideSend, suggestHandler, suggestDebounce | update:modelValue, send, paste, suggest-pick |
-| nux-checkbox | NuxCheckbox | modelValue, label, disabled | update:modelValue, change |
-| nux-checkin | NuxCheckin | title, icon, subtitle, taskType, taskTitle, taskDesc, taskTarget, unit, direction, baseline, checkedIn, todayTotal, todayTarget, streak, prevStreak, completedDays, totalDays, startDate, endDate, records, shields, mendLeft, freezeLeft, missedDates, loading, error, celebrateText, task | checkin, quick-checkin, mend, freeze, repair, open-day |
-| nux-chip-group | NuxChipGroup | modelValue, options, multiple, removable, disabled | update:modelValue, change, remove |
-| nux-citations | NuxCitations | items, title, collapsible | — |
-| nux-clarify-card | NuxClarifyCard | questions, message, submitText, skipText, allowSkip, loading | submit, skip |
-| nux-confidence | NuxConfidence | level, label, pct, note, variant, hidePct | — |
-| nux-conversation-list | NuxConversationList | api, conversationUrl, newTitle, activeId, showSearch, showArchive, showRename, showDelete, pageSize, staticItems, listAdapter, itemAdapter | select, created, deleted, archive, renamed, error |
-| nux-copy-button | NuxCopyButton | text, getText, label, variant | — |
-| nux-descriptions | NuxDescriptions | items, columns, title | — |
-| nux-diff-review | NuxDiffReview | files, title, approvable, collapsible, state, disabled | decide |
-| nux-drawer | NuxDrawer | modelValue, side, width, label, escClose, closeOnOverlay | update:modelValue |
-| nux-empty-state | NuxEmptyState | icon, title, description, hint, primaryText, secondaryText, primaryLoading | primary, secondary |
-| nux-error-state | NuxErrorState | icon, title, message, code, retryText | retry |
-| nux-file-upload | NuxFileUpload | modelValue, multiple, accept, maxSizeMb, maxCount, disabled, label, hint, compress, dragText | update:modelValue, change, remove, error |
-| nux-footer | NuxFooter | appName, showIcp, icpNumber, company, email, disclaimer, showAiBadge, showGongan, gonganNumber, gonganLink | — |
-| nux-forgot-password | NuxForgotPassword | sdk, defaultType | back, done, send-code, submit-reset |
-| nux-form-group | NuxFormGroup | label, required, error, hint, horizontal | — |
-| nux-icon | NuxIcon | name, size, strokeWidth, color, label | — |
-| nux-input | NuxInput | modelValue, type, placeholder, disabled, readonly, clearable, error, hint, maxlength, label, required | update:modelValue, enter, blur |
-| nux-input-number | NuxInputNumber | modelValue, min, max, step, label, required, error, disabled, unit, placeholder | update:modelValue, change |
-| nux-interrupt-card | NuxInterruptCard | title, body, payload, actions, allowEdit, inputPlaceholder, resolved, disabled | action |
-| nux-layout-sidebar | NuxLayoutSidebar | sidebarWidth, collapsedWidth, headerHeight, appName, appIcon, themeClass, menuItems, menuGroups, currentPath, collapsible, mobileMode, bottomNavLimit, bottomNavItems, headerless, namespace, menuOpen | navigate, toggle-collapsed, update:menuOpen |
-| nux-layout-topnav | NuxLayoutTopNav | headerHeight, appName, appIcon, themeClass, navItems, currentPath | navigate |
-| nux-loading | NuxLoading | text, size, inline | — |
-| nux-login-page | NuxLoginPage | appName, appIcon, appLogo, slogan, description, features, stats, themeColor, showRegister, showPhoneLogin, phoneLogin, showEmailField, requireEmail, showInviteCode, inviteCodeMode, showSmsLogin, showRememberMe, remember, showForgot, sdk, showTerms, termsText, termsUrl, privacyUrl, thirdPartyLogin, authMode, minPasswordLength, loading, smsLoading, smsSentAt, error, useCustomRegister, defaultMode, variant, ageGate, minorAge, captchaEnabled, captchaBase, autoLogin | login, register, registered, sms-login, send-sms, third-party-login, success |
-| nux-menu-about | NuxMenuAbout | label | — |
-| nux-menu-user | NuxMenuUser | appName, loginUrl, label | logout |
-| nux-message-actions | NuxMessageActions | message, variant, features, speaking, hasTts, streaming, disabled, errorText | edit, regenerate, speak-toggle, feedback |
-| nux-modal | NuxModal | modelValue, title, width, showFooter, closeOnOverlay, escClose | update:modelValue, confirm, cancel |
-| nux-notification-bell | NuxNotificationBell | baseUrl, pollInterval, maxVisible, title, centerUrl | — |
-| nux-notification-panel | NuxNotificationPanel | — | — |
-| nux-onboarding | NuxOnboarding | steps, doneKey, showAfter | — |
-| nux-onboarding-strip | NuxOnboardingStrip | steps, done, dismissKey | — |
-| nux-pagination | NuxPagination | page, totalPages, hasNext, hasPrev, ariaLabel, total, pageSize, currentPage, pageSizes, layout, pagerCount | prev, next, current-change, size-change, update:currentPage, update:pageSize |
-| nux-plan-card | NuxPlanCard | items, title, collapsible, interactive | item-click |
-| nux-poster | NuxPoster | blueprint, maxWidth, downloadable | — |
-| nux-progress | NuxProgress | value, type, size, strokeWidth, label, showPercent, status | — |
-| nux-prompts | NuxPrompts | items, title, columns, loading | pick |
-| nux-result-view | NuxResultView | struct, editable, readonly, instruct, busy | edit, instruct |
-| nux-reveal-strip | NuxRevealStrip | variant, icon, title, desc, ctaText, ctaLoading, dismissible, dismissKey, dismissTtl | cta, dismiss |
-| nux-run-telemetry | NuxRunTelemetry | runs, messages, title, collapsible | — |
-| nux-search-box | NuxSearchBox | modelValue, placeholder, delay, disabled | update:modelValue, search |
-| nux-section | NuxSection | title, description, flat | — |
-| nux-segmented | NuxSegmented | modelValue, options, disabled, ariaLabel | update:modelValue, change |
-| nux-select | NuxSelect | modelValue, options, placeholder, disabled, error, label, required, clearable, filterable, loading | update:modelValue, change, clear, query |
-| nux-selection-bar | NuxSelectionBar | count, countLabel, clearLabel | clear |
-| nux-settings-drawer | NuxSettingsDrawer | modelValue, sections, activeKey, title, appName, appIcon, hashPrefix | update:modelValue, update:activeKey, navigate, close |
-| nux-side-panel | NuxSidePanel | brandIcon, brandImg, brandName, actionLabel, actionIcon, actionDisabled, tabs, activeTab, items, itemKey, titleField, itemMeta, activeKey, statusField, removable, loading, skeleton, groupByDate, dateField, groupToday, groupYesterday, groupEarlier, searchable, searchPlaceholder, searchMin, emptyIcon, emptyTitle, emptyText, personalTitle, personalItems, userName, width, drawerWidth, breakpoint, layout, open, ariaLabel | action, brand, select, remove, personal, update:open, update:activeTab |
-| nux-skeleton | NuxSkeleton | loading, rows, avatar, variant, cards, ariaLabel, preset | — |
-| nux-stat-card | NuxStatCard | icon, value, label, subtext, trend, color, active | — |
-| nux-subagent-track | NuxSubagentTrack | items, activities | — |
-| nux-suggestion | NuxSuggestion | items, loading, activeIndex, title | pick, hover |
-| nux-swipe-actions | NuxSwipeActions | leftActions, rightActions, disabled | action |
-| nux-switch | NuxSwitch | modelValue, label, description, ariaLabel, disabled | update:modelValue, change |
-| nux-tab-group | NuxTabGroup | modelValue, tabs, ariaLabel | update:modelValue |
-| nux-table | NuxTable | data, stripe, loading, emptyText, maxHeight, clickable, rowClassName, expandedRows | row-click, header-click, expand-change |
-| nux-table-column | NuxTableColumn | label, prop, width, minWidth, fixed, cellClass, cellAttrs, type | — |
-| nux-tag | NuxTag | type, size, plain | — |
-| nux-textarea | NuxTextarea | modelValue, placeholder, rows, disabled, readonly, autoResize, error, hint, maxlength, label, required | update:modelValue, blur |
-| nux-theme-toggle | NuxThemeToggle | — | change |
-| nux-timeline | NuxTimeline | items | — |
-| nux-tool-call | NuxToolCall | items | action |
-| nux-undo-toast | NuxUndoToast | text, undoLabel, duration, raised | undo, dismiss |
-| nux-voice-input | NuxVoiceInput | transcribeUrl, handler, apiInstance, disabled, maxSeconds, fieldName, size, target, appendMode | result, error, state-change |
+| tag | window 全局 | kind | props | emits |
+|------|------|------|------|------|
+| nux-about-page | NuxAboutPage | platform | appName, appIcon, slogan, description, story, features, promises, ecosystem, showEcosystem, version, backUrl, contactText, contactEmail | — |
+| nux-accordion | NuxAccordion | core | items, modelValue | update:modelValue, change |
+| nux-ai-badge | NuxAiBadge | core | size, text, tone | — |
+| nux-ai-chat | NuxAiChat | core | messages, apiConfig, sendHandler, cancelRequest, features, inputConfig, welcome, quickReplies, roles, placeholder, disabled, scrollThreshold, streaming, hasMore | update:messages, send, chunk, done, error, stop, retry, clear, stream-start, stream-end, meta, widget-action, voice-result, regenerate, edit-resend, attachment-pick, attachment-remove, interrupt-action |
+| nux-ai-indicator | NuxAiIndicator | core | state, label | — |
+| nux-ai-notice | NuxAiNotice | core | text, note, size, tone | — |
+| nux-ai-task-progress | NuxAiTaskProgress | core | title, stages, current, percent, message, cancellable, compact, findings, state | cancel |
+| nux-ai-widgets | NuxAiWidgets | core | widgets | action |
+| nux-app-card | NuxAppCard | core | app, accent, desc, badge, showFav, faved, editable | open, fav, edit |
+| nux-app-switcher | NuxAppSwitcher | platform | — | — |
+| nux-automation | NuxAutomation | core | rules, templates, triggerPresets, loading | create, update, toggle, remove, run |
+| nux-avatar | NuxAvatar | core | src, name, size, shape, initial | — |
+| nux-backtop | NuxBacktop | core | threshold, bottom, right | click |
+| nux-bottom-nav | NuxBottomNav | core | items, currentKey, themeClass, bottomNavLimit, moreActive, showMore | navigate, more |
+| nux-button | NuxButton | core | variant, size, block, disabled, loading | click |
+| nux-calendar | NuxCalendar | core | mode, modelValue, levels, counts, startDate, totalDays, endDate, records, cells, year, month, weekStart, legend, loading | update:modelValue, date-select, month-change |
+| nux-camera-recognize | NuxCameraRecognize | core | uploadUrl, apiInstance, handler, prompt, system, jsonMode, stages, allowCamera, allowGallery, autoRecognize, maxSizeMb, maxEdge, title, hint, recognizeText, compact | capture, change, start, success, error, cancel, reset |
+| nux-chat-input | NuxChatInput | core | modelValue, placeholder, disabled, busy, maxlength, maxRows, autoResize, enterToSend, shiftEnterNewline, sendLabel, hideSend, suggestHandler, suggestDebounce | update:modelValue, send, paste, suggest-pick |
+| nux-checkbox | NuxCheckbox | core | modelValue, label, disabled | update:modelValue, change |
+| nux-checkin | NuxCheckin | business-data | title, icon, subtitle, taskType, taskTitle, taskDesc, taskTarget, unit, direction, baseline, checkedIn, todayTotal, todayTarget, streak, prevStreak, completedDays, totalDays, startDate, endDate, records, shields, mendLeft, freezeLeft, missedDates, loading, error, celebrateText, task | checkin, quick-checkin, mend, freeze, repair, open-day |
+| nux-chip-group | NuxChipGroup | core | modelValue, options, multiple, removable, disabled | update:modelValue, change, remove |
+| nux-citations | NuxCitations | core | items, title, collapsible | — |
+| nux-clarify-card | NuxClarifyCard | core | questions, message, submitText, skipText, allowSkip, loading | submit, skip |
+| nux-confidence | NuxConfidence | core | level, label, pct, note, variant, hidePct | — |
+| nux-conversation-list | NuxConversationList | platform | api, conversationUrl, newTitle, activeId, showSearch, showArchive, showRename, showDelete, pageSize, staticItems, listAdapter, itemAdapter | select, created, deleted, archive, renamed, error |
+| nux-copy-button | NuxCopyButton | core | text, getText, label, variant | — |
+| nux-descriptions | NuxDescriptions | core | items, columns, title | — |
+| nux-diff-review | NuxDiffReview | core | files, title, approvable, collapsible, state, disabled | decide |
+| nux-drawer | NuxDrawer | core | modelValue, side, width, label, escClose, closeOnOverlay | update:modelValue |
+| nux-empty-state | NuxEmptyState | core | icon, title, description, hint, primaryText, secondaryText, primaryLoading | primary, secondary |
+| nux-error-state | NuxErrorState | core | icon, title, message, code, retryText | retry |
+| nux-file-upload | NuxFileUpload | core | modelValue, multiple, accept, maxSizeMb, maxCount, disabled, label, hint, compress, dragText | update:modelValue, change, remove, error |
+| nux-footer | NuxFooter | platform | appName, showIcp, icpNumber, company, email, disclaimer, showAiBadge, showGongan, gonganNumber, gonganLink | — |
+| nux-forgot-password | NuxForgotPassword | platform | sdk, defaultType | back, done, send-code, submit-reset |
+| nux-form-group | NuxFormGroup | core | label, required, error, hint, horizontal | — |
+| nux-icon | NuxIcon | core | name, size, strokeWidth, color, label | — |
+| nux-input | NuxInput | core | modelValue, type, placeholder, disabled, readonly, clearable, error, hint, maxlength, label, required | update:modelValue, enter, blur |
+| nux-input-number | NuxInputNumber | core | modelValue, min, max, step, label, required, error, disabled, unit, placeholder | update:modelValue, change |
+| nux-interrupt-card | NuxInterruptCard | core | title, body, payload, actions, allowEdit, inputPlaceholder, resolved, disabled | action |
+| nux-layout-sidebar | NuxLayoutSidebar | core | sidebarWidth, collapsedWidth, headerHeight, appName, appIcon, themeClass, menuItems, menuGroups, currentPath, collapsible, mobileMode, bottomNavLimit, bottomNavItems, headerless, namespace, menuOpen | navigate, toggle-collapsed, update:menuOpen |
+| nux-layout-topnav | NuxLayoutTopNav | core | headerHeight, appName, appIcon, themeClass, navItems, currentPath | navigate |
+| nux-loading | NuxLoading | core | text, size, inline | — |
+| nux-login-page | NuxLoginPage | platform | appName, appIcon, appLogo, slogan, description, features, stats, themeColor, showRegister, showPhoneLogin, phoneLogin, showEmailField, requireEmail, showInviteCode, inviteCodeMode, showSmsLogin, showRememberMe, remember, showForgot, sdk, showTerms, termsText, termsUrl, privacyUrl, thirdPartyLogin, authMode, minPasswordLength, loading, smsLoading, smsSentAt, error, useCustomRegister, defaultMode, variant, ageGate, minorAge, captchaEnabled, captchaBase, autoLogin | login, register, registered, sms-login, send-sms, third-party-login, success |
+| nux-menu-about | NuxMenuAbout | platform | label | — |
+| nux-menu-user | NuxMenuUser | platform | appName, loginUrl, label | logout |
+| nux-message-actions | NuxMessageActions | core | message, variant, features, speaking, hasTts, streaming, disabled, errorText | edit, regenerate, speak-toggle, feedback |
+| nux-modal | NuxModal | core | modelValue, title, width, showFooter, closeOnOverlay, escClose | update:modelValue, confirm, cancel |
+| nux-notification-bell | NuxNotificationBell | platform | baseUrl, pollInterval, maxVisible, title, centerUrl | — |
+| nux-notification-panel | NuxNotificationPanel | platform | — | — |
+| nux-onboarding | NuxOnboarding | core | steps, doneKey, showAfter | — |
+| nux-onboarding-strip | NuxOnboardingStrip | core | steps, done, dismissKey | — |
+| nux-pagination | NuxPagination | core | page, totalPages, hasNext, hasPrev, ariaLabel, total, pageSize, currentPage, pageSizes, layout, pagerCount | prev, next, current-change, size-change, update:currentPage, update:pageSize |
+| nux-plan-card | NuxPlanCard | core | items, title, collapsible, interactive | item-click |
+| nux-poster | NuxPoster | core | blueprint, maxWidth, downloadable | — |
+| nux-progress | NuxProgress | core | value, type, size, strokeWidth, label, showPercent, status | — |
+| nux-prompts | NuxPrompts | core | items, title, columns, loading | pick |
+| nux-result-view | NuxResultView | core | struct, editable, readonly, instruct, busy | edit, instruct |
+| nux-reveal-strip | NuxRevealStrip | core | variant, icon, title, desc, ctaText, ctaLoading, dismissible, dismissKey, dismissTtl | cta, dismiss |
+| nux-run-telemetry | NuxRunTelemetry | core | runs, messages, title, collapsible | — |
+| nux-search-box | NuxSearchBox | core | modelValue, placeholder, delay, disabled | update:modelValue, search |
+| nux-section | NuxSection | core | title, description, flat | — |
+| nux-segmented | NuxSegmented | core | modelValue, options, disabled, ariaLabel | update:modelValue, change |
+| nux-select | NuxSelect | core | modelValue, options, placeholder, disabled, error, label, required, clearable, filterable, loading | update:modelValue, change, clear, query |
+| nux-selection-bar | NuxSelectionBar | core | count, countLabel, clearLabel | clear |
+| nux-settings-drawer | NuxSettingsDrawer | core | modelValue, sections, activeKey, title, appName, appIcon, hashPrefix | update:modelValue, update:activeKey, navigate, close |
+| nux-side-panel | NuxSidePanel | core | brandIcon, brandImg, brandName, actionLabel, actionIcon, actionDisabled, tabs, activeTab, items, itemKey, titleField, itemMeta, activeKey, statusField, removable, loading, skeleton, groupByDate, dateField, groupToday, groupYesterday, groupEarlier, searchable, searchPlaceholder, searchMin, emptyIcon, emptyTitle, emptyText, personalTitle, personalItems, userName, width, drawerWidth, breakpoint, layout, open, ariaLabel | action, brand, select, remove, personal, update:open, update:activeTab |
+| nux-skeleton | NuxSkeleton | core | loading, rows, avatar, variant, cards, ariaLabel, preset | — |
+| nux-stat-card | NuxStatCard | core | icon, value, label, subtext, trend, color, active | — |
+| nux-subagent-track | NuxSubagentTrack | core | items, activities | — |
+| nux-suggestion | NuxSuggestion | core | items, loading, activeIndex, title | pick, hover |
+| nux-swipe-actions | NuxSwipeActions | core | leftActions, rightActions, disabled | action |
+| nux-switch | NuxSwitch | core | modelValue, label, description, ariaLabel, disabled | update:modelValue, change |
+| nux-tab-group | NuxTabGroup | core | modelValue, tabs, ariaLabel | update:modelValue |
+| nux-table | NuxTable | core | data, stripe, loading, emptyText, maxHeight, clickable, rowClassName, expandedRows | row-click, header-click, expand-change |
+| nux-table-column | NuxTableColumn | core | label, prop, width, minWidth, fixed, cellClass, cellAttrs, type | — |
+| nux-tag | NuxTag | core | type, size, plain | — |
+| nux-textarea | NuxTextarea | core | modelValue, placeholder, rows, disabled, readonly, autoResize, error, hint, maxlength, label, required | update:modelValue, blur |
+| nux-theme-toggle | NuxThemeToggle | core | — | change |
+| nux-timeline | NuxTimeline | core | items | — |
+| nux-tool-call | NuxToolCall | core | items | action |
+| nux-undo-toast | NuxUndoToast | core | text, undoLabel, duration, raised | undo, dismiss |
+| nux-voice-input | NuxVoiceInput | core | transcribeUrl, handler, apiInstance, disabled, maxSeconds, fieldName, size, target, appendMode | result, error, state-change |
 
-注册表 82 个，与 NexusComponents.list() 同步。
+注册表 82 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
 
 <!-- nux:generated:components END -->
 
@@ -368,7 +369,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | `delta`/`content`/`message`/eventKey | TEXT_MESSAGE_*（4 件） | `msg.content` | 正文流式（既有通道，不变）。**v2.103.0 `token` 别名收编**（nexus-agent ChatChunk wire 方言，agent_service.py 实发）：ChatController 主栈经 `NexusDialect.textEvents` 累加（onChunk 全量回调），routeRichEvent token 分支服务 sendHandler 手动路径增量累加，双路径同帧最终一致；带 subagentRunId 分流席条目 |
 | `thinking` / `thinking_start` / `reasoning_start` | REASONING_START / REASONING_MESSAGE_* | `msg.thinking`（累加） | v2.98.0 起 start 别名并入累积分支；自动展开走 reasoningAuto 既有机制 |
 | `thinking_end` / `reasoning_end` | REASONING_END / REASONING_MESSAGE_END | `msg.showReasoning=false` | 收束信号：自动展开态收起（`_reasoningManual` 手动展开尊重不动；`_reasoningEnded` 挡 routed 自动重展开） |
-| `tool` / `tool_executed` / `tool_update` / `tool_result` | TOOL_CALL_START/ARGS/END/RESULT（4 件） | `msg.toolCalls` / `msg.tools` | 既有通道（v2.87.0 起）。**TOOL_CALL_CHUNK（TOOL 族第 5 件）未路由**：wire 名 `tool_call_chunk` 小写后不在别名表，落 handled=false——流式参数增量形态 nexus 词汇无对应别名，正道=后端攒帧后发完整 `tool`/`tool_update` 帧 |
+| `tool` / `tool_executed` / `tool_update` / `tool_result` | TOOL_CALL_START/ARGS/END/RESULT（4 件） | `msg.toolCalls` / `msg.tools` | 既有通道（v2.87.0 起）。**v2.120.0 行级审批态**：status 增 `approval`（待人工批准，payload.approval={request_reason} 落 call.approval，nux-tool-call 行内审批条 emit `{type:'tool_approval', id, tool, approved}` 经 widget-action 通道上抛，决议由业务侧 tool_update status=running/denied 回写）与 `denied`（已拒绝终态）；与消息级 interrupt 卡（v2.89.0）正交。**TOOL_CALL_CHUNK（TOOL 族第 5 件）未路由**：wire 名 `tool_call_chunk` 小写后不在别名表，落 handled=false——流式参数增量形态 nexus 词汇无对应别名，正道=后端攒帧后发完整 `tool`/`tool_update` 帧 |
 | `interrupt` / `interrupt_request` / `interrupt_resolve` | INTERRUPT（Interrupt 对象） | `msg.interrupt` | 消息级 human-in-loop 卡（v2.89.0 起）。带 subagentRunId 的挂起记席 `interrupts[]`+suspended；**resolve 归因恢复挂账未落码**——AG-UI 恢复模型=later-run 同 id 重 START（spec/1.0 events/subagents.mdx「id MAY reappear in a later run」「MUST NOT reuse finished id in this run」），非同流 resolve 恢复；将来实现须只解除 outcome 为空的挂起席（禁复活 outcome=suspended 终态席）；触发器=首个带 subagentRunId 的 interrupt 帧实证出现 |
 | `subagent_start` / `subagent_started` | SUBAGENT_STARTED | `msg.subagents[]` push（同 id 幂等） | v2.98.0 起。字段：`subagentRunId`（必）+ `parentSubagentRunId`（可选，仅平铺记录） |
 | `subagent_finish` / `subagent_finished` | SUBAGENT_FINISHED | 条目 status：outcome=success→`done`、outcome=suspended→`suspended` | **suspended=挂起等人工输入，非失败**；`interrupt_ids` 落条目 `interrupts[]` |
@@ -557,7 +558,7 @@ if (reason !== null) { /* 确认提交（含空字符串，required:false 时可
 | nux-file-upload | `<nux-file-upload v-model="files" multiple accept="image/*,.pdf" :max-size-mb="10" :max-count="5" label="附件" hint="支持 jpg/png/pdf" @error="onErr" @remove="onRemove"></nux-file-upload>`（点击或拖拽；图片自动缩略图；超限走 error 事件；加 `compress` 先走 NexusUtils.compressImage 再校验大小，移动端拍照场景建议开启） |
 | nux-login-page | 登录/注册一体化组件。**加载顺序**：`nux-login-page-helpers.js` → `nux-login-page-template.js` → `nux-login-page.js`（与 nux-ai-chat 系同模式），再 `NexusComponents.register(app)`。Props 见文末 nux-login-page 段落；支持账号/手机号/验证码登录、注册、忘记密码动态加载（nux-forgot-password.js）、图形验证码、协议勾选、主题色注入 |
 | nux-ai-widgets | AI 对话消息内组件渲染器（后端 SSE `widget` / `widget_update` 事件驱动，nux-ai-chat 自动路由到 `msg.widgets` 并渲染）。**加载顺序**：`nux-ai-chat-helpers.js` → `nux-ai-chat-template.js` → `nux-ai-widgets.js` →（可选增强）`nux-ai-widgets-rich.js` → `nux-ai-chat.js`。基础类型：table / cards / steps / related / choice / feedback；`nux-ai-widgets-rich.js` 追加：form（表单收集）/ chart（图表，echarts 按需 CDN 加载）/ confirm（危险操作二次确认）。steps 支持 `percent` + `status`（running/done/failed）呈现任务进度，可经 `widget_update` 流式更新。交互统一经 `@widget-action` 透传 `{id,type,action,payload}`，action ∈ send/submit/confirm/cancel/feedback/open |
-| nux-tool-call | `<nux-tool-call :items="toolCalls"></nux-tool-call>`（AI 工具调用卡三态：running 转圈行 / done 折叠摘要（人话耗时，点击展开入参 dl + 结果 monospace）/ error 亮红给原因与建议。items=[{id,name,label?,status:'running'|'done'|'error'|'failed'|…,args|input,result|output,error,duration_ms}]，状态字符串宽容归一，result 对象自动 JSON 美化并 2000 字截断。nux-ai-chat 收到后端 SSE 富事件 `tool`/`tool_executed`/`tool_update`/`tool_result` 自动路由：纯名称事件保持旧 chips 形态，带 status/args/result 自动升级本组件，tool_result 按 id（缺 id 按同名 running 项）幂等回填。**v2.118.0 生成式 UI**：`NexusAIRegistry.registerTool(name, { component })` 注册后该工具行整行换自定义组件（props: item=原始条目，view={label,status,running,error} 归一态；emit action 经模板绑 nux-ai-chat onWidgetAction 复用 widget-action 通道），未注册工具走通用行降级；emits=['action']；生产首例=goldenStock news_context 新闻上下文卡 |
+| nux-tool-call | `<nux-tool-call :items="toolCalls"></nux-tool-call>`（AI 工具调用卡五态：running 转圈行 / done 折叠摘要（人话耗时，点击展开入参 dl + 结果 monospace）/ error 亮红给原因与建议 / **approval 待审批行（v2.120.0：requestReason + 批准执行/拒绝双钮，emit action={type:'tool_approval',id,tool,approved}）** / **denied 已拒绝灰态**。items=[{id,name,label?,status:'running'|'done'|'error'|'failed'|…,args|input,result|output,error,duration_ms}]，状态字符串宽容归一，result 对象自动 JSON 美化并 2000 字截断。nux-ai-chat 收到后端 SSE 富事件 `tool`/`tool_executed`/`tool_update`/`tool_result` 自动路由：纯名称事件保持旧 chips 形态，带 status/args/result 自动升级本组件，tool_result 按 id（缺 id 按同名 running 项）幂等回填。**v2.118.0 生成式 UI**：`NexusAIRegistry.registerTool(name, { component })` 注册后该工具行整行换自定义组件（props: item=原始条目，view={label,status,running,error} 归一态；emit action 经模板绑 nux-ai-chat onWidgetAction 复用 widget-action 通道），未注册工具走通用行降级；emits=['action']；生产首例=goldenStock news_context 新闻上下文卡 |
 | nux-subagent-track | `<nux-subagent-track :items="m.subagents"></nux-subagent-track>`（AI 子代理进度卡组四态，v2.98.0 起。AG-UI SUBAGENT_STARTED/FINISHED/ERROR 对应物：并行子代理一行一席——身份 label + 状态 + 耗时 + 详情折叠（分桶内 thinking 摘要 / 工具调用计数 / 挂起提示）。**状态词表独立且 suspended 是中性「等待输入」非失败**（running 转圈 / done 折叠摘要 / suspended ⏸ 蓝色 / error 亮红给原因），禁止混用 nux-tool-call 的 cancelled→error 映射。items=[{id,label,status:'running'|'done'|'suspended'|'error',parent,outcome,result,error,durationMs,thinking,toolCalls,interrupts}]，状态字符串宽容归一。nux-ai-chat 收到 SSE `subagent_start|subagent_started` / `subagent_finish|subagent_finished` / `subagent_error|subagent_failed` 自动路由到 `msg.subagents[]`（同 id 幂等；AG-UI wire 大写 SCREAMING_SNAKE 经 type 归一小写直通）。feat 开关：`features.richSubagents`（默认 **false**，开启需引本组件脚本）。事件词汇与归因形状契约见「AI 事件面 ↔ AG-UI 1.0 对照表」章节 |
 | nux-interrupt-card | `<nux-interrupt-card :title :body :payload :actions :allow-edit :input-placeholder :resolved :disabled></nux-interrupt-card>`（对话流内 human-in-loop 确认卡，v2.89.0 起、随 nexus-all.js 内置。AG-UI Interrupts 对应物：agent 暂停请求人工裁决。actions 归一化 approve(同意,primary)/continue(继续,primary)/reject(拒绝,danger)/retry(重试)/pause(暂停)/edit(修改)，对象形态 `{action,label,tone}` 可覆写；`allow-edit` 开启时 edit 先展开内嵌输入，确认后 emit `{action:'edit',input}`。统一 emit `@action` 收 `{action,input}`；`resolved` 传 true 或字符串（「已同意」）切已处理态。与全局 nuxConfirm 分工：本卡=对话流内嵌卡（跟随消息气泡），nuxConfirm=全局浮层。nux-ai-chat 已自动路由 `interrupt` SSE 事件并渲染本卡 |
 | nux-ai-chat | `<nux-ai-chat :messages :send-handler :features :input-config :welcome :quick-replies :roles :placeholder :has-more></nux-ai-chat>`（全功能对话组件。**v2.94.0 对话骨架收口**：①`hasMore`（Boolean，默认 false）+ `@load-earlier`——上滑到顶（≤48px）或点顶部「加载更早的消息」只触发一次；消费方拉到更早一页后调 `expose.prependMessages(msgs)`（保滚动锚点并清 loading），失败调 `expose.resetLoadEarlier()`；服务端配套 `GET /api/chat/conversations/{id}/messages?tail=true|before=<created_at|id>`，返回 `pagination.has_more/next_cursor`；②`features.regenerate/editResend: 'local'|'server'|'off'`（默认 local：前端截断重发；server：须监听 `@regenerate`/`@edit-resend` 并落服务端截断，否则服务端持久会话仓会出现双答；off：隐藏入口）；③错误分级——`@error` 首参仍为字符串（兼容既有断言），`meta.code/status` 落 `msg.errorCode/errorStatus`，模板经 `NuxAiChatHelpers.errorKind` 映射网络/限流/超时。**v2.89.0 三扩展**：①composer 附件内嵌——`features.attachments:true` 开启（默认关），`inputConfig.attachmentAccept/attachmentMaxCount(4)/attachmentMaxSizeMb(10)/attachmentUpload(file)→Promise<{url}>`（提供 uploader 则组件自管 pending→uploading→done/error 状态机且上传未完禁发送，否则附件原样经 send 第三参与 `@send` 第二参透传业务侧自管上传）；支持点击/拖拽/粘贴三通道，附件条 UI 归组件，expose `addAttachmentFiles/removeAttachment`；②消息朗读——`features.speakButton:true` 开启（默认关），操作条挂 NexusTts，自动剥离 markdown（代码块折叠为「代码省略」）；③Interrupts——后端 SSE `interrupt`/`interrupt_resolve` 事件自动路由 `msg.interrupt` 并渲染 nux-interrupt-card（AG-UI human-in-loop 对应物，actions 默认 approve/reject，`@interrupt-action` 透出 `{action,input}`），`features.interrupts:true` 默认开。**加载顺序**：nexus-all（含 nexus-chat.js，语义路由/传输单源自 v2.87.0 上收）→ `nux-ai-chat-helpers.js` → `nux-ai-chat-template.js` →（可选增强）`nux-ai-widgets.js`/`-rich.js` → `nux-ai-chat.js`。emits：send/chunk/done/error/stop/retry/clear/stream-start/stream-end/meta/widget-action/voice-result/**regenerate/edit-resend**。**feat 分级默认（v2.87.0）**：`chatActions:true`（消息操作条 hover 显示：编辑重发/复制/重新生成；**服务端持久会话仓**须接线 regenerate/edit-resend 事件同步后端或显式 `chatActions:false` 关闭——aiPet 判例：无消息级 regenerate API+同文幂等会撞「刚才问过」）；`reasoningAuto:true`（thinking 流式中自动展开、收口自动收起、耗时标签，手动开合后尊重手动）；`metaStrip:false`（按需开：消息尾部 tokens/耗时 mono 芯片，meta 事件驱动）；`stopButton/streamBlocks/smartScroll/messageCopy/richReasoning/richTools/richReferences:true`、`streamFallback/scrollToBottomButton/aiTag/keyboardAvoid:true`、`voice:false`。**v2.97.0 停止终态（NexusStop 接线）**：seq 代际闸（停止/regenerate 后迟到帧与迟到错误拒收，`settle` 幂等根治停止后 AbortError 二次收口双发）；`feat.stopNote:true`（默认开）——停止时消息下渲染 `.nx-ai-chat-stopped-line` 终态签名行（部分内容「已停止 · 以上是停止前已生成的部分」/空内容「你已停止了这次提问」，文案经 NexusStop notes 可覆盖，`false` 回退旧「（已停止生成）」假内容占位）；新增 prop `cancelRequest: Function`（停止时服务端取消钩子，火后不管）。**加载顺序**：nexus-all（含 nexus-ai-chat-core.js，附件族/流式渲染器/编辑重发工厂 v2.97.0 上收）→ `nux-ai-chat-helpers.js` → `nux-ai-chat-template.js` →（可选增强）`nux-ai-widgets.js`/`-rich.js` → `nux-ai-chat.js`） |
