@@ -2,11 +2,6 @@
 const TOKEN_KEY = 'uc_access_token';
 const REFRESH_KEY = 'uc_refresh_token';
 const EXPIRES_KEY = 'uc_token_expires_at';
-const LEGACY_KEYS = [
-    ['siwu_uc_access_token', 'siwu_uc_refresh_token', 'siwu_uc_token_expires_at'],
-    ['uc_token', 'uc_refresh_token', 'uc_token_expires_at'],
-    ['ucToken', 'ucRefreshToken', 'ucTokenExpiresAt']
-];
 
 function storageOf(rememberMe) {
     try {
@@ -99,7 +94,7 @@ function writeCookieBridge(tokens, rememberMe) {
     const payload = encodeURIComponent(JSON.stringify({ a: tokens.a, r: tokens.r, e: tokens.e, s: rememberMe === false ? 1 : undefined }));
     const maxAge = rememberMe !== false ? ';Max-Age=' + (7 * 24 * 3600) : '';
     try {
-        document.cookie = SSO_COOKIE + '=' + payload + ';Domain=' + domain + ';Path=/;SameSite=Lax' + maxAge;
+        document.cookie = SSO_COOKIE + '=' + payload + ';Domain=' + domain + ';Path=/;SameSite=Lax;Secure' + maxAge;
     } catch (e) {}
 }
 
@@ -134,33 +129,12 @@ class UserCenterSDK {
         return new UserCenterSDK({ baseUrl: config.baseUrl, appKey: config.appKey });
     }
 
-    _migrateLegacyTokens() {
-        for (const [oldAccess, oldRefresh, oldExpires] of LEGACY_KEYS) {
-            const access = getStored(oldAccess);
-            if (access && !this._accessToken) {
-                this._accessToken = access;
-                this._refreshToken = getStored(oldRefresh);
-                const exp = getStored(oldExpires);
-                this._tokenExpiresAt = exp ? parseInt(exp) : null;
-                removeStored(oldAccess);
-                removeStored(oldRefresh);
-                removeStored(oldExpires);
-            }
-        }
-        if (this._accessToken) {
-            this._persistTokens(true);
-        }
-    }
-
     _loadPersistedTokens() {
         try {
             this._accessToken = getStored(TOKEN_KEY);
             this._refreshToken = getStored(REFRESH_KEY);
             const expiresAt = getStored(EXPIRES_KEY);
             this._tokenExpiresAt = expiresAt ? parseInt(expiresAt) : null;
-            if (!this._accessToken) {
-                this._migrateLegacyTokens();
-            }
             if (!this._accessToken) {
                 const bridge = readCookieBridge();
                 if (bridge && bridge.a) {
