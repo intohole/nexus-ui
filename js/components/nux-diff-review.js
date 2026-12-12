@@ -113,6 +113,9 @@
             title: { type: String, default: '变更审查' },
             approvable: { type: Boolean, default: true },
             collapsible: { type: Boolean, default: true },
+            // plain=true 隐藏全部 chrome（顶栏/文件头/块头）只留 diff 行；块头内含审批钮，
+            // 故 plain 与 approvable=true 组合会藏掉审批钮——plain 面向只读展示场景
+            plain: { type: Boolean, default: false },
             state: { type: String, default: 'reviewing' },
             disabled: { type: Boolean, default: false }
         },
@@ -203,17 +206,17 @@
         },
         template: `
             <section class="nx-diff" :data-nux-diff="'1'" :data-state="isReviewing ? 'reviewing' : normalizedState" aria-label="变更审查">
-                <header class="nx-diff-head">
+                <header v-if="!plain" class="nx-diff-head">
                     <span class="nx-diff-title">{{ title }}</span>
                     <span class="nx-diff-stats"><b class="is-add">+{{ statsLine.adds }}</b><b class="is-del">-{{ statsLine.dels }}</b><i>{{ totalHunks }} 块</i></span>
                 </header>
                 <div v-for="f in views" :key="f.key" class="nx-diff-file">
-                    <div class="nx-diff-file-head">
+                    <div v-if="!plain" class="nx-diff-file-head">
                         <span class="nx-diff-file-name">{{ f.file }}<i v-if="f.created" class="nx-diff-file-tag">新建</i></span>
                         <span class="nx-diff-stats"><b class="is-add">+{{ f.adds }}</b><b class="is-del">-{{ f.dels }}</b></span>
                     </div>
                     <div v-for="h in f.hunks" :key="h.key" class="nx-diff-hunk" :class="verdictClass(h.key)">
-                        <div class="nx-diff-hunk-head">
+                        <div v-if="!plain" class="nx-diff-hunk-head">
                             <code class="nx-diff-hunk-header">{{ h.header }}</code>
                             <span v-if="isReviewing" class="nx-diff-hunk-actions">
                                 <button type="button" class="nx-diff-hunk-btn is-approve" :class="{ 'is-on': decisions[h.key] === 'approve' }" :aria-pressed="decisions[h.key] === 'approve' ? 'true' : 'false'" title="采纳此块" @click="decideHunk(h.key, 'approve')">✓</button>
@@ -266,6 +269,7 @@
         },
         template: `<nux-diff-review :files="data.files != null ? data.files : data" :title="data.title || '变更审查'"
             :approvable="data.approvable !== false" :collapsible="data.collapsible !== false"
+            :plain="data.plain === true"
             :state="data.state || 'reviewing'" :disabled="data.disabled === true"
             @decide="onDecide"></nux-diff-review>`
     }, '📝');

@@ -240,7 +240,12 @@
 .nux-drawer-right-enter-active,
 .nux-drawer-right-leave-active { transition: transform 0.3s ease; }
 .nux-drawer-right-enter-from,
-.nux-drawer-right-leave-to { transform: translateX(100%); }@media (max-width: 768px){
+.nux-drawer-right-leave-to { transform: translateX(100%); }
+
+.nux-drawer-bottom-enter-active,
+.nux-drawer-bottom-leave-active { transition: transform 0.3s ease; }
+.nux-drawer-bottom-enter-from,
+.nux-drawer-bottom-leave-to { transform: translateY(100%); }@media (max-width: 768px){
   .nux-toast-container {
     left: var(--nx-space-4);
     right: var(--nx-space-4);

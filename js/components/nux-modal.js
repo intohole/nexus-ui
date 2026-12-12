@@ -9,7 +9,8 @@
             width: { type: String, default: '520px' },
             showFooter: { type: Boolean, default: true },
             closeOnOverlay: { type: Boolean, default: true },
-            escClose: { type: Boolean, default: true }
+            escClose: { type: Boolean, default: true },
+            closable: { type: Boolean, default: true }
         },
         emits: ['update:modelValue', 'confirm', 'cancel'],
         setup(props, { emit }) {
@@ -44,7 +45,7 @@
                 <transition name="nux-modal">
                     <div v-if="modelValue" class="nx-modal-overlay" @click="onOverlayClick">
                         <div ref="refs" class="nx-modal" :style="{ maxWidth: width }" role="dialog" aria-modal="true" :aria-label="title ? undefined : '弹窗'" :aria-labelledby="title ? titleId : undefined" @click.stop>
-                            <button type="button" class="nx-modal-close" aria-label="关闭" @click="close">
+                            <button v-if="closable" type="button" class="nx-modal-close" aria-label="关闭" @click="close">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
                             </button>
                             <div v-if="title" :id="titleId" class="nx-modal-title">{{ title }}</div>

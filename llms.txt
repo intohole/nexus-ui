@@ -284,7 +284,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-copy-button | NuxCopyButton | core | text, getText, label, variant | — |
 | nux-descriptions | NuxDescriptions | core | items, columns, title | — |
 | nux-diff-review | NuxDiffReview | core | files, title, approvable, collapsible, state, disabled | decide |
-| nux-drawer | NuxDrawer | core | modelValue, side, width, label, escClose, closeOnOverlay | update:modelValue |
+| nux-drawer | NuxDrawer | core | modelValue, side, label, escClose, closeOnOverlay | update:modelValue |
 | nux-empty-state | NuxEmptyState | core | icon, title, description, hint, primaryText, secondaryText, primaryLoading | primary, secondary |
 | nux-error-state | NuxErrorState | core | icon, title, message, code, retryText | retry |
 | nux-file-upload | NuxFileUpload | core | modelValue, multiple, accept, maxSizeMb, maxCount, disabled, label, hint, compress, dragText | update:modelValue, change, remove, error |
@@ -302,7 +302,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-menu-about | NuxMenuAbout | platform | label | — |
 | nux-menu-user | NuxMenuUser | platform | appName, loginUrl, label | logout |
 | nux-message-actions | NuxMessageActions | core | message, variant, features, speaking, hasTts, streaming, disabled, errorText | edit, regenerate, speak-toggle, feedback |
-| nux-modal | NuxModal | core | modelValue, title, width, showFooter, closeOnOverlay, escClose | update:modelValue, confirm, cancel |
+| nux-modal | NuxModal | core | modelValue, title, width, showFooter, closeOnOverlay, escClose, closable | update:modelValue, confirm, cancel |
 | nux-notification-bell | NuxNotificationBell | platform | baseUrl, pollInterval, maxVisible, title, centerUrl | — |
 | nux-notification-panel | NuxNotificationPanel | platform | — | — |
 | nux-onboarding | NuxOnboarding | core | steps, doneKey, showAfter | — |

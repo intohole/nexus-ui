@@ -94,6 +94,19 @@
 }
 .nx-drawer-right.open { transform: translateX(0); }
 
+.nx-drawer-bottom {
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-right: none;
+  border-top: 1px solid var(--nx-border);
+  border-radius: 16px 16px 0 0;
+  max-height: 85vh;
+  transform: translateY(100%);
+}
+.nx-drawer-bottom.open { transform: translateY(0); }
+
 .nx-table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }@media (max-width: 768px){
   .nx-table-scroll { margin: 0 calc(-1 * var(--nx-space-4)); padding: 0 var(--nx-space-4); }
   /* 未包 wrapper 的裸 .nx-table 移动端地板：表级横滚兜底，防撑破页面；

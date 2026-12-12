@@ -944,7 +944,12 @@ a:hover { color: var(--app-accent-hover); }
 .nux-drawer-right-enter-active,
 .nux-drawer-right-leave-active { transition: transform 0.3s ease; }
 .nux-drawer-right-enter-from,
-.nux-drawer-right-leave-to { transform: translateX(100%); }@media (max-width: 768px){
+.nux-drawer-right-leave-to { transform: translateX(100%); }
+
+.nux-drawer-bottom-enter-active,
+.nux-drawer-bottom-leave-active { transition: transform 0.3s ease; }
+.nux-drawer-bottom-enter-from,
+.nux-drawer-bottom-leave-to { transform: translateY(100%); }@media (max-width: 768px){
   .nux-toast-container {
     left: var(--nx-space-4);
     right: var(--nx-space-4);
@@ -8740,6 +8745,19 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
   transform: translateX(100%);
 }
 .nx-drawer-right.open { transform: translateX(0); }
+
+.nx-drawer-bottom {
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-right: none;
+  border-top: 1px solid var(--nx-border);
+  border-radius: 16px 16px 0 0;
+  max-height: 85vh;
+  transform: translateY(100%);
+}
+.nx-drawer-bottom.open { transform: translateY(0); }
 
 .nx-table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }@media (max-width: 768px){
   .nx-table-scroll { margin: 0 calc(-1 * var(--nx-space-4)); padding: 0 var(--nx-space-4); }

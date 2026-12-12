@@ -1,5 +1,5 @@
 {
- "version": "2.120.0",
+ "version": "2.121.0",
  "registryCount": 82,
  "components": [
   {
@@ -602,7 +602,6 @@
    "props": {
     "modelValue": "Boolean",
     "side": "String",
-    "width": "String",
     "label": "String",
     "escClose": "Boolean",
     "closeOnOverlay": "Boolean"
@@ -1007,7 +1006,8 @@
     "width": "String",
     "showFooter": "Boolean",
     "closeOnOverlay": "Boolean",
-    "escClose": "Boolean"
+    "escClose": "Boolean",
+    "closable": "Boolean"
    },
    "emits": [
     "update:modelValue",
