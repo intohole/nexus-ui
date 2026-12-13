@@ -152,7 +152,6 @@ def scan_file(path: Path, root: Path, tags: set[str]) -> list[tuple[str, str, in
         lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
     except OSError:
         return []
-    rel = path.relative_to(root).as_posix()
     hits: list[tuple[str, str, int, str]] = []
     for no, line in enumerate(lines, 1):
         if len(line) > MAX_LINE_LEN:

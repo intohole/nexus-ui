@@ -65,17 +65,13 @@ async def run_case(pw, port: str, prove_red: bool) -> list[tuple[str, bool, str]
     expand_btns = await tables.nth(1).locator(".nux-table-td--expand .nux-table-expand-btn").count()
     results.append(("B1 expand 列头+行按钮", expand_th == 1 and expand_btns == 4, f"th={expand_th} btns={expand_btns}"))
 
-    striped_before = [c for c in cls1 if False]
     cls2_before = await tr_classes(1)
-    striped_set_before = {i for i, c in enumerate(cls2_before) if "nux-table-tr--striped" in c}
-
     expand_btn = tables.nth(1).locator(".nux-table-expand-btn").first
     if await expand_btn.count():
         await expand_btn.click()
         await page.wait_for_timeout(250)
     cls2_after = await tr_classes(1)
     expand_rows = [c for c in cls2_after if "expand-row" in c]
-    striped_set_after = {i for i, c in enumerate(cls2_after) if "nux-table-tr--striped" in c}
     results.append(("B2 展开行出现", len(expand_rows) == 1, str(cls2_after)))
     expand_td = tables.nth(1).locator("tr.nux-table-expand-row td").first
     colspan = await expand_td.get_attribute("colspan") if await expand_td.count() else None

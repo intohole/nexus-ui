@@ -36,11 +36,9 @@ async def run_theme(pw, port: str, theme: str) -> list[tuple[str, bool, str]]:
     if theme == "dark":
         await page.evaluate("document.documentElement.setAttribute('data-theme','dark')")
 
-    mounted = True
     try:
         await page.wait_for_function("window.__E2E.phase === 'done'", timeout=8000)
     except Exception as e:
-        mounted = False
         errors.append(f"mount-timeout: {str(e)[:60]}")
 
     # A.7: script 直引后 window.NuxPrompts 存在；标签渲染生效（夹具 app.component 注册后出卡片）
@@ -87,7 +85,6 @@ async def run_theme(pw, port: str, theme: str) -> list[tuple[str, bool, str]]:
                     "icon 以文本/字形渲染于标题区" if groups["financeIcon"] else "icon 文本未出现"))
 
     # A.6+A.4: 卡片均为 button 且数量=4（3+1）；三槽位文本在位
-    texts = " || ".join(b["text"] for b in main_buttons)
     all_btn = all(b["tag"] == "BUTTON" for b in main_buttons)
     ok_count = has_global and len(main_buttons) == 4
     results.append((f"{theme}: A.6 卡片均为 button 元素（4 张）", all_btn and ok_count,
