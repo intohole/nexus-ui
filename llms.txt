@@ -35,7 +35,7 @@ CDN地址（全工作区统一，版本见 `nexus-ui/deps.json`）：`https://so
 
 <!-- toast/confirm/prompt 不需要引脚本：nexus-all.js 已提供全局函数 window.showToast / window.nuxConfirm / window.nuxPrompt -->
 <!-- 积分浮标与反馈浮标随 nexus-all.js 自动激活（详见下方「全局件」一节），不需要任何接入代码 -->
-<!-- 以下 11 个组件已随 nexus-all.js 内置，无需再单引脚本：nux-result-view / nux-ai-badge / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-indicator / nux-reveal-strip / nux-interrupt-card / nux-chat-input（v2.113） / nux-message-actions（v2.114） / nux-suggestion（v2.116，nux-chat-input 联想契约依赖，加载顺序须在 nux-chat-input.js 之前） -->
+<!-- 以下 13 个组件已随 nexus-all.js 内置，无需再单引脚本：nux-result-view / nux-ai-badge / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-indicator / nux-reveal-strip / nux-interrupt-card / nux-bottom-nav / nux-app-switcher / nux-chat-input（v2.113） / nux-message-actions（v2.114） / nux-suggestion（v2.116，nux-chat-input 联想契约依赖，加载顺序须在 nux-chat-input.js 之前） -->
 <!-- NexusPageTransition 视图切换原语随 nexus-all.js 直接可用，无需引脚本（详见「工具脚本」一节） -->
 <!-- NexusDeepLink / NexusPager 全局工厂随 nexus-all.js 直接可用，无需引脚本（详见「工具脚本」一节） -->
 <!-- 图标依赖说明：nux-checkin / nux-app-card / nux-notification-bell / nux-about-page（含 about 数据）使用 font-awesome 6.x 图标类，宿主需自行引入 FA（deps.json 已纳管 CDN）；其余组件均为内联 SVG，无外部图标依赖 -->
@@ -123,11 +123,7 @@ const api = NexusApi.create({
 ```javascript
 NexusUtils.formatDate(dateString);
 NexusUtils.formatDateShort(dateString);
-NexusUtils.formatCurrency(amount);
-NexusUtils.formatNumber(num, decimals);
 NexusUtils.formatPhone(phone);        // 138****1234
-NexusUtils.formatMsg(markdownContent); // Markdown简易渲染
-NexusUtils.truncateText(text, maxLen);
 NexusUtils.debounce(fn, 300);
 NexusUtils.throttle(fn, 300);
 NexusUtils.generateId();
@@ -139,12 +135,7 @@ NexusUtils.downloadFile(content, filename, mimeType);
 NexusUtils.focusables(rootEl);        // 弹层焦点陷阱：容器内可见可聚焦元素列表
 NexusUtils.rovingIndex(e, count, current); // 方向键在列表索引间移动（左右/上下/Home/End 首尾环绕），非导航键返回 -1
 NexusUtils.autoResize(textareaElement);
-NexusUtils.formatDateTime(dateString);    // 2026/06/30 10:30:00（含秒）
-NexusUtils.formatPercent(value, decimals); // 15.6%
-NexusUtils.formatChatTime(timeStr);        // 今天=10:30，其他=06/30 10:30
-NexusUtils.formatTime(dateString);         // 别名=formatRelativeTime
 NexusUtils.formatDateKey(value);           // Date/字符串 → 'YYYY-MM-DD'（本地日期键，日历/签到场景）
-NexusUtils.formatDateTimeHyphen(value, withSeconds); // 'YYYY-MM-DD HH:mm'（连字符风格展示）
 NexusUtils.pad2(n);                        // 两位补零
 NexusUtils.injectStyle(id, css);           // 幂等注入 <style id>（组件样式注入统一出口）
 NexusUtils.compressImage(file, { maxDim: 1600, quality: 0.85, output: 'file' }); // 图片压缩，output: 'file'|'blob'|'dataurl'，PNG 保透明、JPEG 自动填白底，无需压缩时返回原文件

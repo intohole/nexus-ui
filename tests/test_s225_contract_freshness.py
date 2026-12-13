@@ -27,3 +27,11 @@ def test_contract_regeneration_is_idempotent():
         assert contract.get(key) == fresh[key], (
             f"contract.{key} 与源码重生成结果漂移——源码已改而契约未跟，跑 scripts/gen_ai_contract.py"
         )
+
+
+def test_contract_kind_gate_and_drift_clean():
+    problems = gen.check_drift(gen.build_contract())
+    assert not problems, (
+        "gen_ai_contract --check 应零漂移（kind 门禁/llms 生成块/schema 事件面，S288 执法点挂载）: "
+        + "; ".join(problems)
+    )

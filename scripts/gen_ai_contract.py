@@ -51,15 +51,26 @@ def load_kinds() -> dict[str, dict[str, str]]:
     return {"components": data.get("components", {}), "files": data.get("files", {})}
 
 
-def build_all_files() -> list[str]:
-    """ast 提取 build_all.py 的 FILES 字面量清单（不 import，避免脚本副作用）。"""
+def _extract_list_literal(name: str) -> list[str]:
+    """ast 提取 build_all.py 顶层 list 字面量（AnnAssign/Assign 双形态，不 import）。"""
     tree = ast.parse(BUILD_ALL_PATH.read_text(encoding="utf-8"))
     for node in ast.walk(tree):
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == name:
+            if isinstance(node.value, ast.List):
+                return [cast(ast.Constant, e).value for e in node.value.elts if isinstance(e, ast.Constant)]
         if isinstance(node, ast.Assign):
             for target in node.targets:
-                if isinstance(target, ast.Name) and target.id == "FILES" and isinstance(node.value, ast.List):
+                if isinstance(target, ast.Name) and target.id == name and isinstance(node.value, ast.List):
                     return [cast(ast.Constant, e).value for e in node.value.elts if isinstance(e, ast.Constant)]
     return []
+
+
+def build_all_files() -> list[str]:
+    return _extract_list_literal("FILES")
+
+
+def build_all_css_files() -> list[str]:
+    return _extract_list_literal("CSS_FILES")
 
 
 def deps_version() -> str:
@@ -329,6 +340,18 @@ def check_kinds(registry: dict[str, str], on_disk: dict[str, object]) -> list[st
     for rel, kind in kinds["files"].items():
         if kind == "business-data" and rel in files:
             problems.append(f"kind=business-data 文件 {rel} 禁入 build_all.py FILES 聚合清单")
+    try:
+        css_files = set(build_all_css_files())
+    except SyntaxError:
+        problems.append("build_all.py CSS_FILES 解析失败")
+        css_files = set()
+    for rel, kind in kinds["files"].items():
+        if not rel.startswith("css/"):
+            continue
+        if kind == "business-data" and Path(rel).name in css_files:
+            problems.append(f"kind=business-data 样式 {rel} 禁入 build_all.py CSS_FILES 聚合清单（聚合包半边脸，S288）")
+        if not (ROOT / rel).is_file():
+            problems.append(f"kinds 登记样式 {rel} 磁盘缺席")
     disk_kinds = {
         cast(dict[str, object], c)["tag"]: cast(dict[str, object], c).get("kind", "core")
         for c in cast(list[dict[str, object]], on_disk.get("components", []))

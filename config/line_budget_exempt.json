@@ -1,0 +1,28 @@
+{
+  "_doc": "400 行门豁免登记（S288 机械门守底·存量登记增量零容忍）。files 键=js/ 相对路径，reason=定性（产物/聚合假阳性/内聚缓刑/真越线拆刀挂账），trigger=清账触发器。文件回落线内后由 check_line_budget.py 显影「可清账」。",
+  "files": {
+    "js/nexus-utils.js": {
+      "reason": "六源模块聚合入口假阳性（build_all UTILS_PARTS 拼接产物，质量轮判留）"
+    },
+    "js/user-center-sdk.js": {
+      "reason": "内聚缓刑：33 仓消费面认证 SDK 单件，拆分属跨仓契约变更（质量轮判留）",
+      "trigger": "下次动该文件的业务轮评估拆分"
+    },
+    "js/nexus-feedback-float.js": {
+      "reason": "真越线 411 行：拆刀挂 frontend backlog（S288 登记）",
+      "trigger": "feedback 域业务轮"
+    },
+    "js/nexus-overlay-host.js": {
+      "reason": "真越线 401 行：拆刀挂 frontend backlog（S288 登记）",
+      "trigger": "overlay 域业务轮"
+    },
+    "js/components/nux-voice-realtime.js": {
+      "reason": "真越线 417 行：拆刀挂 frontend backlog（S288 登记）",
+      "trigger": "voice 域业务轮"
+    },
+    "js/components/nux-app-switcher.js": {
+      "reason": "真越线 405 行：拆刀挂 frontend backlog（S288 登记）",
+      "trigger": "switcher 域业务轮"
+    }
+  }
+}

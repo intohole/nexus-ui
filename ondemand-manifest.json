@@ -17,7 +17,8 @@
    "soft": [
     "nexus-ai-chat-core.js",
     "nexus-chat.js",
-    "nexus-stop.js"
+    "nexus-stop.js",
+    "nexus-utils.js"
    ]
   },
   "components/nux-ai-chat.js": {
@@ -185,14 +186,14 @@
   },
   "components/nux-login-page-starter.js": {
    "hard": {
+    "user-center-sdk.js": [
+     "UserCenterSDK"
+    ],
     "nexus-utils.js": [
      "NexusUtils"
     ],
     "nexus-components.js": [
      "NexusComponents"
-    ],
-    "user-center-sdk.js": [
-     "UserCenterSDK"
     ]
    },
    "soft": [
@@ -261,11 +262,11 @@
   },
   "components/nux-notification-mute.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "components/nux-notification-panel.js": [
      "NuxNotificationPanel"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
@@ -275,22 +276,22 @@
     "nexus-utils.js": [
      "NexusUtils"
     ],
-    "nexus-api.js": [
-     "NexusApi"
-    ],
     "components/nux-notification-digest.js": [
      "NuxNotificationDigest"
+    ],
+    "nexus-api.js": [
+     "NexusApi"
     ]
    },
    "soft": []
   },
   "components/nux-notification-webpush.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "components/nux-notification-panel.js": [
      "NuxNotificationPanel"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
@@ -407,6 +408,12 @@
     "nexus-api-error.js"
    ]
   },
+  "core/nexus-switcher-sentinel.js": {
+   "hard": {},
+   "soft": [
+    "components/nux-app-switcher.js"
+   ]
+  },
   "nexus-ai-chat-core.js": {
    "hard": {
     "nexus-streamdown.js": [
@@ -440,11 +447,11 @@
   },
   "nexus-api-helpers.js": {
    "hard": {
-    "nexus-stream.js": [
-     "NexusStream"
-    ],
     "nexus-utils.js": [
      "NexusUtils"
+    ],
+    "nexus-stream.js": [
+     "NexusStream"
     ]
    },
    "soft": [

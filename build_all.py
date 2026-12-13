@@ -7,6 +7,7 @@ r110 起改为单文件确定性拼接，39 应用零改动消掉首屏请求瀑
 用法:
     python3 nexus-ui/build_all.py
 """
+import json
 import os
 import sys
 
@@ -101,7 +102,6 @@ CSS_FILES: list[str] = [
     "nexus-themes.css",
     "nexus-components-feedback.css",
     "nexus-feedback-float.css",
-    "nexus-components-checkin.css",
     "nexus-components-calendar.css",
     "nexus-components-data.css",
     "nexus-components-insight.css",
@@ -136,13 +136,34 @@ def read_source(base_dir: str, name: str) -> str:
         return f.read()
 
 
+def kind_exempt_css() -> set[str]:
+    """business-data 样式豁免集（真源 contract/component-kinds.json）：
+    磁盘在库可按需引，禁入 CSS_FILES 聚合包（与 JS 侧 check_kinds 同律，S288）。"""
+    kinds_path = os.path.join(ROOT, "contract", "component-kinds.json")
+    try:
+        with open(kinds_path, encoding="utf-8") as f:
+            kinds = json.load(f)
+    except (OSError, ValueError):
+        return set()
+    return {
+        os.path.basename(rel)
+        for rel, kind in kinds.get("files", {}).items()
+        if kind == "business-data" and rel.startswith("css/")
+    }
+
+
 def build_css() -> str:
+    exempt = kind_exempt_css()
     on_disk = sorted(f for f in os.listdir(CSS_DIR)
                      if f.endswith(".css") and f != "nexus-all.css")
-    missing = [f for f in on_disk if f not in CSS_FILES]
+    missing = [f for f in on_disk if f not in CSS_FILES and f not in exempt]
     unknown = [f for f in CSS_FILES if not os.path.isfile(os.path.join(CSS_DIR, f))]
-    if missing or unknown:
-        raise SystemExit(f"[build] css 清单与磁盘不一致 缺登记={missing} 幽灵项={unknown}")
+    intruders = [f for f in CSS_FILES if f in exempt]
+    if missing or unknown or intruders:
+        raise SystemExit(
+            f"[build] css 清单与磁盘不一致 缺登记={missing} 幽灵项={unknown}"
+            f" business-data 入包={intruders}"
+        )
     parts: list[str] = [CSS_BANNER]
     for i, name in enumerate(CSS_FILES):
         content = read_source(CSS_DIR, name).strip()

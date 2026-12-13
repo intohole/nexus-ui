@@ -177,14 +177,18 @@ def c5_current_ref_snapshot() -> tuple[Check, list[str]]:
 
 
 def c6_external_gates() -> Check:
-    c = Check("C6", "外部门禁 check_deps + check_duplication + check_component_refs")
+    c = Check("C6", "外部门禁 check_deps + check_duplication + check_component_refs + check_line_budget")
     code1, out1 = sh([sys.executable, "check_deps.py"], REPO)
     code2, out2 = sh([sys.executable, "check_duplication.py"], REPO)
     code3, out3 = sh([sys.executable, "check_component_refs.py"], REPO)
+    code4, out4 = sh([sys.executable, "check_line_budget.py"], REPO)
     m = re.search(r"异常文件 (\d+) 个", out1)
     n_bad = int(m.group(1)) if m else -1
-    c.ok = code1 == 0 and code2 == 0 and code3 == 0 and n_bad == 0
-    c.detail = f"check_deps exit={code1} 异常 {n_bad}, check_duplication exit={code2}, component_refs exit={code3}"
+    c.ok = code1 == 0 and code2 == 0 and code3 == 0 and code4 == 0 and n_bad == 0
+    c.detail = (
+        f"check_deps exit={code1} 异常 {n_bad}, check_duplication exit={code2}, "
+        f"component_refs exit={code3}, line_budget exit={code4}"
+    )
     return c
 
 
@@ -202,12 +206,12 @@ def c7_closure() -> Check:
 
 
 def c9_contract_freshness() -> Check:
-    c = Check("C9", "发版必重生成契约：contract version 对齐 deps.json+组件/工具/事件面重生成幂等")
+    c = Check("C9", "发版必重生成契约：contract version 对齐 deps.json+组件/工具/事件面重生成幂等+kind 门禁零漂移（S288 执法点）")
     code, out = sh([sys.executable, "-m", "pytest", "tests/test_s225_contract_freshness.py", "-q", "-p", "no:cacheprovider"], REPO)
     m = re.search(r"(\d+) passed", out)
     n_pass = int(m.group(1)) if m else 0
-    c.ok = code == 0 and n_pass == 2
-    c.detail = f"contract freshness pytest exit={code}, passed {n_pass}/2"
+    c.ok = code == 0 and n_pass >= 3
+    c.detail = f"contract freshness+kind gate pytest exit={code}, passed {n_pass}/3"
     return c
 
 
