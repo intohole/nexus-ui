@@ -228,7 +228,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 用户协议页面唯一事实源：本仓库 `agreement.html`（协议条款/隐私政策文案直接维护在该页）。
 
-### 全部组件索引（82 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
+### 全部组件索引（84 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
 
 | 分类 | 组件 |
 |------|------|
@@ -237,7 +237,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | 反馈 | nux-undo-toast / nux-modal / nux-drawer / nux-notification-bell / nux-notification-panel† / nux-loading / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-task-progress / nux-reveal-strip |
 | 数据展示 | nux-stat-card / nux-tag / nux-avatar / nux-progress / nux-calendar / nux-checkin / nux-result-view / nux-selection-bar / nux-pagination / nux-poster / nux-conversation-list / nux-icon / nux-table / nux-table-column / nux-descriptions / nux-timeline |
 | 表单控件 | nux-form-group / nux-button / nux-input / nux-textarea / nux-select / nux-switch / nux-checkbox / nux-input-number / nux-search-box / nux-segmented / nux-chip-group / nux-accordion / nux-tab-group |
-| 交互增强 | nux-file-upload / nux-swipe-actions / nux-theme-toggle / nux-camera-recognize / nux-voice-input / nux-copy-button |
+| 交互增强 | nux-file-upload / nux-swipe-actions / nux-theme-toggle / nux-camera-recognize / nux-voice-input / nux-voice-realtime / nux-voice-media / nux-copy-button |
 | AI 能力 | nux-ai-badge / nux-ai-chat / nux-ai-indicator / nux-ai-notice / nux-ai-widgets / nux-clarify-card / nux-interrupt-card / nux-subagent-track / nux-suggestion / nux-tool-call / nux-citations / nux-confidence / nux-diff-review / nux-plan-card / nux-run-telemetry |
 | 应用与引导 | nux-app-card / nux-app-switcher / nux-automation / nux-onboarding / nux-onboarding-strip |
 
@@ -329,8 +329,10 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-tool-call | NuxToolCall | core | items | action |
 | nux-undo-toast | NuxUndoToast | core | text, undoLabel, duration, raised | undo, dismiss |
 | nux-voice-input | NuxVoiceInput | core | transcribeUrl, handler, apiInstance, disabled, maxSeconds, fieldName, size, target, appendMode | result, error, state-change |
+| nux-voice-media | NuxVoiceMedia | core | — | — |
+| nux-voice-realtime | NuxVoiceRealtime | core | — | — |
 
-注册表 82 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
+注册表 84 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
 
 <!-- nux:generated:components END -->
 
@@ -661,7 +663,7 @@ Events: submit(answers：{qid: value 或 value[]})/skip。根锚 `data-nux-clari
 
 #### nux-voice-realtime 实时语音
 
-`js/components/nux-voice-realtime.js`：实时语音对话面（录音→流式转写→播报回路），依赖 js/nexus-audio-recorder.js + js/nexus-tts.js 原语。详细 props 以源码 `window.NuxVoiceRealtime` 为准（本段为占位登记，API 冻结后补全）。
+`js/components/nux-voice-realtime.js`（主类）+ `js/components/nux-voice-media.js`（媒体管道，须先于主类引入）：WS 实时语音对话面——音频经 AudioWorklet 采集 16kHz PCM 分帧 JSON+b64 上行，TTS `tts_audio` 经 WebAudio playHead 精确排队播放；VAD 判停与 barge-in 打断判定在主类（能量阈值 vadSpeechRms/vadSilenceRms/vadSilenceMs），重连梯 [0,1,2,4,8]s×5 + `session_id` 粘性 + 麦克风自动重建；`onEvent(type,payload)` 事件：ready/state/asr_partial/asr_final/thinking/assistant_delta/turn_end/interrupted/**volume{rms}**/session_timeout/reconnecting/reconnect_failed/closed/error；`start()/startMic()/sendText()/interrupt()/reconnectNow()/stop()`。零外部依赖（不用 nexus-audio-recorder/nexus-tts），业务仓两单件按版本直引。
 
 #### js/nexus-subagent.js 子代理数据层（非组件）
 

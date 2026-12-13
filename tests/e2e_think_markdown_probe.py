@@ -103,7 +103,6 @@ async def run_theme(pw, port: str, theme: str) -> list[tuple[str, bool, str]]:
         "() => window.__E2E.phase === 'done2'",
     )
 
-    ok = all(r[1] for r in results) and not errors
     results.append((f"{theme}: 零 JS 错误", not errors, "; ".join(errors[:2])))
     await browser.close()
     return results

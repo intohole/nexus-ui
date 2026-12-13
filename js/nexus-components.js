@@ -83,7 +83,9 @@
         'nux-tool-call': 'NuxToolCall',
         'nux-timeline': 'NuxTimeline',
         'nux-undo-toast': 'NuxUndoToast',
-        'nux-voice-input': 'NuxVoiceInput'
+        'nux-voice-input': 'NuxVoiceInput',
+        'nux-voice-media': 'NuxVoiceMedia',
+        'nux-voice-realtime': 'NuxVoiceRealtime'
     };
 
     var HELPERS = {

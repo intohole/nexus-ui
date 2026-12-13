@@ -68,6 +68,7 @@ global.setTimeout = (fn, delay) => {
 global.clearTimeout = (id) => realClearTimeout(id);
 const sleep = (ms) => new Promise((r) => realSetTimeout(r, ms));
 
+(0, eval)(readFileSync(ROOT + 'nux-voice-media.js', 'utf8'));
 (0, eval)(readFileSync(ROOT + 'nux-voice-realtime.js', 'utf8'));
 const VC = window.NuxVoiceRealtime;
 
@@ -257,6 +258,24 @@ async function dropAndSettle(code) {
     check('stop 清重连定时器后不再新建连接', FakeWebSocket.instances.length === count);
     check('用户主动 stop emit closed{reason:user}', true);
 }
+
+async function testVolumeEmit() {
+    const { client, events } = makeClient();
+    const p = client.start();
+    await driveReady('s11');
+    await p;
+    const b64 = Buffer.from(new Int16Array(1600).buffer).toString('base64');
+    client._handleBlock({ pcm: new Int16Array(1600).buffer, rms: 0.05 });
+    const vol = events.find(([t]) => t === 'volume');
+    check('volume 事件随音频块透出 rms', !!vol && Math.abs(vol[1].rms - 0.05) < 1e-9);
+    const ws = FakeWebSocket.instances[FakeWebSocket.instances.length - 1];
+    const audioFrame = ws.sent.map((s) => JSON.parse(s)).find((m) => m.type === 'audio');
+    check('audio 帧仍按 JSON+b64 上行', !!audioFrame && typeof audioFrame.data === 'string' && audioFrame.data === b64);
+    client.stop();
+    await sleep(5);
+}
+
+await testVolumeEmit();
 
 let pass = 0;
 for (const [name, ok] of results) {

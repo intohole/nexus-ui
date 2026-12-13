@@ -16,10 +16,6 @@
       "reason": "真越线 401 行：拆刀挂 frontend backlog（S288 登记）",
       "trigger": "overlay 域业务轮"
     },
-    "js/components/nux-voice-realtime.js": {
-      "reason": "真越线 417 行：拆刀挂 frontend backlog（S288 登记）",
-      "trigger": "voice 域业务轮"
-    },
     "js/components/nux-app-switcher.js": {
       "reason": "真越线 405 行：拆刀挂 frontend backlog（S288 登记）",
       "trigger": "switcher 域业务轮"

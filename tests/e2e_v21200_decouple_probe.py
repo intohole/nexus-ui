@@ -47,7 +47,6 @@ async def check_about(pw, port: str) -> list[tuple[str, bool, str]]:
         if not ok:
             empty_keys.append(f"{key}(name={name!r},slogan={slogan!r},feats={feats},accent={accent!r})")
         if key == "truemirror":
-            story_n = await page.locator(".nux-about-story p").count()
             results.append(("about: truemirror 独立 promises 集（AI 生成说明条目在席）",
                             (await page.locator(".nux-about-promise .nux-about-card").count()) == 4, f"promise_cards=4"))
             await page.screenshot(path=str(OUT / "about_truemirror.png"), full_page=False)

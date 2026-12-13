@@ -1,6 +1,6 @@
 {
- "version": "2.123.1",
- "registryCount": 82,
+ "version": "2.124.0",
+ "registryCount": 84,
  "components": [
   {
    "tag": "nux-about-page",
@@ -1678,6 +1678,26 @@
     "mount"
    ],
    "hasTemplate": true
+  },
+  {
+   "tag": "nux-voice-media",
+   "global": "NuxVoiceMedia",
+   "file": "js/components/nux-voice-media.js",
+   "kind": "core",
+   "props": {},
+   "emits": [],
+   "statics": [],
+   "hasTemplate": false
+  },
+  {
+   "tag": "nux-voice-realtime",
+   "global": "NuxVoiceRealtime",
+   "file": "js/components/nux-voice-realtime.js",
+   "kind": "core",
+   "props": {},
+   "emits": [],
+   "statics": [],
+   "hasTemplate": false
   }
  ],
  "tools": [
