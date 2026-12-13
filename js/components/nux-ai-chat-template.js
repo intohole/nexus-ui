@@ -40,7 +40,7 @@
                                 <div v-if="m.attachments && m.attachments.length" class="nx-ai-chat-atts">
                                     <a v-for="a in m.attachments" :key="a.id" class="nx-ai-chat-att"
                                         :class="'is-' + (a.status || 'done')"
-                                        :href="a.url || (a.preview) || null" target="_blank" rel="noopener"
+                                        :href="safeUrl(a.url || a.preview || '')" target="_blank" rel="noopener"
                                         :title="a.name">
                                         <img v-if="a.type && a.type.indexOf('image/') === 0 && (a.preview || a.url)" class="nx-ai-chat-att-thumb" :src="a.preview || a.url" alt="">
                                         <svg v-else class="nx-ai-chat-att-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
@@ -110,7 +110,7 @@
                                     <nux-citations v-if="isCitedRefs(m.references)" :items="m.references" title="引用来源"></nux-citations>
                                     <template v-else>
                                         <p class="nx-ai-chat-ref-title">引用来源</p>
-                                        <a v-for="(r, ri) in m.references" :key="'r' + ri" class="nx-ai-chat-ref-item" :href="typeof r === 'string' ? r : (r.url || r.link || '#')" target="_blank" rel="noopener">{{ typeof r === 'string' ? r : (r.title || r.url || r.link || '#') }}</a>
+                                        <a v-for="(r, ri) in m.references" :key="'r' + ri" class="nx-ai-chat-ref-item" :href="safeUrl(typeof r === 'string' ? r : (r.url || r.link || '')) || '#'" target="_blank" rel="noopener">{{ typeof r === 'string' ? r : (r.title || r.url || r.link || '#') }}</a>
                                     </template>
                                 </div>
                                 <div v-if="m.credibility" class="nx-ai-chat-credibility">

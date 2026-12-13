@@ -215,6 +215,19 @@ const flush = () => new Promise((r) => setImmediate(r));
 {
     const env = makeEnv();
     const a = H.createActions(env);
+    env.list.push({ id: 'u1', role: 'user', content: '第一问' }, { id: 'a1', role: 'assistant', content: '半截输出', streaming: false, error: true });
+    env.isError.value = true;
+    env.errorMsg.value = 'x';
+    env.props.sendHandler = async () => {};
+    a.retry(env.list[1]);
+    check('retry: 传 assistant 错误消息归一为末轮用户提问重发', env.list.length === 3
+        && env.list[2].streaming === true && env.list[1].content === '第一问'
+        && env.events.some((e) => e[0] === 'retry' && e[1].content === '第一问')
+        && !env.events.some((e) => e[0] === 'retry' && e[1].content === '半截输出'));
+}
+{
+    const env = makeEnv();
+    const a = H.createActions(env);
     env.list.push({ id: 'u1', role: 'user', content: '唯一一条' });
     a.retry();
     check('retry: 无可重试目标 no-op', env.list.length === 1 && !env.isStreaming.value);

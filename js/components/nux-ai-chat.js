@@ -276,6 +276,7 @@
 
             const metaChips = H.metaChips;
             const errorKind = H.errorKind;
+            const safeUrl = H.safeUrl;
 
             function copyMessageError(msg) {
                 const text = (msg && msg.errorMsg) || errorMsg.value || '生成失败';
@@ -382,7 +383,7 @@
                 onDragOver, onDragLeave, onDrop, onPaste, speakMessage, onInterruptAction,
                 onScroll, composerEl,
                 clickQuickReply, smartScroll, onWidgetAction, onVoiceResult,
-                earlierLoading, loadEarlier, errorKind,
+                earlierLoading, loadEarlier, errorKind, safeUrl,
                 hasPendingInterrupt: actions.hasPendingInterrupt
             };
         },

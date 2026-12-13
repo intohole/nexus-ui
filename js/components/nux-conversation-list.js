@@ -72,36 +72,44 @@
                     String(c.title || '').toLowerCase().indexOf(kw) >= 0);
             });
 
+            let listSeq = 0;
+
             async function load() {
                 if (isStatic.value) { list.value = props.staticItems.slice(); total.value = props.staticItems.length; return; }
                 if (!api) return;
+                const seq = ++listSeq;
                 loading.value = true;
                 error.value = '';
                 try {
                     const res = await api.get(props.conversationUrl, { page: 1, page_size: props.pageSize });
+                    if (seq !== listSeq) return;
                     const items = props.listAdapter(res);
                     list.value = items;
                     total.value = pickTotal(res, items);
                 } catch (e) {
+                    if (seq !== listSeq) return;
                     error.value = e && e.message ? e.message : '会话列表加载失败';
                     ctx.emit('error', e);
                 } finally {
-                    loading.value = false;
+                    if (seq === listSeq) loading.value = false;
                 }
             }
 
             async function search(q) {
                 if (!api || !q) { list.value = []; await load(); return; }
+                const seq = ++listSeq;
                 searching.value = true;
                 error.value = '';
                 try {
                     const res = await api.get(`${props.conversationUrl}/search`, { q, limit: props.pageSize });
+                    if (seq !== listSeq) return;
                     list.value = props.listAdapter(res);
                 } catch (e) {
+                    if (seq !== listSeq) return;
                     error.value = e && e.message ? e.message : '搜索失败';
                     ctx.emit('error', e);
                 } finally {
-                    searching.value = false;
+                    if (seq === listSeq) searching.value = false;
                 }
             }
 

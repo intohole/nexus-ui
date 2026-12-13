@@ -22,6 +22,7 @@
         emits: ['navigate', 'toggle-collapsed', 'update:menuOpen'],
         setup(props, { emit }) {
             const { isMobile, mobileMenuOpen: _menuOpen, toggleMenu: _toggleMenu, closeMenu: _closeMenu } = useMobile();
+            const appNamespace = props.namespace || props.appName || 'gem';
             const collapseKey = () => appNamespace + ':collapsed';
             const loadCollapsed = () => { try { return localStorage.getItem(collapseKey()) === '1'; } catch (e) { return false; } };
             const collapsed = Vue.ref((props.collapsible && !isMobile.value) && loadCollapsed());
@@ -30,7 +31,6 @@
                 try { localStorage.setItem(collapseKey(), collapsed.value ? '1' : '0'); } catch (e) {}
                 emit('toggle-collapsed', collapsed.value);
             };
-            const appNamespace = props.namespace || props.appName || 'gem';
             Vue.watch(isMobile, (mobile) => {
                 if (mobile && collapsed.value) collapsed.value = false;
             });

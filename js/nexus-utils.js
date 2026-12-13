@@ -842,7 +842,7 @@
                 const payload = encodeURIComponent(JSON.stringify({ a: access, r: refresh, e: expires ? parseInt(expires) : null }));
                 const maxAge = preferSession() ? '' : ';Max-Age=' + (7 * 24 * 3600);
                 try {
-                    document.cookie = SSO_COOKIE + '=' + payload + ';Domain=' + domain + ';Path=/;SameSite=Lax' + maxAge;
+                    document.cookie = SSO_COOKIE + '=' + payload + ';Domain=' + domain + ';Path=/;SameSite=Lax;Secure' + maxAge;
                 } catch (e) {}
             };
             const clearBridge = () => {

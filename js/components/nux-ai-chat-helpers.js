@@ -45,6 +45,7 @@
             if (msg.thinkingMs) chips.push('思考 ' + msg.thinkingMs + 's');
             return chips;
         },
+        safeUrl: function (url) { return window.NexusUtils ? NexusUtils.safeUrl(url) : ''; },
         errorKind: function (msg) {
             const code = String((msg && msg.errorCode) || '');
             const status = Number((msg && msg.errorStatus) || (code.match(/^\d+$/) ? code : 0) || 0);
@@ -352,6 +353,7 @@
             }
 
             function retry(msg) {
+                if (msg && msg.role === 'assistant') msg = null;
                 const target = msg || (list.length >= 2 ? list[list.length - 2] : null);
                 if (!target) return;
                 if (list.length > 0) list.pop();
