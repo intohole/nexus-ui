@@ -561,6 +561,11 @@ a:hover { color: var(--app-accent-hover); }
 @keyframes nx-vt-out { to { opacity: 0; } }
 @keyframes nx-vt-in { from { opacity: 0; } }
 
+/* v2.122.0 同源跨文档导航转场使能（Chrome 126+/Safari 18.2+；Firefox/跨子域自动降级直跳） */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+}
+
 /* ===== nexus-themes.css ===== */
 /*
  * Nexus Design System — 应用特色色配置 v2.3

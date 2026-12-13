@@ -78,6 +78,10 @@ FILES: list[str] = [
     "core/nexus-app.js",
     "core/nexus-guard.js",
     "core/nexus-draft.js",
+    # switcher 哨兵须先于组件求值：置 __NUX_SWITCHER_BUNDLED 中和散件自挂，
+    # mount 决策（registry 反查+__MD+显式 config/off 豁免）移交哨兵（v2.122.0）。
+    "core/nexus-switcher-sentinel.js",
+    "components/nux-app-switcher.js",
 ]
 
 
