@@ -602,7 +602,6 @@
 
         return { acquire, release };
     };
-})();
 
     utils.onIntersect = function (el, onHit, opts) {
         opts = opts || {};
@@ -620,6 +619,7 @@
         io.observe(el);
         return io;
     };
+})();
 
 /* ===== utils/nexus-utils-auth.js ===== */
 /* nexus-utils auth —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */

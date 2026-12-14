@@ -183,7 +183,6 @@
 
         return { acquire, release };
     };
-})();
 
     utils.onIntersect = function (el, onHit, opts) {
         opts = opts || {};
@@ -201,3 +200,4 @@
         io.observe(el);
         return io;
     };
+})();
