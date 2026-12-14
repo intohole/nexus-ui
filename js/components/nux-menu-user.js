@@ -36,23 +36,12 @@
         return idx > 0 ? src.slice(0, idx) : '';
     })();
 
-    function loadScript(url) {
-        return new Promise(function (resolve, reject) {
-            var s = document.createElement('script');
-            s.src = url;
-            s.async = true;
-            s.onload = resolve;
-            s.onerror = function () { reject(new Error('fail:' + url)); };
-            document.head.appendChild(s);
-        });
-    }
-
     function ensureDeps() {
         if (!_base) return Promise.resolve();
         var chain = Promise.resolve();
         DEPS.forEach(function (dep) {
             if (window[dep.sentinel]) return;
-            chain = chain.then(function () { return loadScript(_base + '/' + dep.file); }).catch(function () {});
+            chain = chain.then(function () { return window.NexusUtils.loadScript(_base + '/' + dep.file); }).catch(function () {});
         });
         return chain;
     }

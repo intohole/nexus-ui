@@ -386,6 +386,27 @@
             }, { passive: true, capture: true });
         },
     });
+    utils.loadScript = function (src) {
+        return new Promise(function (resolve, reject) {
+            if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = function () { reject(new Error('load fail: ' + src)); };
+            document.head.appendChild(s);
+        });
+    };
+    utils.loadStylesheet = function (href) {
+        return new Promise(function (resolve) {
+            if (document.querySelector('link[href="' + href + '"]')) { resolve(); return; }
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = href;
+            link.onload = resolve;
+            link.onerror = resolve;
+            document.head.appendChild(link);
+        });
+    };
     utils.setViewportHeight();
     utils._resizeHandler = utils.debounce(utils.setViewportHeight, 100);
     window.addEventListener('resize', utils._resizeHandler);
@@ -2857,28 +2878,8 @@
     let libsLoaded = false;
     let libsLoading = null;
 
-    function loadScript(src) {
-        return new Promise((resolve, reject) => {
-            if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
-            const script = document.createElement('script');
-            script.src = src;
-            script.onload = resolve;
-            script.onerror = () => reject(new Error(`load fail: ${src}`));
-            document.head.appendChild(script);
-        });
-    }
-
-    function loadStylesheet(href) {
-        return new Promise((resolve) => {
-            if (document.querySelector(`link[href="${href}"]`)) { resolve(); return; }
-            const link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = href;
-            link.onload = resolve;
-            link.onerror = resolve;
-            document.head.appendChild(link);
-        });
-    }
+    const loadScript = (src) => window.NexusUtils.loadScript(src);
+    const loadStylesheet = (href) => window.NexusUtils.loadStylesheet(href);
 
     function hasGlobal(name) { return typeof window[name] !== 'undefined'; }
 
@@ -3102,6 +3103,7 @@
                 tag.className = 'nx-md-lang';
                 tag.textContent = lang;
                 pre.appendChild(tag);
+                pre.classList.add('has-lang');
             }
             const btn = document.createElement('button');
             btn.type = 'button';

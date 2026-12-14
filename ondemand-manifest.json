@@ -42,6 +42,7 @@
     "components/nux-tool-call.js",
     "components/nux-voice-input.js",
     "nexus-ai-chat-core.js",
+    "nexus-chat.js",
     "nexus-markdown.js",
     "nexus-tts.js"
    ]
@@ -99,7 +100,7 @@
    },
    "soft": [
     "components/nux-camera-recognize-template.js",
-    "nexus-api.js",
+    "nexus-api-bundle.js",
     "nexus-camera-helpers.js"
    ]
   },
@@ -134,7 +135,7 @@
     ]
    },
    "soft": [
-    "nexus-api.js"
+    "nexus-api-bundle.js"
    ]
   },
   "components/nux-copy-button.js": {
@@ -189,11 +190,11 @@
     "user-center-sdk.js": [
      "UserCenterSDK"
     ],
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "nexus-components.js": [
      "NexusComponents"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": [
@@ -241,11 +242,11 @@
   },
   "components/nux-notification-bell.js": {
    "hard": {
+    "nexus-api-bundle.js": [
+     "NexusApi"
+    ],
     "nexus-utils.js": [
      "NexusUtils"
-    ],
-    "nexus-api.js": [
-     "NexusApi"
     ]
    },
    "soft": [
@@ -262,36 +263,36 @@
   },
   "components/nux-notification-mute.js": {
    "hard": {
-    "components/nux-notification-panel.js": [
-     "NuxNotificationPanel"
-    ],
     "nexus-utils.js": [
      "NexusUtils"
+    ],
+    "components/nux-notification-panel.js": [
+     "NuxNotificationPanel"
     ]
    },
    "soft": []
   },
   "components/nux-notification-panel.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
+    "nexus-api-bundle.js": [
+     "NexusApi"
     ],
     "components/nux-notification-digest.js": [
      "NuxNotificationDigest"
     ],
-    "nexus-api.js": [
-     "NexusApi"
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
   },
   "components/nux-notification-webpush.js": {
    "hard": {
-    "components/nux-notification-panel.js": [
-     "NuxNotificationPanel"
-    ],
     "nexus-utils.js": [
      "NexusUtils"
+    ],
+    "components/nux-notification-panel.js": [
+     "NuxNotificationPanel"
     ]
    },
    "soft": []
@@ -378,7 +379,7 @@
     ]
    },
    "soft": [
-    "nexus-api.js"
+    "nexus-api-bundle.js"
    ]
   },
   "components/nux-webpush-invite.js": {
@@ -386,7 +387,7 @@
     "nexus-utils.js": [
      "NexusUtils"
     ],
-    "nexus-api.js": [
+    "nexus-api-bundle.js": [
      "NexusApi"
     ]
    },
@@ -405,7 +406,7 @@
    "soft": [
     "core/nexus-app.js",
     "core/nexus-error-text.js",
-    "nexus-api-error.js"
+    "nexus-api-bundle.js"
    ]
   },
   "core/nexus-switcher-sentinel.js": {
@@ -429,6 +430,12 @@
     "nexus-markdown.js"
    ]
   },
+  "nexus-api-bundle.js": {
+   "hard": {},
+   "soft": [
+    "nexus-utils.js"
+   ]
+  },
   "nexus-api-error.js": {
    "hard": {},
    "soft": [
@@ -437,12 +444,12 @@
   },
   "nexus-api-factory.js": {
    "hard": {
-    "nexus-api.js": [
+    "nexus-api-bundle.js": [
      "NexusApi"
     ]
    },
    "soft": [
-    "nexus-api-error.js"
+    "nexus-api-bundle.js"
    ]
   },
   "nexus-api-helpers.js": {
@@ -450,20 +457,18 @@
     "nexus-utils.js": [
      "NexusUtils"
     ],
-    "nexus-stream.js": [
+    "nexus-api-bundle.js": [
      "NexusStream"
     ]
    },
    "soft": [
-    "nexus-api-error.js",
-    "nexus-api.js"
+    "nexus-api-bundle.js"
    ]
   },
   "nexus-api.js": {
    "hard": {},
    "soft": [
-    "nexus-api-error.js",
-    "nexus-api-helpers.js",
+    "nexus-api-bundle.js",
     "nexus-utils.js"
    ]
   },
@@ -477,12 +482,12 @@
   },
   "nexus-chat.js": {
    "hard": {
-    "nexus-stream.js": [
+    "nexus-api-bundle.js": [
      "NexusStream"
     ]
    },
    "soft": [
-    "nexus-api.js",
+    "nexus-api-bundle.js",
     "nexus-dialect.js",
     "nexus-markdown.js"
    ]
@@ -578,6 +583,8 @@
     "components/nux-tool-call.js",
     "components/nux-undo-toast.js",
     "components/nux-voice-input.js",
+    "components/nux-voice-media.js",
+    "components/nux-voice-realtime.js",
     "nexus-ai-chat-core.js",
     "nexus-camera-helpers.js"
    ]
@@ -652,11 +659,11 @@
   },
   "nexus-structured.js": {
    "hard": {
+    "nexus-api-bundle.js": [
+     "NexusStream"
+    ],
     "nexus-utils.js": [
      "NexusUtils"
-    ],
-    "nexus-stream.js": [
-     "NexusStream"
     ]
    },
    "soft": [
@@ -666,7 +673,7 @@
   "nexus-tts.js": {
    "hard": {},
    "soft": [
-    "nexus-api.js"
+    "nexus-api-bundle.js"
    ]
   },
   "user-center-sdk.js": {

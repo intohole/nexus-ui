@@ -391,6 +391,27 @@
             }, { passive: true, capture: true });
         },
     });
+    utils.loadScript = function (src) {
+        return new Promise(function (resolve, reject) {
+            if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = function () { reject(new Error('load fail: ' + src)); };
+            document.head.appendChild(s);
+        });
+    };
+    utils.loadStylesheet = function (href) {
+        return new Promise(function (resolve) {
+            if (document.querySelector('link[href="' + href + '"]')) { resolve(); return; }
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = href;
+            link.onload = resolve;
+            link.onerror = resolve;
+            document.head.appendChild(link);
+        });
+    };
     utils.setViewportHeight();
     utils._resizeHandler = utils.debounce(utils.setViewportHeight, 100);
     window.addEventListener('resize', utils._resizeHandler);

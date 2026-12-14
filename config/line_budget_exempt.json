@@ -19,6 +19,9 @@
     "js/components/nux-app-switcher.js": {
       "reason": "真越线 405 行：拆刀挂 frontend backlog（S288 登记）",
       "trigger": "switcher 域业务轮"
+    },
+    "js/nexus-api-bundle.js": {
+      "reason": "五源模块聚合产物假阳性（build_all BUNDLE_PARTS 拼接：error/stream/helpers/api/factory，轻壳单引产物）"
     }
   }
 }

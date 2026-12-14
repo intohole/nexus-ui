@@ -1,5 +1,5 @@
 {
- "version": "2.125.0",
+ "version": "2.126.0",
  "registryCount": 84,
  "components": [
   {
@@ -1729,6 +1729,14 @@
      "toolOf",
      "tools",
      "types"
+    ]
+   }
+  },
+  {
+   "file": "js/nexus-api-bundle.js",
+   "exports": {
+    "NexusApi": [
+     "create"
     ]
    }
   },
