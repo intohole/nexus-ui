@@ -231,6 +231,66 @@ struct = { kind: 'kv', pairs: [{ k: '作品状态', v: '连载中' }] }
         methods: { onAction(key) { window.showToast('执行操作：' + key, 'info'); } }
       },
       {
+        id: 'swipe-undo',
+        tag: 'nux-swipe-actions',
+        title: '滑删 + 撤销兜底',
+        desc: '破坏性动作的安全节奏：左滑删除立即生效不打断流，撤销条 6 秒内可一键找回（iOS 邮件 / Gmail 同款）；滑删本身可恢复时无需确认弹窗',
+        tpl: `
+<div class="demo-col" style="max-width: 420px; border: 1px solid var(--nx-border); border-radius: 12px; overflow: hidden">
+  <nux-swipe-actions v-for="t in tasks" :key="t.id"
+    :right-actions="[{ key: 'delete', label: '删除', tone: 'danger' }]" @action="onSwipe(t)">
+    <div style="padding: 14px 16px; background: var(--nx-bg-card); border-bottom: 1px solid var(--nx-border)">
+      <div style="font-size: 14px; font-weight: 600">{{ t.title }}</div>
+      <div class="demo-note" style="margin: 2px 0 0">左滑删除 · 底部撤销条 6 秒内可找回</div>
+    </div>
+  </nux-swipe-actions>
+  <div v-if="!tasks.length" style="padding: 20px; text-align: center; color: var(--nx-text-muted); font-size: 13px">都删光了——点撤销条找回，或刷新页面重来</div>
+</div>
+<nux-undo-toast :text="undoText" @undo="undoDelete" @dismiss="undoText = ''"></nux-undo-toast>`,
+        code: `<nux-swipe-actions :right-actions="[{ key: 'delete', label: '删除', tone: 'danger' }]"
+  @action="onSwipe(item)">
+  <div class="cell">{{ item.title }}</div>
+</nux-swipe-actions>
+
+<nux-undo-toast :text="undoText" @undo="undoDelete" @dismiss="undoText = ''"></nux-undo-toast>
+
+// 删除：立即生效 + 记住被删项与位置 + 弹撤销条（后端可恢复时无需确认弹窗）
+onSwipe(item) {
+  this.lastDeleted = { item, index: this.tasks.indexOf(item) };
+  this.tasks = this.tasks.filter(t => t.id !== item.id);
+  this.undoText = '已删除「' + item.title + '」';
+},
+// 撤销：插回原位
+undoDelete() {
+  const d = this.lastDeleted;
+  if (d) this.tasks.splice(Math.min(d.index, this.tasks.length), 0, d.item);
+  this.undoText = '';
+}`,
+        data() {
+          return {
+            tasks: [
+              { id: 1, title: '周报草稿' },
+              { id: 2, title: '访谈纪要' },
+              { id: 3, title: '产品路标' }
+            ],
+            undoText: '',
+            lastDeleted: null
+          };
+        },
+        methods: {
+          onSwipe(item) {
+            this.lastDeleted = { item, index: this.tasks.indexOf(item) };
+            this.tasks = this.tasks.filter(t => t.id !== item.id);
+            this.undoText = '已删除「' + item.title + '」';
+          },
+          undoDelete() {
+            const d = this.lastDeleted;
+            if (d) this.tasks.splice(Math.min(d.index, this.tasks.length), 0, d.item);
+            this.undoText = '';
+          }
+        }
+      },
+      {
         id: 'tag',
         tag: 'nux-tag',
         title: '状态标签',

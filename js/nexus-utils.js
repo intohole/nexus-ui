@@ -609,6 +609,23 @@
     };
 })();
 
+    utils.onIntersect = function (el, onHit, opts) {
+        opts = opts || {};
+        if (!el) return null;
+        if (!('IntersectionObserver' in window)) {
+            onHit(el);
+            return null;
+        }
+        var io = new IntersectionObserver(function (entries) {
+            if (entries.some(function (e) { return e.isIntersecting; })) {
+                io.disconnect();
+                onHit(el, entries);
+            }
+        }, { rootMargin: opts.rootMargin || '200px' });
+        io.observe(el);
+        return io;
+    };
+
 /* ===== utils/nexus-utils-auth.js ===== */
 /* nexus-utils auth —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {

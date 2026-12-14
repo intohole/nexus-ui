@@ -275,7 +275,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-copy-button | NuxCopyButton | core | text, getText, label, variant | — |
 | nux-descriptions | NuxDescriptions | core | items, columns, title | — |
 | nux-diff-review | NuxDiffReview | core | files, title, approvable, collapsible, state, disabled | decide |
-| nux-drawer | NuxDrawer | core | modelValue, side, label, escClose, closeOnOverlay | update:modelValue |
+| nux-drawer | NuxDrawer | core | modelValue, side, label, escClose, closeOnOverlay, keepMounted | update:modelValue |
 | nux-empty-state | NuxEmptyState | core | icon, title, description, hint, primaryText, secondaryText, primaryLoading | primary, secondary |
 | nux-error-state | NuxErrorState | core | icon, title, message, code, retryText | retry |
 | nux-file-upload | NuxFileUpload | core | modelValue, multiple, accept, maxSizeMb, maxCount, disabled, label, hint, compress, dragText | update:modelValue, change, remove, error |

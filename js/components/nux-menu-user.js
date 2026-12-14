@@ -228,6 +228,7 @@
             '</button>' +
             '<div v-if="panel" class="nux-menu-user-panel">' +
             '<div class="nux-menu-user-name">{{ displayName || labelText || \'用户中心\' }}</div>' +
+            '<slot name="items"></slot>' +
             '<button type="button" class="nux-menu-user-logout" @click="goLogout">退出登录</button>' +
             '</div>' +
             '</template>' +

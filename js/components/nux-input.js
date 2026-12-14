@@ -2,6 +2,7 @@
     let fieldUid = 0;
     const NuxInput = {
         name: 'NuxInput',
+        inheritAttrs: false,
         props: {
             modelValue: { type: [String, Number], default: '' },
             type: { type: String, default: 'text' },
@@ -65,6 +66,7 @@
                         :maxlength="maxlength || null"
                         :aria-invalid="error ? 'true' : undefined"
                         :aria-describedby="describedBy"
+                        v-bind="$attrs"
                         @input="onInput"
                         @keydown="onKeydown"
                         @blur="onBlur"

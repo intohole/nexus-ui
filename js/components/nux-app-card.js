@@ -110,6 +110,7 @@
                     <p class="nux-app-card-desc">{{ desc }}</p>
                 </div>
                 <span class="nux-app-card-enter">打开 <i class="fa fa-arrow-right"></i></span>
+                <slot name="footer"></slot>
             </div>
         `
     };

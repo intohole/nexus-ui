@@ -19,7 +19,8 @@
             width: { type: String, default: '280px' },
             label: { type: String, default: '' },
             escClose: { type: Boolean, default: true },
-            closeOnOverlay: { type: Boolean, default: true }
+            closeOnOverlay: { type: Boolean, default: true },
+            keepMounted: { type: Boolean, default: false }
         },
         emits: ['update:modelValue'],
         setup(props, { emit }) {
@@ -54,7 +55,7 @@
                     <div v-if="modelValue" class="nx-drawer-overlay" :class="{'open': modelValue}" @click="onOverlayClick"></div>
                 </transition>
                 <transition :name="side === 'right' ? 'nux-drawer-right' : side === 'bottom' ? 'nux-drawer-bottom' : 'nux-drawer-left'">
-                    <div v-if="modelValue" ref="refs"
+                    <div v-if="modelValue || keepMounted" v-show="modelValue" ref="refs"
                          role="dialog" aria-modal="true" :aria-label="label || undefined"
                          :class="['nx-drawer', side === 'right' ? 'nx-drawer-right' : side === 'bottom' ? 'nx-drawer-bottom' : '']"
                          :style="side === 'bottom'

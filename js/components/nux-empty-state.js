@@ -19,7 +19,7 @@
                 <h3>{{ title }}</h3>
                 <p v-if="description">{{ description }}</p>
                 <div v-if="hint" class="nx-empty-hint">{{ hint }}</div>
-                <div v-if="primaryText || secondaryText" class="nx-empty-actions">
+                <div v-if="primaryText || secondaryText || $slots.default" class="nx-empty-actions">
                     <button v-if="primaryText" class="nux-btn nux-btn--primary"
                             :disabled="primaryLoading" @click="$emit('primary')">
                         <span v-if="primaryLoading" class="nx-spinner" style="width:14px;height:14px;margin-right:6px;"></span>
@@ -28,6 +28,7 @@
                     <button v-if="secondaryText" class="nux-btn nux-btn--ghost" @click="$emit('secondary')">
                         {{ secondaryText }}
                     </button>
+                    <slot></slot>
                 </div>
             </div>
         `

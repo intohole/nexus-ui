@@ -1,5 +1,5 @@
 {
- "version": "2.126.0",
+ "version": "2.127.0",
  "registryCount": 84,
  "components": [
   {
@@ -606,7 +606,8 @@
     "side": "String",
     "label": "String",
     "escClose": "Boolean",
-    "closeOnOverlay": "Boolean"
+    "closeOnOverlay": "Boolean",
+    "keepMounted": "Boolean"
    },
    "emits": [
     "update:modelValue"

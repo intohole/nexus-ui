@@ -12,6 +12,11 @@
                 step: 0
             };
         },
+        watch: {
+            step: function(idx) {
+                this.$emit('step', idx, this.steps[idx] || null);
+            }
+        },
         computed: {
             current: function() {
                 return this.steps[this.step] || null;
