@@ -238,9 +238,13 @@
     }
     function normalizeToolStatusBridge(status) {
         if (window.NexusDialect) return NexusDialect.normalizeToolStatus(status);
+        // 五档 fail-soft 兜底（v2.125.0 补 approval/denied 两档，与 nux-tool-call 兜底词表对齐
+        // ——原三档时散引 nux-chat 未载 dialect 的链路把 approval 塌为 done，两链路分叉）
         const s = String(status || '').toLowerCase();
         if ({ running: 1, executing: 1, in_progress: 1, pending: 1 }[s]) return 'running';
         if ({ error: 1, failed: 1, failure: 1, cancelled: 1 }[s]) return 'error';
+        if ({ approval: 1, approval_requested: 1, 'approval-requested': 1, approval_required: 1, needs_approval: 1, waiting_approval: 1 }[s]) return 'approval';
+        if ({ denied: 1, rejected: 1, output_denied: 1, 'output-denied': 1 }[s]) return 'denied';
         return 'done';
     }
 

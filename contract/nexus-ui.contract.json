@@ -74,7 +74,6 @@
     "placeholder": "String",
     "disabled": "Boolean",
     "scrollThreshold": "Number",
-    "streaming": "Boolean",
     "hasMore": "Boolean"
    },
    "emits": [
@@ -95,7 +94,10 @@
     "edit-resend",
     "attachment-pick",
     "attachment-remove",
-    "interrupt-action"
+    "interrupt-action",
+    "load-earlier",
+    "rate-limited",
+    "feedback"
    ],
    "statics": [],
    "hasTemplate": true
@@ -984,7 +986,8 @@
     "hasTts": "Boolean",
     "streaming": "Boolean",
     "disabled": "Boolean",
-    "errorText": "String"
+    "errorText": "String",
+    "feedbackCategories": "Array"
    },
    "emits": [
     "edit",
@@ -1456,7 +1459,8 @@
     "items": "Array",
     "loading": "Boolean",
     "activeIndex": "Number",
-    "title": "String"
+    "title": "String",
+    "listId": "String"
    },
    "emits": [
     "pick",

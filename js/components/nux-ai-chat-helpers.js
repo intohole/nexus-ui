@@ -120,6 +120,7 @@
                 if (ok) emit('done', msg.content, msg);
                 else emit('error', errorMsg.value, msg);
                 emitMessages();
+                if (env.sendQueue) env.sendQueue.drain();
                 nextTick(() => {
                     if (msg.content && listEl.value) {
                         const els = listEl.value.querySelectorAll('.nx-ai-chat-msg');
@@ -249,7 +250,10 @@
 
                 if (inputCfg.rateLimit > 0) {
                     const now = Date.now();
-                    if (now - lastSendTime.value < inputCfg.rateLimit) return;
+                    if (now - lastSendTime.value < inputCfg.rateLimit) {
+                        if (env.onRateLimited) env.onRateLimited();
+                        return;
+                    }
                     lastSendTime.value = now;
                 }
 
@@ -269,31 +273,39 @@
                 await startTurn(text, { emitSend: true, attachments: atts });
             }
 
+            // 轮定位共用（retry/regenerate）：target assistant 前驱 user 提问；缺省时尾向上扫（retry 优先 error assistant）。
+            function _locateTurn(target, preferError) {
+                if (!target) {
+                    for (let i = list.length - 1; i >= 0; i--) {
+                        if (list[i].role !== 'assistant') continue;
+                        if (preferError && list[i].error) { target = list[i]; break; }
+                        if (!target) target = list[i];
+                    }
+                }
+                if (!target || target.role !== 'assistant') return null;
+                const idx = list.indexOf(target);
+                if (idx < 0) return null;
+                let userIdx = -1;
+                for (let i = idx - 1; i >= 0; i--) {
+                    if (list[i].role === 'user') { userIdx = i; break; }
+                }
+                if (userIdx < 0) return null;
+                const text = String(list[userIdx].content || '').trim();
+                if (!text) return null;
+                return { userMsg: list[userIdx], userIdx: userIdx, text: text };
+            }
+
             // 重新生成：从任一成功 assistant 消息截断后续并重发其前最近的用户提问。
             // 纯前端编排——用户消息保留在列表，不重复 push；消息变更经 emitMessages 灌出。
             function regenerate(msg) {
                 if (!feat.chatActions || feat.regenerate === 'off' || isStreaming.value || props.disabled) return;
                 if (hasPendingInterrupt()) return;
-                let target = msg;
-                if (!target) {
-                    for (let i = list.length - 1; i >= 0; i--) {
-                        if (list[i].role === 'assistant') { target = list[i]; break; }
-                    }
-                }
-                if (!target || target.role !== 'assistant') return;
-                const idx = list.indexOf(target);
-                if (idx < 0) return;
-                let userIdx = -1;
-                for (let i = idx - 1; i >= 0; i--) {
-                    if (list[i].role === 'user') { userIdx = i; break; }
-                }
-                if (userIdx < 0) return;
-                const text = String(list[userIdx].content || '').trim();
-                if (!text) return;
-                list.splice(userIdx + 1);
+                const loc = _locateTurn(msg || null, false);
+                if (!loc) return;
+                list.splice(loc.userIdx + 1);
                 emitMessages();
-                emit('regenerate', text);
-                startTurn(text, {});
+                emit('regenerate', loc.text);
+                startTurn(loc.text, {});
             }
 
             // 编辑重发：改写既有用户消息并截断其后，以新文案重发该轮。
@@ -312,7 +324,8 @@
                 startTurn(text, {});
             }
 
-            function stop() {
+            // silent=true：静默收口（clear/setMessages 场景）——抑制 stop/stream-end/done 三发事件防幻影终态。
+            function stop(silent) {
                 if (!isStreaming.value) return;
                 stopped = true;
                 if (stopper) stopper.stop();
@@ -320,8 +333,8 @@
                 else if (controller) { try { controller.stop(); } catch (e) {} }
                 isStreaming.value = false;
                 stopElapsed();
-                emit('stop');
-                emit('stream-end', true);
+                if (!silent) emit('stop');
+                if (!silent) emit('stream-end', true);
                 const last = list[list.length - 1];
                 if (last && last.streaming) {
                     last.streaming = false;
@@ -338,7 +351,7 @@
                     } else if (!last.content) {
                         last.content = '（已停止生成）';
                     }
-                    emit('done', last.content, last);
+                    if (!silent) emit('done', last.content, last);
                 }
                 /* 平台路径本地即时收口：释放 stopping（服务端收尾型宿主才走 waitSettled） */
                 if (stopper) stopper.finish();
@@ -352,21 +365,20 @@
                 });
             }
 
+            // 重试：重发目标轮前驱 user 提问（regenerate 同构不重复气泡；修复盲取 list[-2]/pop 错删）。
             function retry(msg) {
                 if (msg && msg.role === 'assistant') msg = null;
-                const target = msg || (list.length >= 2 ? list[list.length - 2] : null);
-                if (!target) return;
-                if (list.length > 0) list.pop();
-                if (isError.value) {
-                    isError.value = false;
-                    errorMsg.value = '';
-                }
-                emit('retry', target);
-                send(target.content);
+                if (isStreaming.value || props.disabled || hasPendingInterrupt()) return;
+                const loc = _locateTurn(msg || null, true);
+                if (!loc) return;
+                list.splice(loc.userIdx + 1);
+                if (isError.value) { isError.value = false; errorMsg.value = ''; }
+                emit('retry', loc.userMsg);
+                startTurn(loc.text, {});
             }
 
             function clear() {
-                stop();
+                stop(true);
                 list.splice(0, list.length);
                 isError.value = false;
                 errorMsg.value = '';

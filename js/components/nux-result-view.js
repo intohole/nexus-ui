@@ -15,6 +15,7 @@
             '.nrv-kv-val { color: var(--nx-text-body,#334155); word-break: break-word; }',
             '.nrv-editable .nrv-table td[data-edit], .nrv-editable .nrv-kv-val[data-edit] { cursor: text; }',
             '.nrv-editable .nrv-table td[data-edit]:hover, .nrv-editable .nrv-kv-val[data-edit]:hover { outline: 1px dashed var(--app-accent,#0f766e); outline-offset: -2px; }',
+            '.nrv-editable .nrv-table td[data-edit]:focus-visible, .nrv-editable .nrv-kv-val[data-edit]:focus-visible { outline: 2px solid var(--app-accent,#0f766e); outline-offset: -2px; }',
             '.nrv-edit-input { width: 100%; font: inherit; font-size: 11px; padding: 2px 4px; border: 1px solid var(--app-accent,#0f766e); border-radius: 4px; background: var(--nx-bg-surface,#fff); color: var(--nx-text-body,#334155); box-sizing: border-box; }',
             '.nrv-instruct-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }',
             '.nrv-instruct-anchor { font-size: 10px; padding: 2px 8px; background: rgba(var(--app-accent-rgb,15,118,110),.1); color: var(--app-accent,#0f766e); border-radius: 999px; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
@@ -115,7 +116,7 @@
                                         <input class="nrv-edit-input" v-model="editValue"
                                                @keydown.enter.prevent="commitEdit" @keydown.esc="cancelEdit" @blur="commitEdit" />
                                     </td>
-                                    <td v-else :data-edit="canEdit ? '1' : null" @click="cellClick('table', ri, c)">{{ r[c] }}</td>
+                                    <td v-else :data-edit="canEdit ? '1' : null" :tabindex="canEdit ? 0 : null" @keydown.enter.prevent="cellClick('table', ri, c)" @click="cellClick('table', ri, c)">{{ r[c] }}</td>
                                 </template>
                             </tr>
                         </tbody>
@@ -128,7 +129,7 @@
                             <input class="nrv-edit-input" v-model="editValue"
                                    @keydown.enter.prevent="commitEdit" @keydown.esc="cancelEdit" @blur="commitEdit" />
                         </span>
-                        <span v-else class="nrv-kv-val" :data-edit="canEdit ? '1' : null" @click="cellClick('kv', pi, p.k)">{{ p.v }}</span>
+                        <span v-else class="nrv-kv-val" :data-edit="canEdit ? '1' : null" :tabindex="canEdit ? 0 : null" @keydown.enter.prevent="cellClick('kv', pi, p.k)" @click="cellClick('kv', pi, p.k)">{{ p.v }}</span>
                     </div>
                 </div>
                 <div v-if="instruct" class="nrv-instruct-wrap">

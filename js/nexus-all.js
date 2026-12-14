@@ -3681,9 +3681,13 @@
     }
     function normalizeToolStatusBridge(status) {
         if (window.NexusDialect) return NexusDialect.normalizeToolStatus(status);
+        // 五档 fail-soft 兜底（v2.125.0 补 approval/denied 两档，与 nux-tool-call 兜底词表对齐
+        // ——原三档时散引 nux-chat 未载 dialect 的链路把 approval 塌为 done，两链路分叉）
         const s = String(status || '').toLowerCase();
         if ({ running: 1, executing: 1, in_progress: 1, pending: 1 }[s]) return 'running';
         if ({ error: 1, failed: 1, failure: 1, cancelled: 1 }[s]) return 'error';
+        if ({ approval: 1, approval_requested: 1, 'approval-requested': 1, approval_required: 1, needs_approval: 1, waiting_approval: 1 }[s]) return 'approval';
+        if ({ denied: 1, rejected: 1, output_denied: 1, 'output-denied': 1 }[s]) return 'denied';
         return 'done';
     }
 
@@ -4354,6 +4358,8 @@
             rateLimit: 0,
             checkComposing: true,
             maxRows: 6,
+            waitingLabel: '',
+            thinkingLabel: '',
             voiceUrl: '',
             voiceMaxSeconds: 60,
             attachmentAccept: '',
@@ -4482,6 +4488,65 @@
                 });
             }
             return { refreshStream: refreshStream, refreshThink: refreshThink, stopStreamers: stopStreamers };
+        },
+
+        /* ---------- 发送队列工厂（v2.125.0 自 nux-ai-chat.js 下沉，Vue-free 直测面） ----------
+         * 业界对标（Vercel AI Elements Queue）：busy 时输入入队、流收口后逐条自动发送、
+         * 逐条可移除。env: { items: 数组（组件传 reactive 空数组）, canDrain(): boolean,
+         * send(text): 真实发送路径（走 helpers.send，不绕 HITL 冻结） } */
+        createSendQueue: function (env) {
+            const items = env.items;
+            function enqueue(text) {
+                const max = (env.max || 3);
+                if (items.length >= max) return { ok: false, reason: 'full' };
+                items.push({ id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), text: text });
+                drain();
+                return { ok: true };
+            }
+            function remove(id) {
+                const idx = items.findIndex((q) => q.id === id);
+                if (idx >= 0) items.splice(idx, 1);
+            }
+            function drain() {
+                if (!items.length || !env.canDrain()) return;
+                const first = items.shift();
+                env.send(first.text);
+            }
+            return { enqueue: enqueue, remove: remove, drain: drain, items: items };
+        },
+
+        /* ---------- 发送队列分流（v2.125.0 自组件下沉，Vue-free 直测面）----------
+         * queue 开启且流式中（未冻结未禁用）→ 入队并按需清空 composer；返回 true=已分流。 */
+        queueSubmit: function (q, text, streaming, disabled, interrupted, input) {
+            if (!q) return false;
+            if (!(streaming && !disabled && !interrupted)) return false;
+            const r = q.enqueue(String(text || '').trim());
+            if (r.ok && input) input.value = '';
+            else if (!r.ok && window.showToast) showToast('排队已满，请稍后再发');
+            return true;
+        },
+
+        /* ---------- 长代码块折叠（v2.125.0，对标 AI Chat UI 界面整洁范式）----------
+         * pre 超高时注入折叠态+展开钮；幂等旗防重复注入（postProcess 链每 settle 触发）。 */
+        foldCodeBlocks: function (root, max) {
+            if (!root || !root.querySelectorAll) return;
+            const lim = max || 320;
+            root.querySelectorAll('pre').forEach((pre) => {
+                if (pre._nxFold !== undefined) return;
+                pre._nxFold = true;
+                if (pre.scrollHeight <= lim) return;
+                pre.classList.add('is-folded');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'nx-md-pre-fold-btn';
+                btn.textContent = '展开';
+                btn.setAttribute('aria-label', '展开代码块');
+                btn.addEventListener('click', () => {
+                    const fold = pre.classList.toggle('is-folded');
+                    btn.textContent = fold ? '展开' : '收起';
+                });
+                pre.appendChild(btn);
+            });
         },
 
         /* ---------- 编辑重发状态机工厂（自 nux-ai-chat.js 下沉） ----------
@@ -8729,6 +8794,7 @@ try {
             '.nrv-kv-val { color: var(--nx-text-body,#334155); word-break: break-word; }',
             '.nrv-editable .nrv-table td[data-edit], .nrv-editable .nrv-kv-val[data-edit] { cursor: text; }',
             '.nrv-editable .nrv-table td[data-edit]:hover, .nrv-editable .nrv-kv-val[data-edit]:hover { outline: 1px dashed var(--app-accent,#0f766e); outline-offset: -2px; }',
+            '.nrv-editable .nrv-table td[data-edit]:focus-visible, .nrv-editable .nrv-kv-val[data-edit]:focus-visible { outline: 2px solid var(--app-accent,#0f766e); outline-offset: -2px; }',
             '.nrv-edit-input { width: 100%; font: inherit; font-size: 11px; padding: 2px 4px; border: 1px solid var(--app-accent,#0f766e); border-radius: 4px; background: var(--nx-bg-surface,#fff); color: var(--nx-text-body,#334155); box-sizing: border-box; }',
             '.nrv-instruct-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }',
             '.nrv-instruct-anchor { font-size: 10px; padding: 2px 8px; background: rgba(var(--app-accent-rgb,15,118,110),.1); color: var(--app-accent,#0f766e); border-radius: 999px; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
@@ -8829,7 +8895,7 @@ try {
                                         <input class="nrv-edit-input" v-model="editValue"
                                                @keydown.enter.prevent="commitEdit" @keydown.esc="cancelEdit" @blur="commitEdit" />
                                     </td>
-                                    <td v-else :data-edit="canEdit ? '1' : null" @click="cellClick('table', ri, c)">{{ r[c] }}</td>
+                                    <td v-else :data-edit="canEdit ? '1' : null" :tabindex="canEdit ? 0 : null" @keydown.enter.prevent="cellClick('table', ri, c)" @click="cellClick('table', ri, c)">{{ r[c] }}</td>
                                 </template>
                             </tr>
                         </tbody>
@@ -8842,7 +8908,7 @@ try {
                             <input class="nrv-edit-input" v-model="editValue"
                                    @keydown.enter.prevent="commitEdit" @keydown.esc="cancelEdit" @blur="commitEdit" />
                         </span>
-                        <span v-else class="nrv-kv-val" :data-edit="canEdit ? '1' : null" @click="cellClick('kv', pi, p.k)">{{ p.v }}</span>
+                        <span v-else class="nrv-kv-val" :data-edit="canEdit ? '1' : null" :tabindex="canEdit ? 0 : null" @keydown.enter.prevent="cellClick('kv', pi, p.k)" @click="cellClick('kv', pi, p.k)">{{ p.v }}</span>
                     </div>
                 </div>
                 <div v-if="instruct" class="nrv-instruct-wrap">
@@ -9084,6 +9150,7 @@ try {
         setup(props, ctx) {
             const taEl = ref(null);
             const isComposing = ref(false);
+            const sugListId = 'nux-sug-' + Math.random().toString(36).slice(2, 8);
 
             // Enter 三重守卫（v2.113.0 收编单源：tutorCrew SR_ENTER_BLOCKED + smartCode 229 兜底合流）
             // isComposing 组合态 + keyCode 229（无候选框场景兜底）+ repeat（keydown 长按连发）。
@@ -9207,12 +9274,12 @@ try {
                 domEl: () => taEl.value
             });
 
-            return { taEl, isComposing, resize, onInput, onCompositionend, onKeydown, send, onPaste, sugItems, sugOpen, sugLoading, sugActive, sugReady, pickSuggest };
+            return { taEl, isComposing, sugListId, resize, onInput, onCompositionend, onKeydown, send, onPaste, sugItems, sugOpen, sugLoading, sugActive, sugReady, pickSuggest };
         },
         template: `
             <div class="nx-ai-chat-input-row">
                 <nux-suggestion v-if="sugReady && sugOpen" class="nx-chat-suggest-pop"
-                    :items="sugItems" :loading="sugLoading" :active-index="sugActive"
+                    :items="sugItems" :loading="sugLoading" :active-index="sugActive" :list-id="sugListId"
                     @pick="pickSuggest" @hover="sugActive = $event"></nux-suggestion>
                 <slot name="prefix"></slot>
                 <textarea
@@ -9221,6 +9288,10 @@ try {
                     :value="modelValue"
                     :placeholder="placeholder"
                     :aria-label="placeholder || '输入消息'"
+                    :aria-controls="sugOpen ? sugListId : null"
+                    :aria-activedescendant="sugOpen && !sugLoading ? sugListId + '-opt-' + sugActive : null"
+                    :aria-expanded="sugReady && sugOpen ? 'true' : 'false'"
+                    role="combobox"
                     :disabled="disabled"
                     :maxlength="maxlength || null"
                     rows="1"
@@ -9260,7 +9331,8 @@ try {
             items: { type: Array, default: () => [] },
             loading: { type: Boolean, default: false },
             activeIndex: { type: Number, default: 0 },
-            title: { type: String, default: '' }
+            title: { type: String, default: '' },
+            listId: { type: String, default: '' }
         },
         emits: ['pick', 'hover'],
         computed: {
@@ -9272,6 +9344,9 @@ try {
             },
             descOf() {
                 return (it) => (it && it.desc != null) ? String(it.desc) : '';
+            },
+            optionId() {
+                return (i) => (this.listId ? this.listId + '-opt-' + i : null);
             }
         },
         methods: {
@@ -9281,7 +9356,7 @@ try {
             }
         },
         template: `
-            <div class="nx-suggest-panel" role="listbox" aria-label="输入联想">
+            <div class="nx-suggest-panel" role="listbox" :id="listId || null" aria-label="输入联想">
                 <div v-if="title" class="nx-suggest-title">{{ title }}</div>
                 <div v-if="loading" class="nx-suggest-loading" aria-busy="true" aria-label="联想加载中">
                     <span></span><span></span><span></span>
@@ -9290,6 +9365,7 @@ try {
                     <button v-for="(it, i) in items" :key="i" type="button" role="option"
                             class="nx-suggest-item"
                             :class="{ 'is-active': i === activeIndex }"
+                            :id="optionId(i)"
                             :aria-selected="i === activeIndex ? 'true' : 'false'"
                             :aria-label="labelOf(it)"
                             @mouseenter="$emit('hover', i)"
@@ -9311,7 +9387,8 @@ try {
 (function() {
     'use strict';
     /* nux-message-actions —— 消息统一动作槽（对标 Ant Design X Actions 范式）
-     * 收编 nux-ai-chat 模板三处散装动作钮（编辑重发/重新生成/朗读/复制）+ 新增消息级反馈宿主（👍👎，零默认）。
+     * 收编 nux-ai-chat 模板三处散装动作钮（编辑重发/重新生成/朗读/复制）+ 消息级反馈宿主
+     * （👍👎 零默认 + v2.125.0 点踩展开分类 chips，对标业界分层反馈范式：≤2 次点击完成）。
      * 动作语义经 emit 回宿主（regenerate/editResend 状态机仍在 helpers/core），复制自包含薄壳。
      */
     const NuxMessageActions = {
@@ -9324,11 +9401,12 @@ try {
             hasTts: { type: Boolean, default: false },
             streaming: { type: Boolean, default: false },
             disabled: { type: Boolean, default: false },
-            errorText: { type: String, default: '' }
+            errorText: { type: String, default: '' },
+            feedbackCategories: { type: Array, default: () => ['不准确', '不相关', '不完整', '有害'] }
         },
         emits: ['edit', 'regenerate', 'speak-toggle', 'feedback'],
         data() {
-            return { copied: false, timer: null, feedbackGiven: '' };
+            return { copied: false, timer: null, feedbackGiven: '', feedbackCat: '' };
         },
         computed: {
             f() {
@@ -9369,8 +9447,21 @@ try {
             },
             giveFeedback(value) {
                 if (this.disabled) return;
-                this.feedbackGiven = this.feedbackGiven === value ? '' : value;
+                if (this.feedbackGiven === value) {
+                    this.feedbackGiven = '';
+                    this.feedbackCat = '';
+                    this.$emit('feedback', { value: '', message: this.message });
+                    return;
+                }
+                this.feedbackGiven = value;
+                if (value === 'down' && this.feedbackCategories.length) { this.feedbackCat = ''; return; }
+                this.feedbackCat = '';
                 this.$emit('feedback', { value: value, message: this.message });
+            },
+            pickCategory(cat) {
+                if (this.feedbackCat === cat) return;
+                this.feedbackCat = cat;
+                this.$emit('feedback', { value: 'down', category: cat, message: this.message });
             }
         },
         template: `
@@ -9381,8 +9472,13 @@ try {
                 <button v-if="showCopy" type="button" class="nx-ai-chat-action-btn" :aria-label="copied ? '已复制' : '复制'" @click="doCopy">{{ copied ? '已复制' : '复制' }}</button>
                 <template v-if="showFeedback">
                     <button type="button" class="nx-ai-chat-action-btn nux-msg-actions-thumb" :class="{ 'is-active': feedbackGiven === 'up' }" aria-label="赞" @click="giveFeedback('up')">👍</button>
-                    <button type="button" class="nx-ai-chat-action-btn nux-msg-actions-thumb" :class="{ 'is-active': feedbackGiven === 'down' }" aria-label="踩" @click="giveFeedback('down')">👎</button>
+                    <button type="button" class="nx-ai-chat-action-btn nux-msg-actions-thumb" :class="{ 'is-active': feedbackGiven === 'down' }" :aria-expanded="feedbackGiven === 'down' && feedbackCategories.length ? 'true' : 'false'" aria-label="踩" @click="giveFeedback('down')">👎</button>
                 </template>
+                <span v-if="showFeedback && feedbackGiven === 'down' && feedbackCategories.length" class="nux-msg-actions-cats" role="group" aria-label="反馈原因">
+                    <button v-for="cat in feedbackCategories" :key="cat" type="button" class="nux-msg-actions-cat"
+                        :class="{ 'is-active': feedbackCat === cat }" :aria-pressed="feedbackCat === cat ? 'true' : 'false'"
+                        @click="pickCategory(cat)">{{ cat }}</button>
+                </span>
                 <slot></slot>
             </div>
         `

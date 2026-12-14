@@ -11,7 +11,8 @@
             items: { type: Array, default: () => [] },
             loading: { type: Boolean, default: false },
             activeIndex: { type: Number, default: 0 },
-            title: { type: String, default: '' }
+            title: { type: String, default: '' },
+            listId: { type: String, default: '' }
         },
         emits: ['pick', 'hover'],
         computed: {
@@ -23,6 +24,9 @@
             },
             descOf() {
                 return (it) => (it && it.desc != null) ? String(it.desc) : '';
+            },
+            optionId() {
+                return (i) => (this.listId ? this.listId + '-opt-' + i : null);
             }
         },
         methods: {
@@ -32,7 +36,7 @@
             }
         },
         template: `
-            <div class="nx-suggest-panel" role="listbox" aria-label="输入联想">
+            <div class="nx-suggest-panel" role="listbox" :id="listId || null" aria-label="输入联想">
                 <div v-if="title" class="nx-suggest-title">{{ title }}</div>
                 <div v-if="loading" class="nx-suggest-loading" aria-busy="true" aria-label="联想加载中">
                     <span></span><span></span><span></span>
@@ -41,6 +45,7 @@
                     <button v-for="(it, i) in items" :key="i" type="button" role="option"
                             class="nx-suggest-item"
                             :class="{ 'is-active': i === activeIndex }"
+                            :id="optionId(i)"
                             :aria-selected="i === activeIndex ? 'true' : 'false'"
                             :aria-label="labelOf(it)"
                             @mouseenter="$emit('hover', i)"

@@ -53,7 +53,7 @@
                                     <button type="button" class="nx-ai-chat-reasoning-toggle" @click="m._reasoningManual = true; m.showReasoning = !m.showReasoning">
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" :style="m.showReasoning ? 'transform:rotate(180deg)' : ''"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                         <span>思考过程</span>
-                                        <span v-if="m.streaming" class="nx-ai-chat-reasoning-live">思考中…</span>
+                                        <span v-if="m.streaming" class="nx-ai-chat-reasoning-live">{{ inputCfg.thinkingLabel || '思考中…' }}</span>
                                         <span v-else-if="m.thinkingMs" class="nx-ai-chat-reasoning-ms">{{ m.thinkingMs }}s</span>
                                     </button>
                                     <div v-if="m.showReasoning" class="nx-ai-chat-reasoning-body">
@@ -76,7 +76,7 @@
                                 <template v-if="m.streaming && !m.content && feat.typingIndicator && !m.thinking">
                                     <div class="nx-ai-chat-typing">
                                         <span></span><span></span><span></span>
-                                        <em class="nx-ai-chat-thinking">正在思考…</em>
+                                        <em class="nx-ai-chat-thinking">{{ inputCfg.waitingLabel || '正在思考…' }}</em>
                                     </div>
                                 </template>
                                 <template v-else-if="m.role === 'user' && feat.chatActions && m._editing">
@@ -152,16 +152,17 @@
                                 variant="assistant" :message="m"
                                 :features="{ actions: feat.chatActions, copy: true, regenerate: feat.chatActions && feat.regenerate !== 'off', speak: feat.speakButton, feedback: feat.messageFeedback }"
                                 :speaking="speakingId === m.id" :has-tts="hasTts" :streaming="m.streaming"
-                                @regenerate="regenerate(m)" @speak-toggle="speakMessage(m)"></nux-message-actions>
+                                @regenerate="regenerate(m)" @speak-toggle="speakMessage(m)"
+                                @feedback="$emit('feedback', $event, m)"></nux-message-actions>
                         </div>
                     </div>
                 </div>
             </div>
 
             <transition name="nx-ai-chat-fab">
-                <button v-if="showScrollBtn" class="nx-ai-chat-scroll-btn" @click="scrollToBottom">
+                <button v-if="showScrollBtn" class="nx-ai-chat-scroll-btn" aria-label="回到底部" @click="scrollToBottom">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    <span v-if="newMsgCount" class="nx-ai-chat-scroll-badge">{{ newMsgCount }}</span>
+                    <span v-if="newMsgCount" class="nx-ai-chat-scroll-badge" aria-hidden="true">{{ newMsgCount }}</span>
                 </button>
             </transition>
 
@@ -187,12 +188,21 @@
                         </button>
                     </span>
                 </div>
+                <div v-if="feat.queue && queueItems.length" class="nx-ai-chat-queue" :class="{ 'is-blocked': hasPendingInterrupt() }">
+                    <div v-for="q in queueItems" :key="q.id" class="nx-ai-chat-queue-item">
+                        <span class="nx-ai-chat-queue-text">{{ q.text }}</span>
+                        <button type="button" class="nx-ai-chat-queue-remove" aria-label="移除排队消息" @click="removeQueued(q.id)">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+                    <span v-if="hasPendingInterrupt()" class="nx-ai-chat-queue-hint">待处理确认卡后自动发送</span>
+                </div>
                 <nux-chat-input
                     ref="composerEl"
                     :model-value="input"
                     :placeholder="placeholder"
                     :disabled="disabled"
-                    :busy="isStreaming || disabled || hasPendingUpload || hasPendingInterrupt()"
+                    :busy="disabled || hasPendingUpload || hasPendingInterrupt() || (isStreaming && !feat.queue)"
                     :maxlength="inputCfg.maxLength || 0"
                     :max-rows="inputCfg.maxRows || 4"
                     :auto-resize="inputCfg.autoResize !== false"
@@ -200,9 +210,9 @@
                     :suggest-debounce="inputCfg.suggestDebounce || 150"
                     :enter-to-send="inputCfg.enterToSend !== false"
                     :shift-enter-newline="inputCfg.shiftEnterNewline !== false"
-                    :hide-send="isStreaming && feat.stopButton"
+                    :hide-send="isStreaming && feat.stopButton && !feat.queue"
                     @update:model-value="input = $event"
-                    @send="send()"
+                    @send="(t) => submitText(t, true)"
                     @paste="onPaste"
                 >
                     <template #prefix>

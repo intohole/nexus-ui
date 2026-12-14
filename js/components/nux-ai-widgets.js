@@ -111,7 +111,7 @@
     }
     ensureStyle();
 
-    const { reactive, computed } = Vue;
+    const { reactive, computed, nextTick } = Vue;
 
     // v2.118.0：registry 单源化——NexusAIRegistry（nexus-all 聚合包内置）在场即用；
     // 缺席（散引未载 nexus-all）时保底自举旧形三键（消费端 WisePath bootstrap 同构面）。
@@ -259,6 +259,11 @@
                 if (!isMultiple.value) return state.selected.length === 1;
                 return state.selected.length > 0;
             });
+            const rootEl = Vue.ref(null);
+            // 提交后焦点移交根容器（done 后选项钮全 disabled，焦点悬死违反 WCAG 焦点管理）
+            function moveFocus() {
+                nextTick(() => { if (rootEl.value) rootEl.value.focus(); });
+            }
             function toggle(opt) {
                 if (isDisabled.value) return;
                 const val = opt.value !== undefined ? opt.value : opt.label;
@@ -270,23 +275,26 @@
                 } else {
                     state.done = true;
                     ctx.emit('submit', val);
+                    moveFocus();
                 }
             }
             function confirm() {
                 if (!canSubmit.value || isDisabled.value) return;
                 state.done = true;
                 ctx.emit('submit', isMultiple.value ? state.selected.slice() : state.selected[0]);
+                moveFocus();
             }
             function submitOther() {
                 const text = state.other.trim();
                 if (!text || isDisabled.value) return;
                 state.done = true;
                 ctx.emit('submit', text);
+                moveFocus();
             }
-            return { state, isMultiple, isDisabled, canSubmit, toggle, confirm, submitOther };
+            return { state, isMultiple, isDisabled, canSubmit, toggle, confirm, submitOther, rootEl };
         },
         template: `
-            <div v-if="data" class="nxw-body">
+            <div v-if="data" class="nxw-body" ref="rootEl" tabindex="-1" style="outline:none">
                 <div v-if="data.message" class="nxw-choice-msg">{{ data.message }}</div>
                 <div class="nxw-opts">
                     <button v-for="(opt, i) in data.options" :key="i" type="button" class="nxw-choice-btn"

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>clarify 异步 questions 夹具（v2.125.0 补种修复）</title>
+<script src="https://registry.npmmirror.com/vue/3.4.21/files/dist/vue.global.prod.js"></script>
+<link rel="stylesheet" href="../css/nexus-all.css">
+</head>
+<body>
+<div id="app">
+  <nux-clarify-card :questions="qs" @submit="onSubmit"></nux-clarify-card>
+  <div id="out" :data-ok="submitted ? '1' : '0'">{{ submitted ? 'SUBMITTED' : 'PENDING' }}</div>
+</div>
+<script src="../js/nexus-all.js"></script>
+<script src="../js/components/nux-clarify-card.js"></script>
+<script>
+(function () {
+  const { createApp, ref } = Vue;
+  createApp({
+    components: { NuxClarifyCard: window.NuxClarifyCard },
+    setup() {
+      const qs = ref([]);
+      const submitted = ref('');
+      setTimeout(() => {
+        qs.value = [{ key: 'city', question: '目标城市？', type: 'single', options: [{ label: '杭州', value: 'hz', recommended: true }, { label: '上海', value: 'sh' }] }];
+      }, 600);
+      function onSubmit(answers) { submitted.value = JSON.stringify(answers); }
+      return { qs, submitted, onSubmit };
+    }
+  }).mount('#app');
+})();
+</script>
+</body>
+</html>

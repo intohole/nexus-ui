@@ -27,7 +27,7 @@
     }
     ensureStyle();
 
-    const { reactive, computed } = Vue;
+    const { reactive, computed, watch } = Vue;
 
     function normalizeOptions(options) {
         return (options || []).map((opt) => {
@@ -61,13 +61,18 @@
                 }))
             );
             const state = reactive({});
-            norm.value.forEach((q) => {
-                if (!state[q.key]) state[q.key] = { single: '', multiple: [], custom: '' };
-                if (q.type === 'single' && !state[q.key].single) {
-                    const reco = q.options.find((o) => o.recommended);
-                    if (reco) state[q.key].single = reco.value;
-                }
-            });
+            // v2.125.0 播种改 watch 补种（修复 questions 异步到达时 state 缺键渲染 TypeError
+            // ——widget_update 流式更新 questions 为真实场景；v2.123 P1 挂账兑现）
+            function seed() {
+                norm.value.forEach((q) => {
+                    if (!state[q.key]) state[q.key] = { single: '', multiple: [], custom: '' };
+                    if (q.type === 'single' && !state[q.key].single) {
+                        const reco = q.options.find((o) => o.recommended);
+                        if (reco) state[q.key].single = reco.value;
+                    }
+                });
+            }
+            watch(norm, seed, { immediate: true });
 
             function isActive(q, value) {
                 if (q.type === 'multiple') return state[q.key].multiple.indexOf(value) >= 0;

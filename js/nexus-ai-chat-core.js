@@ -43,6 +43,8 @@
             rateLimit: 0,
             checkComposing: true,
             maxRows: 6,
+            waitingLabel: '',
+            thinkingLabel: '',
             voiceUrl: '',
             voiceMaxSeconds: 60,
             attachmentAccept: '',
@@ -171,6 +173,65 @@
                 });
             }
             return { refreshStream: refreshStream, refreshThink: refreshThink, stopStreamers: stopStreamers };
+        },
+
+        /* ---------- 发送队列工厂（v2.125.0 自 nux-ai-chat.js 下沉，Vue-free 直测面） ----------
+         * 业界对标（Vercel AI Elements Queue）：busy 时输入入队、流收口后逐条自动发送、
+         * 逐条可移除。env: { items: 数组（组件传 reactive 空数组）, canDrain(): boolean,
+         * send(text): 真实发送路径（走 helpers.send，不绕 HITL 冻结） } */
+        createSendQueue: function (env) {
+            const items = env.items;
+            function enqueue(text) {
+                const max = (env.max || 3);
+                if (items.length >= max) return { ok: false, reason: 'full' };
+                items.push({ id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), text: text });
+                drain();
+                return { ok: true };
+            }
+            function remove(id) {
+                const idx = items.findIndex((q) => q.id === id);
+                if (idx >= 0) items.splice(idx, 1);
+            }
+            function drain() {
+                if (!items.length || !env.canDrain()) return;
+                const first = items.shift();
+                env.send(first.text);
+            }
+            return { enqueue: enqueue, remove: remove, drain: drain, items: items };
+        },
+
+        /* ---------- 发送队列分流（v2.125.0 自组件下沉，Vue-free 直测面）----------
+         * queue 开启且流式中（未冻结未禁用）→ 入队并按需清空 composer；返回 true=已分流。 */
+        queueSubmit: function (q, text, streaming, disabled, interrupted, input) {
+            if (!q) return false;
+            if (!(streaming && !disabled && !interrupted)) return false;
+            const r = q.enqueue(String(text || '').trim());
+            if (r.ok && input) input.value = '';
+            else if (!r.ok && window.showToast) showToast('排队已满，请稍后再发');
+            return true;
+        },
+
+        /* ---------- 长代码块折叠（v2.125.0，对标 AI Chat UI 界面整洁范式）----------
+         * pre 超高时注入折叠态+展开钮；幂等旗防重复注入（postProcess 链每 settle 触发）。 */
+        foldCodeBlocks: function (root, max) {
+            if (!root || !root.querySelectorAll) return;
+            const lim = max || 320;
+            root.querySelectorAll('pre').forEach((pre) => {
+                if (pre._nxFold !== undefined) return;
+                pre._nxFold = true;
+                if (pre.scrollHeight <= lim) return;
+                pre.classList.add('is-folded');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'nx-md-pre-fold-btn';
+                btn.textContent = '展开';
+                btn.setAttribute('aria-label', '展开代码块');
+                btn.addEventListener('click', () => {
+                    const fold = pre.classList.toggle('is-folded');
+                    btn.textContent = fold ? '展开' : '收起';
+                });
+                pre.appendChild(btn);
+            });
         },
 
         /* ---------- 编辑重发状态机工厂（自 nux-ai-chat.js 下沉） ----------

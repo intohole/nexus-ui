@@ -1,7 +1,8 @@
 (function() {
     'use strict';
     /* nux-message-actions —— 消息统一动作槽（对标 Ant Design X Actions 范式）
-     * 收编 nux-ai-chat 模板三处散装动作钮（编辑重发/重新生成/朗读/复制）+ 新增消息级反馈宿主（👍👎，零默认）。
+     * 收编 nux-ai-chat 模板三处散装动作钮（编辑重发/重新生成/朗读/复制）+ 消息级反馈宿主
+     * （👍👎 零默认 + v2.125.0 点踩展开分类 chips，对标业界分层反馈范式：≤2 次点击完成）。
      * 动作语义经 emit 回宿主（regenerate/editResend 状态机仍在 helpers/core），复制自包含薄壳。
      */
     const NuxMessageActions = {
@@ -14,11 +15,12 @@
             hasTts: { type: Boolean, default: false },
             streaming: { type: Boolean, default: false },
             disabled: { type: Boolean, default: false },
-            errorText: { type: String, default: '' }
+            errorText: { type: String, default: '' },
+            feedbackCategories: { type: Array, default: () => ['不准确', '不相关', '不完整', '有害'] }
         },
         emits: ['edit', 'regenerate', 'speak-toggle', 'feedback'],
         data() {
-            return { copied: false, timer: null, feedbackGiven: '' };
+            return { copied: false, timer: null, feedbackGiven: '', feedbackCat: '' };
         },
         computed: {
             f() {
@@ -59,8 +61,21 @@
             },
             giveFeedback(value) {
                 if (this.disabled) return;
-                this.feedbackGiven = this.feedbackGiven === value ? '' : value;
+                if (this.feedbackGiven === value) {
+                    this.feedbackGiven = '';
+                    this.feedbackCat = '';
+                    this.$emit('feedback', { value: '', message: this.message });
+                    return;
+                }
+                this.feedbackGiven = value;
+                if (value === 'down' && this.feedbackCategories.length) { this.feedbackCat = ''; return; }
+                this.feedbackCat = '';
                 this.$emit('feedback', { value: value, message: this.message });
+            },
+            pickCategory(cat) {
+                if (this.feedbackCat === cat) return;
+                this.feedbackCat = cat;
+                this.$emit('feedback', { value: 'down', category: cat, message: this.message });
             }
         },
         template: `
@@ -71,8 +86,13 @@
                 <button v-if="showCopy" type="button" class="nx-ai-chat-action-btn" :aria-label="copied ? '已复制' : '复制'" @click="doCopy">{{ copied ? '已复制' : '复制' }}</button>
                 <template v-if="showFeedback">
                     <button type="button" class="nx-ai-chat-action-btn nux-msg-actions-thumb" :class="{ 'is-active': feedbackGiven === 'up' }" aria-label="赞" @click="giveFeedback('up')">👍</button>
-                    <button type="button" class="nx-ai-chat-action-btn nux-msg-actions-thumb" :class="{ 'is-active': feedbackGiven === 'down' }" aria-label="踩" @click="giveFeedback('down')">👎</button>
+                    <button type="button" class="nx-ai-chat-action-btn nux-msg-actions-thumb" :class="{ 'is-active': feedbackGiven === 'down' }" :aria-expanded="feedbackGiven === 'down' && feedbackCategories.length ? 'true' : 'false'" aria-label="踩" @click="giveFeedback('down')">👎</button>
                 </template>
+                <span v-if="showFeedback && feedbackGiven === 'down' && feedbackCategories.length" class="nux-msg-actions-cats" role="group" aria-label="反馈原因">
+                    <button v-for="cat in feedbackCategories" :key="cat" type="button" class="nux-msg-actions-cat"
+                        :class="{ 'is-active': feedbackCat === cat }" :aria-pressed="feedbackCat === cat ? 'true' : 'false'"
+                        @click="pickCategory(cat)">{{ cat }}</button>
+                </span>
                 <slot></slot>
             </div>
         `

@@ -207,8 +207,10 @@ const flush = () => new Promise((r) => setImmediate(r));
     env.errorMsg.value = 'x';
     env.props.sendHandler = async () => {};
     a.retry();
-    check('retry: 弹出末条并以倒数第二条重发', env.list.length === 3 && env.list[0].content === '第一问'
-        && env.list[2].streaming === true && env.list[1].content === '第一问');
+    // v2.125.0 行为变化（评审裁决 B1-②）：retry=重发前驱 user 提问（_locateTurn 定位），
+    // 不再走 send 路径 push 重复 user 副本气泡；pop→splice（error 非末位不错删）。
+    check('retry: 定位 error 轮前驱提问重发（不重复 user 气泡）', env.list.length === 2 && env.list[0].content === '第一问'
+        && env.list[1].streaming === true);
     check('retry: 错误态清除+retry 事件带目标', env.isError.value === false && env.errorMsg.value === ''
         && env.events.some((e) => e[0] === 'retry' && e[1].content === '第一问'));
 }
@@ -220,8 +222,8 @@ const flush = () => new Promise((r) => setImmediate(r));
     env.errorMsg.value = 'x';
     env.props.sendHandler = async () => {};
     a.retry(env.list[1]);
-    check('retry: 传 assistant 错误消息归一为末轮用户提问重发', env.list.length === 3
-        && env.list[2].streaming === true && env.list[1].content === '第一问'
+    check('retry: 传 assistant 错误消息归一为该轮 user 提问重发', env.list.length === 2
+        && env.list[0].content === '第一问' && env.list[1].streaming === true
         && env.events.some((e) => e[0] === 'retry' && e[1].content === '第一问')
         && !env.events.some((e) => e[0] === 'retry' && e[1].content === '半截输出'));
 }

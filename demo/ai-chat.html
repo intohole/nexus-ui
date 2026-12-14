@@ -49,15 +49,40 @@
         <button style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer" @click="sceneApproval()" :disabled="streaming">演示：tool 审批流</button>
         <button style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer" @click="sceneWidget()" :disabled="streaming">演示：widget 卡</button>
         <button style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer" @click="sceneFence()" :disabled="streaming">演示：未闭合代码围栏流式</button>
+        <button style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer" @click="sceneTool()" :disabled="streaming">演示：registerTool 自定义卡</button>
       </div>
       <p class="demo-note">审批流：tool 事件 status=approval + approval.request_reason → 行内审批条 → 点「批准/拒绝」emit tool_approval → 本 demo 直改 toolCalls 状态（生产由业务侧 tool_update 回写）。</p>
       <div class="log">{{ log }}</div>
+    </div>
+
+    <div class="mock-card">
+      <h2 style="font-size:16px;margin:0 0 8px;color:#0f172a">真组件场景（v2.125.0）：输入排队 + 分层反馈 + interrupt 卡</h2>
+      <p class="mock-p">features.queue 开启：流式中发送自动入队（可逐条移除），收口后逐条发出；messageFeedback 开启：点踩展开原因分类 chips（≤2 次点击）。</p>
+      <div style="height:520px;display:flex;flex-direction:column">
+        <nux-ai-chat
+          :messages="realMsgs"
+          :send-handler="fakeHandler"
+          :features="{ queue: true, messageFeedback: true, typingIndicator: true, stopButton: true }"
+          :input-config="{ waitingLabel: '正在检索并思考…', rateLimit: 0 }"
+          placeholder="生成中发送会自动排队"
+          @update:messages="realMsgs = $event"
+        ></nux-ai-chat>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer" @click="injectInterrupt()" :disabled="realStreaming">演示：注入 interrupt 卡</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 <script src="../js/nexus-all.js"></script>
 <script src="../js/components/nux-tool-call.js"></script>
 <script src="../js/components/nux-ai-widgets.js"></script>
+<script src="../js/components/nux-ai-chat-helpers.js"></script>
+<script src="../js/components/nux-ai-chat-template.js"></script>
+<script src="../js/components/nux-chat-input.js"></script>
+<script src="../js/components/nux-message-actions.js"></script>
+<script src="../js/components/nux-interrupt-card.js"></script>
+<script src="../js/components/nux-ai-chat.js"></script>
 <script>
 (function () {
   const { createApp, reactive, ref } = Vue;
@@ -85,7 +110,10 @@
   }
 
   createApp({
-    components: { NuxToolCall: window.NuxToolCall, NuxAiWidgets: window.NuxAiWidgets },
+    components: Object.assign(
+      { NuxToolCall: window.NuxToolCall, NuxAiWidgets: window.NuxAiWidgets },
+      window.NuxAiChat ? { NuxAiChat: window.NuxAiChat } : {}
+    ),
     setup() {
       if (window.NexusMarkdown) NexusMarkdown.injectLibs();
       const msgs = reactive([]);
@@ -165,7 +193,55 @@
           () => { streaming.value = false; boxScroll(); });
       }
 
-      return { msgs, draft, streaming, log, send, renderMd, onToolAction, onWidgetAction, sceneApproval, sceneWidget, sceneFence };
+      // 场景四：registerTool 自定义工具卡（v2.125.0 demo 补面：命中整行替换，未注册走通用行）
+      window.NexusAIRegistry.registerTool('weather_lookup', { component: {
+        props: ['item', 'view'],
+        template: '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #bae6fd;border-radius:10px;background:#f0f9ff;font-size:13px">🌤️ <b>weather_lookup</b>（注册的自定义卡）· {{ (view && view.args && view.args.city) || "?" }} · 状态 {{ (view && view.status) || "?" }}</div>'
+      } });
+      function sceneTool() {
+        streaming.value = true;
+        pushUser('查一下杭州天气');
+        const m = newAssistant();
+        msgs.push(m);
+        fakeStream(m, '好的，调用天气工具查询：\n', () => {
+          m.toolCalls.push({ id: 'c2', name: 'weather_lookup', status: 'running', args: { city: '杭州' } });
+          appendLog('[tool] weather_lookup → 注册组件整行替换');
+          setTimeout(() => {
+            const c = m.toolCalls[0];
+            c.status = 'done';
+            c.duration_ms = 640;
+            c.result = '晴 12~22℃ (demo)';
+            streaming.value = false;
+            boxScroll();
+          }, 800);
+        });
+      }
+
+      /* ---------- 真组件场景：queue/feedback/interrupt（sendHandler 假流式驱动三回调） ---------- */
+      const realMsgs = ref([]);
+      const realStreaming = ref(false);
+      let lastInternalMsg = null;
+      function fakeHandler(text, cb) {
+        realStreaming.value = true;
+        lastInternalMsg = cb.currentMessage;
+        const full = '已收到「' + String(text).slice(0, 24) + '」。这是真 nux-ai-chat 组件的演示回复，流式输出中；生成期间再发送的消息会进入上方队列条。';
+        const parts = full.match(/[\s\S]{1,3}/g) || [];
+        let i = 0;
+        const timer = setInterval(() => {
+          if (i >= parts.length) { clearInterval(timer); realStreaming.value = false; cb.onDone(full); return; }
+          cb.onChunk(parts[i], parts.slice(0, ++i).join(''));
+        }, 55);
+        cb.registerStop(() => { clearInterval(timer); realStreaming.value = false; });
+      }
+      function injectInterrupt() {
+        if (!lastInternalMsg) return;
+        window.NexusDialect.routeRichEvent(lastInternalMsg, 'interrupt', {
+          title: '需要人工确认', body: '是否将本次结果写入生产库？（演示 interrupt 卡）',
+          actions: ['approve', 'reject']
+        });
+      }
+
+      return { msgs, draft, streaming, log, send, renderMd, onToolAction, onWidgetAction, sceneApproval, sceneWidget, sceneFence, sceneTool, realMsgs, realStreaming, fakeHandler, injectInterrupt };
     }
   }).mount('#app');
 })();

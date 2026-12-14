@@ -25,6 +25,7 @@
         setup(props, ctx) {
             const taEl = ref(null);
             const isComposing = ref(false);
+            const sugListId = 'nux-sug-' + Math.random().toString(36).slice(2, 8);
 
             // Enter 三重守卫（v2.113.0 收编单源：tutorCrew SR_ENTER_BLOCKED + smartCode 229 兜底合流）
             // isComposing 组合态 + keyCode 229（无候选框场景兜底）+ repeat（keydown 长按连发）。
@@ -148,12 +149,12 @@
                 domEl: () => taEl.value
             });
 
-            return { taEl, isComposing, resize, onInput, onCompositionend, onKeydown, send, onPaste, sugItems, sugOpen, sugLoading, sugActive, sugReady, pickSuggest };
+            return { taEl, isComposing, sugListId, resize, onInput, onCompositionend, onKeydown, send, onPaste, sugItems, sugOpen, sugLoading, sugActive, sugReady, pickSuggest };
         },
         template: `
             <div class="nx-ai-chat-input-row">
                 <nux-suggestion v-if="sugReady && sugOpen" class="nx-chat-suggest-pop"
-                    :items="sugItems" :loading="sugLoading" :active-index="sugActive"
+                    :items="sugItems" :loading="sugLoading" :active-index="sugActive" :list-id="sugListId"
                     @pick="pickSuggest" @hover="sugActive = $event"></nux-suggestion>
                 <slot name="prefix"></slot>
                 <textarea
@@ -162,6 +163,10 @@
                     :value="modelValue"
                     :placeholder="placeholder"
                     :aria-label="placeholder || '输入消息'"
+                    :aria-controls="sugOpen ? sugListId : null"
+                    :aria-activedescendant="sugOpen && !sugLoading ? sugListId + '-opt-' + sugActive : null"
+                    :aria-expanded="sugReady && sugOpen ? 'true' : 'false'"
+                    role="combobox"
                     :disabled="disabled"
                     :maxlength="maxlength || null"
                     rows="1"

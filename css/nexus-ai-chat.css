@@ -1396,3 +1396,131 @@
         animation: none;
     }
 }
+
+/* ---------- v2.125.0 发送队列条（对标 AI Elements Queue：busy 入队/逐条移除/阻塞可视） ---------- */
+.nx-ai-chat-queue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    border: 1px dashed var(--nx-border, rgba(0, 0, 0, 0.08));
+    border-radius: 10px;
+    background: var(--nx-bg-subtle, rgba(0, 0, 0, 0.02));
+}
+
+.nx-ai-chat-queue.is-blocked {
+    border-color: var(--nx-warning, rgb(217, 119, 6));
+    background: rgba(var(--nx-warning-rgb, 217, 119, 6), 0.06);
+}
+
+.nx-ai-chat-queue-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 3px 6px 3px 10px;
+    border-radius: 999px;
+    background: var(--nx-bg-surface, rgb(255, 255, 255));
+    border: 1px solid var(--nx-border, rgba(0, 0, 0, 0.08));
+    font-size: 12px;
+    color: var(--nx-text-body, rgb(51, 65, 85));
+}
+
+.nx-ai-chat-queue-text {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nx-ai-chat-queue-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--nx-text-muted, rgb(148, 163, 184));
+    cursor: pointer;
+}
+
+.nx-ai-chat-queue-remove:hover {
+    color: var(--nx-danger, rgb(220, 38, 38));
+    background: rgba(var(--nx-danger-rgb, 220, 38, 38), 0.08);
+}
+
+.nx-ai-chat-queue-hint {
+    font-size: 11px;
+    color: var(--nx-warning, rgb(217, 119, 6));
+}
+
+/* ---------- v2.125.0 长代码块折叠（对标界面整洁范式：高度上限+展开钮） ---------- */
+.nx-ai-chat-bubble pre.is-folded,
+.nx-ai-chat-reasoning-body pre.is-folded {
+    max-height: 320px;
+    overflow: hidden;
+    position: relative;
+}
+
+.nx-md-pre-fold-btn {
+    display: block;
+    width: 100%;
+    padding: 6px 0;
+    border: none;
+    border-top: 1px solid var(--nx-border, rgba(0, 0, 0, 0.08));
+    background: var(--nx-bg-subtle, rgba(0, 0, 0, 0.03));
+    color: var(--nx-text-muted, rgb(100, 116, 139));
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.nx-md-pre-fold-btn:hover {
+    color: var(--app-accent, var(--nx-accent, rgb(15, 118, 110)));
+}
+
+pre:not(.is-folded) .nx-md-pre-fold-btn {
+    position: sticky;
+    bottom: 0;
+}
+
+[data-theme="dark"] .nx-ai-chat-queue-item {
+    background: var(--nx-bg-elevated, rgb(30, 41, 59));
+}
+
+[data-theme="dark"] .nx-md-pre-fold-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border-top-color: rgba(148, 163, 184, 0.15);
+}
+
+/* ---------- v2.125.0 分层反馈原因 chips（点踩展开，≤2 次点击完成） ---------- */
+.nux-msg-actions-cats {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-left: 6px;
+}
+
+.nux-msg-actions-cat {
+    border: 1px solid var(--nx-border, rgba(0, 0, 0, 0.08));
+    background: var(--nx-bg-surface, rgb(255, 255, 255));
+    color: var(--nx-text-muted, rgb(100, 116, 139));
+    border-radius: var(--nx-radius-full, 999px);
+    padding: 2px 9px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.nux-msg-actions-cat:hover {
+    border-color: var(--app-accent, var(--nx-accent, rgb(15, 118, 110)));
+    color: var(--app-accent, var(--nx-accent, rgb(15, 118, 110)));
+}
+
+.nux-msg-actions-cat.is-active {
+    border-color: var(--app-accent, var(--nx-accent, rgb(15, 118, 110)));
+    background: rgba(var(--app-accent-rgb, 15, 118, 110), 0.08);
+    color: var(--app-accent, var(--nx-accent, rgb(15, 118, 110)));
+}
