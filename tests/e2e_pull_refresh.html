@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>pull-refresh 探针 fixture</title>
+<script src="/js/nexus-pull-refresh.js?old=0"></script>
+<script>
+  if (new URLSearchParams(location.search).get('old') === '1') {
+    document.write('<script src="/v2.127.1/js/nexus-pull-refresh.js"><\/script>');
+  }
+</script>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { font-family: sans-serif; }
+  #pullzone { min-height: 120vh; padding: 16px; }
+</style>
+</head>
+<body>
+<div id="pullzone">下拉刷新探针区</div>
+<script>
+  window.__probe = {
+    refreshed: 0,
+    refreshError: null,
+    results: [],
+    holdPromise: null,
+    handles: [],
+    _lateRes: null
+  };
+  (function () {
+    const probe = window.__probe;
+    probe.attach = function (opts) {
+      const o = opts || {};
+      const h = NexusPullRefresh.attach(null, {
+        onRefresh: function () {
+          probe.refreshed++;
+          if (o.mode === 'reject') return Promise.reject(new Error('boom'));
+          if (o.mode === 'hang') return new Promise(function () {});
+          if (o.mode === 'throw') throw new Error('sync-boom');
+          if (o.mode === 'late') { probe.holdPromise = new Promise(function (res) { probe._lateRes = res; }); return probe.holdPromise; }
+          return Promise.resolve();
+        }
+      });
+      probe.handles.push(h);
+      return h;
+    };
+    probe.detachAll = function () {
+      probe.handles.forEach(function (h) { h.detach(); });
+      probe.handles = [];
+    };
+    probe.touch = function (type, y) {
+      const t = new Touch({ identifier: 1, target: document.body, clientX: 200, clientY: y });
+      return new TouchEvent(type, { touches: type === 'touchend' || type === 'touchcancel' ? [] : [t], changedTouches: [t], bubbles: true, cancelable: true });
+    };
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>swipe 手势探针 fixture</title>
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/js/components/nux-swipe-actions.js?old=0"></script>
+<script>
+  if (new URLSearchParams(location.search).get('old') === '1') {
+    document.write('<script src="/v2.127.1/js/components/nux-swipe-actions.js"><\/script>');
+  }
+</script>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .nux-swipe { border-bottom: 1px solid #eee; background: #fff; }
+  .nux-swipe__content { padding: 16px; }
+  .nux-swipe__side { display: flex; position: absolute; top: 0; bottom: 0; }
+  .nux-swipe__side--right { right: 0; }
+  .nux-swipe__side--left { left: 0; }
+  .nux-swipe__action { width: 76px; border: 0; background: #1a9a6c; color: #fff; }
+</style>
+</head>
+<body>
+<div id="app">
+  <nux-swipe-actions :right-actions="[{ key: 'del', label: '删除' }]" ref="rowA">
+    <div class="row-content" data-row="A">行 A 内容</div>
+  </nux-swipe-actions>
+  <nux-swipe-actions :right-actions="[{ key: 'del', label: '删除' }]" ref="rowB">
+    <div class="row-content" data-row="B">行 B 内容</div>
+  </nux-swipe-actions>
+</div>
+<script>
+  const app = Vue.createApp({});
+  app.component('nux-swipe-actions', window.NuxSwipeActions);
+  const vm = app.mount('#app');
+  window.__probe = {
+    vm,
+    rowA: vm.$refs.rowA,
+    rowB: vm.$refs.rowB,
+    slotClicks: 0,
+    contentA() { return document.querySelector('[data-row="A"]').closest('.nux-swipe__content'); },
+    pe(type, x, y, opts) {
+      const o = opts || {};
+      return new PointerEvent(type, {
+        clientX: x, clientY: y,
+        isPrimary: o.isPrimary !== false,
+        button: o.button !== undefined ? o.button : 0,
+        buttons: o.buttons !== undefined ? o.buttons : 1,
+        pointerType: o.pointerType || 'mouse',
+        bubbles: true, cancelable: true
+      });
+    },
+    clickOn(el) {
+      const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+      return !el.dispatchEvent(ev);
+    }
+  };
+  document.querySelector('[data-row="A"]').addEventListener('click', () => { window.__probe.slotClicks++; });
+</script>
+</body>
+</html>

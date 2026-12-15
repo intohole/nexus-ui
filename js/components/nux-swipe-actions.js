@@ -28,9 +28,11 @@
                 this._axis = null; this._t0 = Date.now(); this._lx = e.clientX;
                 this._base = this.offset;
                 this.settled = false;
+                this._wasDrag = false;
             },
             onMove(e) {
                 if (this._sx === undefined || this.disabled) return;
+                if (!e.buttons) { this._sx = undefined; this.settled = true; this.dragging = false; return; }
                 const dx = e.clientX - this._sx;
                 const dy = e.clientY - this._sy;
                 if (!this._axis) {
@@ -38,6 +40,7 @@
                     this._axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
                     if (this._axis === 'y') { this._sx = undefined; this.settled = true; return; }
                     this.dragging = true;
+                    this._wasDrag = true;
                     if (this.$refs.content.setPointerCapture) {
                         try { this.$refs.content.setPointerCapture(e.pointerId); } catch (err) {}
                     }
@@ -69,7 +72,8 @@
                 this._sx = undefined;
                 this.dragging = false;
                 this.settled = true;
-                this.offset = 0;
+                this._wasDrag = false;
+                this.offset = this.dragging ? this._base : this.offset;
             },
             tapAction(a) {
                 this.$emit('action', a.key, a);
@@ -87,9 +91,10 @@
                 }, this);
             },
             guardClick(e) {
-                if (this.offset !== 0) {
+                if (this.offset !== 0 || this._wasDrag) {
                     e.stopPropagation();
                     e.preventDefault();
+                    this._wasDrag = false;
                     this.close();
                 }
             }

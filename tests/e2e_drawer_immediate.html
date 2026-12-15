@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>drawer 挂载即开探针 fixture</title>
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/js/nexus-utils.js"></script>
+<script src="/js/components/nux-drawer.js?old=0"></script>
+<script>
+  if (new URLSearchParams(location.search).get('old') === '1') {
+    document.write('<script src="/v2.127.1/js/components/nux-drawer.js"><\/script>');
+  }
+</script>
+<style>body { margin: 0; font-family: sans-serif; }</style>
+</head>
+<body>
+<div id="app">
+  <nux-drawer v-model="open" ref="drawerRef">
+    <p>抽屉内容</p>
+  </nux-drawer>
+</div>
+<script>
+  const app = Vue.createApp({
+    data() { return { open: true }; }
+  });
+  app.component('nux-drawer', window.NuxDrawer);
+  const vm = app.mount('#app');
+  window.__probe = {
+    vm,
+    setOpen(v) { vm.open = v; },
+    esc() {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    },
+    drawerVisible() {
+      const el = document.querySelector('.nx-drawer');
+      if (!el) return false;
+      return getComputedStyle(el).display !== 'none';
+    },
+    bodyOverflow() { return document.body.style.overflow; }
+  };
+</script>
+</body>
+</html>

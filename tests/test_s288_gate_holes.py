@@ -95,6 +95,14 @@ def test_line_budget_gate_flags_over_limit(monkeypatch, tmp_path):
     assert proc.returncode != 0, "401 行新文件必须被 400 行门拦截"
 
 
+def test_component_refs_gate_clean():
+    script = ROOT / "check_component_refs.py"
+    assert script.is_file(), "check_component_refs.py 缺席——C2 消费面门无机械化执法"
+    proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+    assert proc.returncode == 0, f"C2 消费面门红: {proc.stdout + proc.stderr}"
+    assert "文件扫描" in proc.stdout, "C2 扫描零工作区文件——隔离 checkout 假绿，门禁有名无实"
+
+
 def test_manifest_covers_ondemand_graph():
     import s140_ondemand_audit as s140
 

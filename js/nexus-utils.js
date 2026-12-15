@@ -611,8 +611,8 @@
     utils.onIntersect = function (el, onHit, opts) {
         opts = opts || {};
         if (!el) return null;
-        if (!('IntersectionObserver' in window)) {
-            onHit(el);
+        if (typeof window.IntersectionObserver !== 'function') {
+            onHit(el, null);
             return null;
         }
         var io = new IntersectionObserver(function (entries) {
@@ -620,7 +620,7 @@
                 io.disconnect();
                 onHit(el, entries);
             }
-        }, { rootMargin: opts.rootMargin || '200px' });
+        }, { rootMargin: opts.rootMargin !== undefined ? opts.rootMargin : '200px' });
         io.observe(el);
         return io;
     };

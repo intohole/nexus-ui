@@ -43,6 +43,9 @@
                     } else overlay.release();
                 });
             });
+            Vue.onMounted(() => {
+                if (props.modelValue) overlay.acquire();
+            });
             Vue.onBeforeUnmount(() => overlay.release());
 
             const onOverlayClick = () => { if (props.closeOnOverlay) close(); };

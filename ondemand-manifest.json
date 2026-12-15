@@ -23,11 +23,11 @@
   },
   "components/nux-ai-chat.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "nexus-mobile.js": [
      "NexusMobile"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": [
@@ -263,22 +263,22 @@
   },
   "components/nux-notification-mute.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "components/nux-notification-panel.js": [
      "NuxNotificationPanel"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
   },
   "components/nux-notification-panel.js": {
    "hard": {
-    "nexus-api-bundle.js": [
-     "NexusApi"
-    ],
     "components/nux-notification-digest.js": [
      "NuxNotificationDigest"
+    ],
+    "nexus-api-bundle.js": [
+     "NexusApi"
     ],
     "nexus-utils.js": [
      "NexusUtils"
@@ -288,11 +288,11 @@
   },
   "components/nux-notification-webpush.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "components/nux-notification-panel.js": [
      "NuxNotificationPanel"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
@@ -384,11 +384,11 @@
   },
   "components/nux-webpush-invite.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "nexus-api-bundle.js": [
      "NexusApi"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
@@ -454,11 +454,11 @@
   },
   "nexus-api-helpers.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "nexus-api-bundle.js": [
      "NexusStream"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": [
@@ -634,12 +634,6 @@
    ]
   },
   "nexus-overlay-host.js": {
-   "hard": {},
-   "soft": [
-    "nexus-utils.js"
-   ]
-  },
-  "nexus-pull-refresh.js": {
    "hard": {},
    "soft": [
     "nexus-utils.js"

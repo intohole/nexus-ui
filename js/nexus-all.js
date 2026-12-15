@@ -606,8 +606,8 @@
     utils.onIntersect = function (el, onHit, opts) {
         opts = opts || {};
         if (!el) return null;
-        if (!('IntersectionObserver' in window)) {
-            onHit(el);
+        if (typeof window.IntersectionObserver !== 'function') {
+            onHit(el, null);
             return null;
         }
         var io = new IntersectionObserver(function (entries) {
@@ -615,7 +615,7 @@
                 io.disconnect();
                 onHit(el, entries);
             }
-        }, { rootMargin: opts.rootMargin || '200px' });
+        }, { rootMargin: opts.rootMargin !== undefined ? opts.rootMargin : '200px' });
         io.observe(el);
         return io;
     };
@@ -6296,11 +6296,7 @@
 
     var TRIGGER = 64;
     var MAX_PULL = 96;
-    var SPIN_MS = 700;
-
-    function prefersReducedMotion() {
-        return !!(window.NexusUtils && window.NexusUtils.prefersReducedMotion && window.NexusUtils.prefersReducedMotion());
-    }
+    var PULL_TIMEOUT = 15000;
 
     function isTouchEnv() {
         return 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
@@ -6324,9 +6320,15 @@
         if (!onRefresh || !isTouchEnv()) return { detach: function() {} };
 
         var host = (scrollEl === document.scrollingElement || scrollEl === document.documentElement) ? document.body : scrollEl;
-        if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
         if (host.dataset.nxPullRefresh === '1') return { detach: function() {} };
         host.dataset.nxPullRefresh = '1';
+        var prevPosition = null;
+        var prevOverscroll = host.style.overscrollBehavior || '';
+        if (getComputedStyle(host).position === 'static') {
+            prevPosition = host.style.position || '';
+            host.style.position = 'relative';
+        }
+        host.style.overscrollBehavior = 'contain';
 
         var indicator = makeIndicator();
         var spinner = indicator.querySelector('.nx-pull-refresh-spinner');
@@ -6335,6 +6337,13 @@
         var startY = 0;
         var pulling = false;
         var dist = 0;
+        var hideTimer = null;
+        var settleToken = 0;
+        var settledFor = 0;
+
+        function clearHideTimer() {
+            if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        }
 
         function scrollTop() {
             if (host === document.body) return window.scrollY || document.documentElement.scrollTop || 0;
@@ -6355,6 +6364,7 @@
 
         function setBusy() {
             state = 'busy';
+            clearHideTimer();
             indicator.style.opacity = '1';
             indicator.style.visibility = 'visible';
             indicator.style.transform = 'translateY(6px)';
@@ -6366,18 +6376,23 @@
             state = done ? 'done' : 'idle';
             label.textContent = done ? '已更新' : '下拉刷新';
             spinner.classList.remove('is-spinning');
+            var token = settleToken;
             var hold = done ? 500 : 0;
-            setTimeout(function() {
+            clearHideTimer();
+            hideTimer = setTimeout(function() {
+                if (token !== settleToken) return;
                 indicator.style.opacity = '0';
                 indicator.style.visibility = 'hidden';
                 indicator.style.transform = 'translateY(-28px)';
                 state = 'idle';
+                hideTimer = null;
             }, hold);
         }
 
         function onStart(e) {
             if (state === 'busy' || e.touches.length !== 1) return;
             if (scrollTop() > 2) return;
+            clearHideTimer();
             startY = e.touches[0].clientY;
             pulling = true;
             dist = 0;
@@ -6386,13 +6401,19 @@
         function onMove(e) {
             if (!pulling || state === 'busy') return;
             var raw = e.touches[0].clientY - startY;
-            if (raw <= 0) { dist = 0; render(); return; }
             if (raw > 8 && scrollTop() > 2) { pulling = false; dist = 0; render(); return; }
-            if (state !== 'pulling') state = 'pulling';
             e.preventDefault();
+            if (raw <= 0) { dist = 0; render(); return; }
+            if (state !== 'pulling') state = 'pulling';
             var over = raw > MAX_PULL ? (raw - MAX_PULL) * 0.2 : 0;
             dist = Math.min(raw, MAX_PULL) + over;
             render();
+        }
+
+        function settleGuarded(token, done) {
+            if (token !== settleToken || settledFor === token) return;
+            settledFor = token;
+            settle(done);
         }
 
         function onEnd() {
@@ -6400,12 +6421,20 @@
             pulling = false;
             if (dist >= TRIGGER) {
                 setBusy();
+                var token = ++settleToken;
                 var ret = null;
-                try { ret = onRefresh(); } catch (err) { console.error('[nexus-pull-refresh]', err); }
+                try { ret = onRefresh(); } catch (err) { console.error('[nexus-pull-refresh]', err); settleGuarded(token, false); return; }
                 if (ret && typeof ret.then === 'function') {
-                    ret.then(function() { settle(true); }, function() { settle(false); });
+                    var timeoutTimer = setTimeout(function() { settleGuarded(token, false); }, PULL_TIMEOUT);
+                    ret.then(function() {
+                        clearTimeout(timeoutTimer);
+                        settleGuarded(token, true);
+                    }, function() {
+                        clearTimeout(timeoutTimer);
+                        settleGuarded(token, false);
+                    });
                 } else {
-                    setTimeout(function() { settle(true); }, 400);
+                    setTimeout(function() { settleGuarded(token, true); }, 400);
                 }
             } else {
                 settle(false);
@@ -6413,19 +6442,29 @@
             dist = 0;
         }
 
+        function onCancelGesture() {
+            pulling = false;
+            dist = 0;
+            if (state === 'pulling') state = 'idle';
+            render();
+        }
+
         host.appendChild(indicator);
         scrollEl.addEventListener('touchstart', onStart, { passive: true });
         scrollEl.addEventListener('touchmove', onMove, { passive: false });
         scrollEl.addEventListener('touchend', onEnd, { passive: true });
-        scrollEl.addEventListener('touchcancel', onEnd, { passive: true });
+        scrollEl.addEventListener('touchcancel', onCancelGesture, { passive: true });
 
         return {
             detach: function() {
+                clearHideTimer();
                 scrollEl.removeEventListener('touchstart', onStart);
                 scrollEl.removeEventListener('touchmove', onMove);
                 scrollEl.removeEventListener('touchend', onEnd);
-                scrollEl.removeEventListener('touchcancel', onEnd);
+                scrollEl.removeEventListener('touchcancel', onCancelGesture);
                 delete host.dataset.nxPullRefresh;
+                if (prevPosition !== null) host.style.position = prevPosition;
+                host.style.overscrollBehavior = prevOverscroll;
                 if (indicator.parentNode) indicator.parentNode.removeChild(indicator);
             }
         };

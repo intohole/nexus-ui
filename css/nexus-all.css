@@ -5353,8 +5353,6 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
 }
 .nux-tag--sm { padding: 0 8px; font-size: 11px; line-height: 18px; }
 .nux-tag--primary { color: var(--app-accent); background: rgba(var(--app-accent-rgb), 0.12); }
-.nux-tag--accent { color: var(--app-accent); background: rgba(var(--app-accent-rgb), 0.12); }
-.nux-tag--accent.nux-tag--plain { border-color: rgba(var(--app-accent-rgb), 0.4); }
 .nux-tag--success { color: var(--nx-success); background: rgba(var(--nx-success-rgb), 0.12); }
 .nux-tag--warning { color: var(--nx-warning); background: rgba(var(--nx-warning-rgb), 0.12); }
 .nux-tag--danger { color: var(--nx-danger); background: rgba(var(--nx-danger-rgb), 0.12); }

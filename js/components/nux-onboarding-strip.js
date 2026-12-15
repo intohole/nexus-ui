@@ -6,6 +6,7 @@
             done: { type: Array, default: function () { return []; } },
             dismissKey: { type: String, default: '' }
         },
+        emits: ['dismiss', 'action'],
         data: function () {
             return { dismissed: false };
         },

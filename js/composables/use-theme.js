@@ -1,5 +1,9 @@
 (function() {
-    const { ref, watch, onMounted, onBeforeUnmount } = Vue;
+    if (typeof Vue === 'undefined') {
+        console.error('[nexus-ui] 依赖 Vue 未加载：请先引入 vue.global.prod.js 再加载 use-theme.js。');
+        return;
+    }
+    const { ref, onMounted, onBeforeUnmount } = Vue;
 
     const useTheme = (options = {}) => {
         const storageKey = options.storageKey || 'nx-theme';
@@ -27,7 +31,12 @@
             } else if (followSystem && window.matchMedia) {
                 media = window.matchMedia('(prefers-color-scheme: dark)');
                 applyTheme(media.matches);
-                onSystemChange = (e) => applyTheme(e.matches);
+                onSystemChange = (e) => {
+                    let saved = null;
+                    try { saved = localStorage.getItem(storageKey); } catch (err) { saved = null; }
+                    if (saved === 'dark' || saved === 'light') return;
+                    applyTheme(e.matches);
+                };
                 media.addEventListener ? media.addEventListener('change', onSystemChange)
                                       : media.addListener(onSystemChange);
             } else {

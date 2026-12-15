@@ -26,7 +26,7 @@
                         emit('dismiss');
                     }, props.duration);
                 }
-            });
+            }, { immediate: true });
             onBeforeUnmount(clearTimer);
             function undo() {
                 clearTimer();

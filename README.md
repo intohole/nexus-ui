@@ -110,6 +110,17 @@ await NexusUtils.copyText(text, { success: '已复制', fail: '复制失败' });
 
 返回 `Promise<boolean>`，成功为 `true`；失败时可自行处理或传 `fail` 文案提示。
 
+## 视口命中原语（NexusUtils.onIntersect）
+
+一次性滚动加载哨兵：元素首次进入视口（含预载带）即回调并自动断连，替代各项目手写 `IntersectionObserver` + `disconnect` 样板。无 IO 环境降级为直接回调（`cb(el, null)`）。
+
+```javascript
+const io = NexusUtils.onIntersect(sentinelEl, (el, entries) => {
+    loadMore();                       // 首次命中即触发，observer 已自动断连
+}, { rootMargin: '200px' });          // 默认 200px 预载带；传 0 用 '0px'（!==undefined 判定，防 falsy 覆写）
+// 需要提前放弃时手动 io.disconnect()；不需要则无需管理
+```
+
 ## 结构化结果渲染（NuxResultView + NexusStructured）
 
 统一「AI/接口返回结构化数据 → 表格/键值对展示」，自动探测 `{data:[...]}` 数组为表格（带 summary）、纯键值对象为 KV 列表、其余回退原始 `pre`。替代过去各项目在工具调用结果里手写同一套 table/kv 渲染模板。

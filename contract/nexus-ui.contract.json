@@ -1057,7 +1057,9 @@
     "doneKey": "String",
     "showAfter": "Number"
    },
-   "emits": [],
+   "emits": [
+    "step"
+   ],
    "statics": [],
    "hasTemplate": true
   },
@@ -1071,7 +1073,10 @@
     "done": "Array",
     "dismissKey": "String"
    },
-   "emits": [],
+   "emits": [
+    "dismiss",
+    "action"
+   ],
    "statics": [
     "mount"
    ],

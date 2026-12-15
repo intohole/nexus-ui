@@ -6,6 +6,7 @@
             doneKey: { type: String, default: 'nux_onboarding_done_v1' },
             showAfter: { type: Number, default: 0 }
         },
+        emits: ['step'],
         data: function() {
             return {
                 visible: false,
