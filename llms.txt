@@ -123,7 +123,12 @@ const api = NexusApi.create({
 ```javascript
 NexusUtils.formatDate(dateString);
 NexusUtils.formatDateShort(dateString);
+NexusUtils.formatPeriod(start, end);   // '2018-11 - 至今'；仅起始补'至今'，仅结束'至 X'，空返回 ''
+NexusUtils.formatCurrency(amount);
+NexusUtils.formatNumber(num, decimals);
 NexusUtils.formatPhone(phone);        // 138****1234
+NexusUtils.formatMsg(markdownContent); // Markdown简易渲染
+NexusUtils.truncateText(text, maxLen);
 NexusUtils.debounce(fn, 300);
 NexusUtils.throttle(fn, 300);
 NexusUtils.generateId();
@@ -135,7 +140,12 @@ NexusUtils.downloadFile(content, filename, mimeType);
 NexusUtils.focusables(rootEl);        // 弹层焦点陷阱：容器内可见可聚焦元素列表
 NexusUtils.rovingIndex(e, count, current); // 方向键在列表索引间移动（左右/上下/Home/End 首尾环绕），非导航键返回 -1
 NexusUtils.autoResize(textareaElement);
+NexusUtils.formatDateTime(dateString);    // 2026/06/30 10:30:00（含秒）
+NexusUtils.formatPercent(value, decimals); // 15.6%
+NexusUtils.formatChatTime(timeStr);        // 今天=10:30，其他=06/30 10:30
+NexusUtils.formatTime(dateString);         // 别名=formatRelativeTime
 NexusUtils.formatDateKey(value);           // Date/字符串 → 'YYYY-MM-DD'（本地日期键，日历/签到场景）
+NexusUtils.formatDateTimeHyphen(value, withSeconds); // 'YYYY-MM-DD HH:mm'（连字符风格展示）
 NexusUtils.pad2(n);                        // 两位补零
 NexusUtils.injectStyle(id, css);           // 幂等注入 <style id>（组件样式注入统一出口）
 NexusUtils.compressImage(file, { maxDim: 1600, quality: 0.85, output: 'file' }); // 图片压缩，output: 'file'|'blob'|'dataurl'，PNG 保透明、JPEG 自动填白底，无需压缩时返回原文件

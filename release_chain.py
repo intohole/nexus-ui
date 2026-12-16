@@ -177,17 +177,20 @@ def c5_current_ref_snapshot() -> tuple[Check, list[str]]:
 
 
 def c6_external_gates() -> Check:
-    c = Check("C6", "外部门禁 check_deps + check_duplication + check_component_refs + check_line_budget")
+    c = Check("C6", "外部门禁 check_deps + check_duplication + check_component_refs + check_line_budget + check_fleet_utils")
     code1, out1 = sh([sys.executable, "check_deps.py"], REPO)
     code2, out2 = sh([sys.executable, "check_duplication.py"], REPO)
     code3, out3 = sh([sys.executable, "check_component_refs.py"], REPO)
     code4, out4 = sh([sys.executable, "check_line_budget.py"], REPO)
+    code5, out5 = sh([sys.executable, "check_fleet_utils.py"], REPO)
     m = re.search(r"异常文件 (\d+) 个", out1)
     n_bad = int(m.group(1)) if m else -1
-    c.ok = code1 == 0 and code2 == 0 and code3 == 0 and code4 == 0 and n_bad == 0
+    fleet_line = next((ln for ln in out5.splitlines() if ln.startswith("[fleet-utils]")), "")
+    c.ok = code1 == 0 and code2 == 0 and code3 == 0 and code4 == 0 and code5 == 0 and n_bad == 0
     c.detail = (
         f"check_deps exit={code1} 异常 {n_bad}, check_duplication exit={code2}, "
-        f"component_refs exit={code3}, line_budget exit={code4}"
+        f"component_refs exit={code3}, line_budget exit={code4}, "
+        f"fleet_utils exit={code5} {fleet_line[:120]}"
     )
     return c
 
