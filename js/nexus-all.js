@@ -6568,12 +6568,20 @@
             dist = 0;
         }
 
+        function disarm() {
+            pulling = false;
+            dist = 0;
+            if (state === 'pulling') state = 'idle';
+            render();
+        }
+
         function onMove(e) {
             if (!pulling || state === 'busy') return;
             var raw = e.touches[0].clientY - startY;
-            if (raw > 8 && scrollTop() > 2) { pulling = false; dist = 0; render(); return; }
+            if (raw === 0) return;
+            if (raw < 0) { disarm(); return; }
+            if (scrollTop() > 2) { disarm(); return; }
             e.preventDefault();
-            if (raw <= 0) { dist = 0; render(); return; }
             if (state !== 'pulling') state = 'pulling';
             var over = raw > MAX_PULL ? (raw - MAX_PULL) * 0.2 : 0;
             dist = Math.min(raw, MAX_PULL) + over;

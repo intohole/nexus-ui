@@ -2,7 +2,7 @@
 
 判据锚定行为面特征（不锚实现细节行号）：
 - swipe onMove 必带 buttons 守卫（幽灵拖拽破口）+ onCancel 不得盲归零 + _wasDrag 全路径复位
-- pull-refresh armed 期间恒拦 preventDefault（raw<=0 首帧抖动关窗）+ touchcancel 独立 handler 与 detach 配对 + settle 超时兜底
+- pull-refresh 下拉方向才拦 preventDefault（raw<0 解除武装放行原生滚动）+ touchcancel 独立 handler 与 detach 配对 + settle 超时兜底
 - undo-toast watch immediate（首挂重显）
 - onIntersect 可构造性检测（typeof function 而非 in 窗）+ 降级签名带 entries 位
 - drawer onMounted immediate acquire（对照 nux-modal v2.127.0 同族修复不回退）
@@ -43,8 +43,11 @@ def test_pull_refresh_cancel_split_and_guarded_settle():
         "pull-refresh 缺已结算互斥守卫——迟到 resolve 会在超时后二次 settle 闪「已更新」"
     )
     body = re.search(r"function onMove\(e\)\s*\{(.*?)\n        \}", src, re.S)
-    assert body and "e.preventDefault()" in body.group(1), (
-        "pull-refresh onMove 缺恒拦 preventDefault——顶部首帧抖动漏拦 iOS 橡皮筋"
+    assert body and re.search(r"if \(raw < 0\)\s*\{[^}]*return;\s*\}", body.group(1)), (
+        "pull-refresh onMove 上滑方向未解除武装——顶部上滑原生滚动会被 preventDefault 锁死"
+    )
+    assert body.group(1).index("raw < 0") < body.group(1).index("e.preventDefault()"), (
+        "pull-refresh onMove 方向判必须早于 preventDefault——非下拉方向不得拦截滚动"
     )
 
 

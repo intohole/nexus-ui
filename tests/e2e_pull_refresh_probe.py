@@ -2,8 +2,8 @@
 """NexusPullRefresh 行为探针：拦截窗口/cancel 语义/错误路径/超时兜底/定时器互清/detach 还原。
 
 场景（对应深度 review B5/B8 族修复验收，锚定行为非实现）：
-  P1 首帧抖动拦截：armed 态 raw=-1 touchmove → 必须 preventDefault（iOS 橡皮筋破口）
-  P2 常规拉取拦截：raw=5 touchmove → preventDefault（防回潮基线）
+  P1 上滑放行：armed 态 raw=-1 touchmove 不得 preventDefault，且解除武装（后续下拉不再拦）
+  P2 常规拉取拦截：重新起手 raw=5 touchmove → preventDefault（防回潮基线）
   P3 touchcancel 不触发刷新：dist≥TRIGGER 时系统抢断 → onRefresh 零调用
   P4 同步抛错不播报成功：onRefresh 抛错 → 500ms 后 label 非「已更新」
   P5 永挂 Promise 超时兜底：hang → 15s 后回 idle 不再 busy
@@ -11,7 +11,8 @@
   P7 done 互清：hold 窗口内新拉 → 旧隐藏定时器不得吞掉新拉指示器
   P8 detach 还原 host 内联样式（position/overscroll-behavior）
   P9 detach 后事件零回调
-  --prove-red：P1 注入旧行为（raw<=0 早退不拦）必红
+  P10 内层滚动容器顶部上滑必须走原生滚动（真触屏 CDP；旧版恒拦会锁死 scrollTop=0）
+  --prove-red：P1/P10 注入旧行为必红
 
 用法: python3 nexus-ui/tests/e2e_pull_refresh_probe.py [--prove-red]
 """
@@ -46,27 +47,29 @@ async def run_case(pw, port: str, prove_red: bool) -> list[tuple[str, bool, str]
             "() => { const el = document.querySelector('.nx-pull-refresh'); if (!el) return false; return el.style.visibility === 'visible' && parseFloat(el.style.opacity) > 0.2; }"
         )
 
-    # P1+P2：armed 拦截窗口
+    # P1+P2：armed 方向判定窗口
     await page.evaluate("window.__probe.attach({})")
     p1 = await page.evaluate(
         """() => {
             const { touch } = window.__probe;
             document.body.dispatchEvent(touch('touchstart', 10));
-            const ev = touch('touchmove', 9);
-            const prevented = !document.body.dispatchEvent(ev);
-            return prevented;
+            const up = !document.body.dispatchEvent(touch('touchmove', 9));
+            const after = !document.body.dispatchEvent(touch('touchmove', 15));
+            return { up, after };
         }"""
     )
-    results.append(("P1 首帧抖动拦截（raw=-1 preventDefault）", p1, f"prevented={p1}"))
+    p1_ok = (not p1["up"]) and (not p1["after"])
+    results.append(("P1 上滑放行（raw<0 不拦且解除武装）", p1_ok, str(p1)))
 
     p2 = await page.evaluate(
         """() => {
             const { touch } = window.__probe;
+            document.body.dispatchEvent(touch('touchstart', 10));
             const ev = touch('touchmove', 15);
             return !document.body.dispatchEvent(ev);
         }"""
     )
-    results.append(("P2 常规拉取拦截（raw=5 preventDefault）", p2, f"prevented={p2}"))
+    results.append(("P2 常规拉取拦截（raw>0 preventDefault）", p2, f"prevented={p2}"))
     await page.evaluate("window.__probe.detachAll()")
 
     # P3：touchcancel 不触发刷新
@@ -180,6 +183,33 @@ async def run_case(pw, port: str, prove_red: bool) -> list[tuple[str, bool, str]
         }"""
     )
     results.append(("P9 detach 后事件零回调", p9 == 0, f"refreshed={p9}"))
+
+    # P10：真触屏在内层滚动容器顶部上滑 → 原生滚动必须推进（不得被 armed 拦截锁死）
+    await page.evaluate(
+        """() => {
+            const el = document.getElementById('inner-scroll');
+            el.scrollTop = 0;
+            window.__probe.innerHandle = NexusPullRefresh.attach(el, {
+                onRefresh: function () { window.__probe.refreshed++; return Promise.resolve(); }
+            });
+        }"""
+    )
+    cdp = await page.context.new_cdp_session(page)
+    rect = await page.evaluate(
+        "() => { const r = document.getElementById('inner-scroll').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }"
+    )
+    y1 = rect["y"] + 60
+    y2 = rect["y"] - 80
+    await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": rect["x"], "y": y1, "id": 1}]})
+    for i in range(1, 13):
+        y = y1 + (y2 - y1) * i / 12
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": rect["x"], "y": y, "id": 1}]})
+        await page.wait_for_timeout(16)
+    await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    await page.wait_for_timeout(300)
+    scrolled = await page.evaluate("document.getElementById('inner-scroll').scrollTop")
+    results.append(("P10 内层滚动容器顶部上滑原生滚动不被锁死", scrolled > 50, f"scrollTop={scrolled}"))
+    await page.evaluate("window.__probe.innerHandle && window.__probe.innerHandle.detach()")
 
     ok_errors = not errors
     results.append(("零 pageerror", ok_errors, "; ".join(errors)[:120] or "干净"))

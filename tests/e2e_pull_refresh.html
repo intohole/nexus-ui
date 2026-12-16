@@ -7,16 +7,19 @@
 <script src="/js/nexus-pull-refresh.js?old=0"></script>
 <script>
   if (new URLSearchParams(location.search).get('old') === '1') {
-    document.write('<script src="/v2.127.1/js/nexus-pull-refresh.js"><\/script>');
+    document.write('<script src="/v2.127.2/js/nexus-pull-refresh.js"><\/script>');
   }
 </script>
 <style>
   html, body { margin: 0; padding: 0; }
   body { font-family: sans-serif; }
   #pullzone { min-height: 120vh; padding: 16px; }
+  #inner-scroll { height: 240px; overflow-y: auto; border: 1px solid #ccc; }
+  #inner-scroll-inner { height: 1200px; padding: 8px; }
 </style>
 </head>
 <body>
+<div id="inner-scroll"><div id="inner-scroll-inner">内层滚动区</div></div>
 <div id="pullzone">下拉刷新探针区</div>
 <script>
   window.__probe = {
