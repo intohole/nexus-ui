@@ -7,6 +7,11 @@ S288 误删事故根因：format 族 18 个公共函数基于 nexus-ui 仓内零
 全工作区 .js/.html 的调用点：无保护硬调用悬空即红；特性探测（if/&&/三元守卫）与可选链
 调用属跨版本钉版舰队的合法弱依赖，仅 WARN 不阻断。
 
+属性读取（NexusUtils.<name>.bind / 赋值 / 回调传参，不跟随括号）与调用同等致命——
+oneNote js/common/utils.js 静态 utils.js 在 IIFE 内 `.bind(NexusUtils)` 快照缺键即抛
+TypeError，window.utils 永不定义，登录时抛 utils is not defined（r359 事故形态）；读取点
+按同一规则分级：truthiness 探针（if 条件内 / typeof / && / || / 三元）为弱依赖，取值即红。
+
 用法:
     python3 nexus-ui/check_fleet_utils.py
 """
@@ -36,6 +41,9 @@ SCAN_SUFFIXES = {".js", ".html"}
 
 CALL_RE = re.compile(
     r"NexusUtils(?P<opt1>\??)\.(?P<name>[A-Za-z_$][\w$]*)\s*(?P<opt2>\??)\("
+)
+READ_RE = re.compile(
+    r"NexusUtils(?P<opt>\??)\.(?P<name>[A-Za-z_$][\w$]*)(?![\w$])(?!\s*\??\()(?!\s*=(?!=))"
 )
 ASSIGN_RE = re.compile(r"(?:window\.)?NexusUtils\.([A-Za-z_$][\w$]*)\s*=(?!=)")
 NAME_TEST_TMPL = r"NexusUtils\??\.{name}\b"
@@ -158,7 +166,23 @@ def _guarded_inline(window_text: str, name: str) -> bool:
 
 
 def classify_call(text: str, match: re.Match[str]) -> str:
-    if match.group("opt1") == "?" or match.group("opt2") == "?":
+    optional = match.group("opt1") == "?" or match.group("opt2") == "?"
+    return _classify(text, match, optional)
+
+
+def classify_read(text: str, match: re.Match[str]) -> str:
+    if match.group("opt") == "?":
+        return "optional"
+    tail = text[match.end():match.end() + 8].lstrip()
+    if tail[:1] in (")", "?", "&", "|"):
+        return "guarded"
+    if text[max(0, match.start() - 12):match.start()].rstrip().endswith("typeof"):
+        return "guarded"
+    return _classify(text, match, False)
+
+
+def _classify(text: str, match: re.Match[str], optional: bool) -> str:
+    if optional:
         return "optional"
     start = max(0, match.start() - LOOKBACK_CHARS)
     window_text = text[start:match.start()]
@@ -179,9 +203,10 @@ def _pruned_dirs(dirnames: list[str]) -> None:
     dirnames[:] = kept
 
 
-def scan_workspace(surface: set[str]) -> tuple[list[str], list[str]]:
+def scan_workspace(surface: set[str]) -> tuple[list[str], list[str], int]:
     hard_failures: list[str] = []
     weak_probes: list[str] = []
+    read_count = 0
     for dirpath, dirnames, filenames in os.walk(WORKSPACE):
         _pruned_dirs(dirnames)
         for filename in filenames:
@@ -203,7 +228,19 @@ def scan_workspace(surface: set[str]) -> tuple[list[str], list[str]]:
                     hard_failures.append(location)
                 else:
                     weak_probes.append(f"{location} [{kind}]")
-    return sorted(set(hard_failures)), sorted(set(weak_probes))
+            for match in READ_RE.finditer(text):
+                read_count += 1
+                name = match.group("name")
+                if name in surface:
+                    continue
+                line_no = text.count("\n", 0, match.start()) + 1
+                kind = classify_read(text, match)
+                location = f"{rel.as_posix()}:{line_no} NexusUtils.{name}"
+                if kind == "hard":
+                    hard_failures.append(location)
+                else:
+                    weak_probes.append(f"{location} [{kind}]")
+    return sorted(set(hard_failures)), sorted(set(weak_probes)), read_count
 
 
 def main() -> int:
@@ -211,7 +248,7 @@ def main() -> int:
         print(f"[fleet-utils] FAIL 表面源目录缺失: {SURFACE_DIRS}")
         return 2
     surface = utils_surface()
-    hard_failures, weak_probes = scan_workspace(surface)
+    hard_failures, weak_probes, read_count = scan_workspace(surface)
     if weak_probes:
         print(f"[fleet-utils] WARN {len(weak_probes)} 处悬空弱依赖（特性探测/可选链，不阻断）:")
         for item in weak_probes:
@@ -222,7 +259,7 @@ def main() -> int:
             print(f"  x {item}")
         print("处置：恢复该工具到 js/utils|core 源模块并发补丁版，或同轮把全部消费方迁到现存 API。")
         return 1
-    print(f"[fleet-utils] PASS 舰队全部 NexusUtils 硬调用均有表面实现（表面 {len(surface)} 键，弱依赖 {len(weak_probes)} 处）")
+    print(f"[fleet-utils] PASS 舰队全部 NexusUtils 硬调用均有表面实现（表面 {len(surface)} 键，属性读取 {read_count} 处，弱依赖 {len(weak_probes)} 处）")
     return 0
 
 
