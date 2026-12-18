@@ -314,6 +314,28 @@
   --nx-line-break-cjk: strict;
 }
 
+/*
+ * ===== 审美底座标度补全（深化 · 行高 / 阴影 / 缓动 / 时长） =====
+ * 补齐组件与品牌层常用的"质感"标度，供全舰队消费；纯新增、不改既有取值（旧版宿主零影响）。
+ * 行高四档：tight 标题 / snug 紧凑块 / base 正文(=--nx-leading) / relaxed 长文。
+ * 阴影 xs = 静止描边级（深度只给 hover / 浮层）；缓动 soft = 软而稳收束曲线；时长三档数值。
+ * 组件与宿主消费示例：box-shadow: var(--nx-shadow-xs); transition: transform var(--nx-dur) var(--nx-ease-soft);
+ */
+:root {
+  --nx-leading-tight: 1.12;
+  --nx-leading-snug: 1.4;
+  --nx-leading-base: 1.6;
+  --nx-leading-relaxed: 1.75;
+  --nx-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --nx-ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
+  --nx-dur-fast: 150ms;
+  --nx-dur: 250ms;
+  --nx-dur-slow: 350ms;
+}
+[data-theme="dark"] {
+  --nx-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
 /* ===== nexus-base.css ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
