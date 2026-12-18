@@ -1,6 +1,6 @@
 /* ===== nexus-ui · 应用层审美基底 nexus-aesthetic.css（Apple-HIG 纪律 · opt-in 引用）=====
    单一来源：各业务应用只需在页面 CSS 之后加一行
-     <link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.127.6/css/nexus-aesthetic.css">
+     <link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.127.6/aesthetic/nexus-aesthetic.css">
    即获得统一的缓动 / 字距 / 焦点环 / 等宽数字 / 内容健壮性。
    纪律：只调质感不动骨架，不覆盖品牌色板（--wp-*/--app-accent 保留），纯消费 --nx-* 令牌。 */
 
