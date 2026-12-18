@@ -328,3 +328,50 @@
 [data-theme="dark"] {
   --nx-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
+
+/*
+ * ===== 应用层令牌方案 v2（多参考 apple / google / vercel(Geist) / claude / minimalist 设计库横向比对）=====
+ * 结论：语义色角色族（bg/text/border/primary/success/warning/danger/info/sidebar/chart）nexus 已完备；
+ * 缺的是"非色彩标度"——字重/字距/提升全档/状态层/焦点环/容器宽/图标尺寸/模糊。本次纯新增补齐，供各应用层消费。
+ * 纪律约束（对齐 llms 契约）：字重只用 400/600/700（Windows YaHei 无真 500）；字距仅西文/数字用，中文正文禁用。
+ */
+:root {
+  /* 字重档 */
+  --nx-fw-regular: 400;
+  --nx-fw-semibold: 600;
+  --nx-fw-bold: 700;
+  /* 字距档（仅西文/数字/大标题；中文正文禁 letter-spacing） */
+  --nx-tracking-tight: -0.02em;
+  --nx-tracking-normal: 0;
+  --nx-tracking-wide: 0.06em;
+  /* 提升全档（对齐 Vercel Geist 2xs..2xl；xs 已在上方，补其余） */
+  --nx-shadow-2xs: 0 1px 1px rgba(0, 0, 0, 0.04);
+  --nx-shadow-xl: 0 16px 40px -16px rgba(0, 0, 0, 0.16);
+  --nx-shadow-2xl: 0 32px 72px -24px rgba(0, 0, 0, 0.22);
+  /* 状态层不透明度（Material state layer 范式；按叠加 alpha 消费） */
+  --nx-state-hover: 0.06;
+  --nx-state-pressed: 0.10;
+  --nx-state-focus: 0.12;
+  /* 焦点环 */
+  --nx-ring-width: 2px;
+  --nx-ring-offset: 2px;
+  /* 容器宽度档（内容最大宽） */
+  --nx-container-sm: 640px;
+  --nx-container-md: 768px;
+  --nx-container-lg: 1024px;
+  --nx-container-xl: 1280px;
+  --nx-container-2xl: 1440px;
+  /* 图标尺寸档 */
+  --nx-icon-sm: 16px;
+  --nx-icon-md: 20px;
+  --nx-icon-lg: 24px;
+  /* 模糊/玻璃档（glass 组件消费；--nx-glass-blur 已存在） */
+  --nx-blur-sm: 8px;
+  --nx-blur-md: 16px;
+  --nx-blur-lg: 24px;
+}
+[data-theme="dark"] {
+  --nx-shadow-2xs: 0 1px 1px rgba(0, 0, 0, 0.30);
+  --nx-shadow-xl: 0 16px 40px -16px rgba(0, 0, 0, 0.55);
+  --nx-shadow-2xl: 0 32px 72px -24px rgba(0, 0, 0, 0.65);
+}
