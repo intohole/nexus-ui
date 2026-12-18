@@ -1,0 +1,62 @@
+/* ===== nexus-ui · 应用层审美基底 nexus-aesthetic.css（Apple-HIG 纪律 · opt-in 引用）=====
+   单一来源：各业务应用只需在页面 CSS 之后加一行
+     <link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.127.6/css/nexus-aesthetic.css">
+   即获得统一的缓动 / 字距 / 焦点环 / 等宽数字 / 内容健壮性。
+   纪律：只调质感不动骨架，不覆盖品牌色板（--wp-*/--app-accent 保留），纯消费 --nx-* 令牌。 */
+
+/* ① 交互缓动统一到 --nx-ease-soft（Apple 软稳曲线 cubic-bezier(.32,.72,0,1)） */
+a,
+button,
+[role="button"],
+[class*="btn"],
+[class*="-btn"],
+[class*="tab"],
+input,
+select,
+textarea {
+    transition-timing-function: var(--nx-ease-soft, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+/* ② 标题均衡换行 + 大标题负字距（--nx-tracking-tight）+ 正文末行不留孤字 */
+h1, h2, h3 {
+    text-wrap: balance;
+}
+h1 {
+    letter-spacing: var(--nx-tracking-tight, -0.02em);
+}
+p {
+    text-wrap: pretty;
+}
+
+/* ③ 内容健壮：异常长串（外链 / 长英文 / 用户输入）不撑破布局 */
+body,
+p,
+[class*="-desc"],
+[class*="-title"] {
+    overflow-wrap: break-word;
+}
+
+/* ④ 焦点环统一（--nx-ring-width / --nx-ring-offset），色沿用品牌 --app-accent */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: var(--nx-ring-width, 2px) solid var(--nx-focus-color, var(--app-accent, #0EA5E9));
+    outline-offset: var(--nx-ring-offset, 2px);
+}
+
+/* ⑤ 数字等宽对齐（分数 / 统计 / 指标，便于扫描） */
+[class*="score"],
+[class*="num"],
+[class*="stat"] {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ⑥ 减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+    a, button, [class*="btn"], [class*="tab"] {
+        transition: none;
+    }
+}
