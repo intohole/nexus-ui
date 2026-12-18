@@ -1,0 +1,33 @@
+nexus-ui 应用层令牌方案 v2 · 发版 runbook
+生成: 2026-12-18   分支: feat/design-aesthetic-token-base (a284d55)
+================================================================
+【前提】必须在能 SSH 连通四节点(songguokr / god / edge-03 / edge-04)的机器上执行。
+本 agent 沙箱内四节点 SSH 不可达，故未执行 --ship。
+【铁律】严禁在未 ship 时跑 release_chain --apply —— sync_version 会把全工作区 refs
+       改成新版本，而 CDN 尚无可发布版本 → 全舰队 404/SRI 断链白屏（灾难级）。
+
+一、nexus-ui 底座发版（全舰队共用）
+  git checkout main
+  git merge --no-ff feat/design-aesthetic-token-base
+  # 手工 bump：package.json 与 deps.json 内 nexus-ui 的 version 2.127.4 -> 2.127.5（两处一致，C1 要求）
+  python3 nexus-ui/release_chain.py --apply       # build_all / sync_version / sync_asset_hash --fix / publish_version（此步改写全工作区 refs）
+  # 逐仓外科提交 sync_version 产生的引用改动（禁 git add -A；先 mtime 盘点避让并行会话；中文路径 core.quotePath=false），git push
+  python3 nexus-ui/release_chain.py --verify       # C1~C9 全绿 + 链尾闭合（教训#1906 快照冻结时序）
+  python3 nexus-ui/release_chain.py --ship          # 四节点分发：预检 + 快照本地直传 rsync + 三查（文件数/md5/du）
+
+二、门户落用令牌（可先于 nexus 发版：portal-core --sg-* 已 var(--nx-*, 品牌回退) 投影，回退值即时生效）
+  cd portalHome && git push origin HEAD
+  python3 publish.py                # 发布门户静态到四节点（需节点 SSH）
+  python3 publish.py --skip-smoke   # 或跳过发布后冒烟
+
+三、验证清单
+  - release_chain --verify 结论「全绿」
+  - 公网 /nexus-ui/v2.127.5/css/nexus-all.css 返回 200 且含 --nx-shadow-xl / --nx-container-xl 等
+  - 门户任一页 getComputedStyle(document.documentElement).getPropertyValue('--sg-container-xl') == '1280px'
+  - 各应用在网（抽检 3-5 个）无白屏、console 无 SRI 报错
+
+本轮令牌增量（均纯新增、零改既有值）：
+  --nx-leading-{tight,snug,base,relaxed}  --nx-shadow-{2xs,xs,xl,2xl}
+  --nx-ease-soft  --nx-dur-{fast,,slow}  --nx-fw-{regular,semibold,bold}
+  --nx-tracking-{tight,normal,wide}  --nx-state-{hover,pressed,focus}
+  --nx-ring-{width,offset}  --nx-container-{sm,md,lg,xl,2xl}  --nx-icon-{sm,md,lg}  --nx-blur-{sm,md,lg}
