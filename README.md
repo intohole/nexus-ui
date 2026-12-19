@@ -144,6 +144,24 @@ const st = window.NexusStructured.build(result); // {kind:'table'|'kv'|'raw', ..
 - `NexusStructured.format(result)` → 格式化兜底文本（对应旧 `formatResult`）。
 - `NexusStructured.isError(result)` → 是否为错误对象（含 `error` 字段）。
 
+## 内在布局原语与多端避让（v2.128+）
+
+零媒体查询自适应的布局工具类（Every Layout 式 intrinsic design），引入 nexus-all.css 后即可用，纯增量、低特异性（`:where` 子代），不替换 `nux-layout-*` 骨架：
+
+| 类 | 作用 | 可调变量 |
+|---|---|---|
+| `.nx-flow` | 纵向节奏（相邻子元素统一间距） | `--flow-space`（1em） |
+| `.nx-cluster` | 横向聚合自动换行 | `--cluster-gap/align/justify` |
+| `.nx-wrap` | 内容宽容器（居中 + 安全内距） | `--wrap-max`（`--nx-container-xl`）/`--wrap-pad` |
+| `.nx-grid` | 自适应栅格（列数随宽自动增减） | `--grid-min`（16rem）/`--grid-gap` |
+| `.nx-switcher` | 等宽列，阈值处整体塌陷单列 | `--switch-at`（40rem） |
+| `.nx-cover` | 首屏满高块 | `--cover-min`（100svh） |
+| `.nx-frame` | 固定比例媒体框（媒体自动裁切） | `--frame-ratio`（16/9） |
+| `.nx-text-fluid-*` | 流体标题档（仅标题/大字号） | — |
+| `.nx-bottom-safe` / `.nx-above-bottom` | 底栏避让（≤768 生效） | `--nx-bottom-nav-h`（64px） |
+
+新增单源令牌：`--nx-bottom-nav-h`、`--nx-viewport-h`（`calc(100dvh - --nxs-header-h - --nx-safe-top)`）、`--nx-text-fluid-*`。详见 `llms.txt`「内在布局原语与多端避让」章。演示：`demo/layout-primitives.html`。
+
 ## 项目结构
 
 ```

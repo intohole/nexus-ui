@@ -1,0 +1,88 @@
+/* =====================================================================
+ * nexus-primitives.css —— 内在布局原语 + 多端避让原语（纯增量工具类）
+ * 设计取向：零媒体查询自适应（Every Layout 式 intrinsic design），
+ * 组件落在任何宽度容器都自动取档，无需业务再手写断点。
+ * 全部使用低特异性选择器（元素类 + :where 子代），业务自有样式可自然覆盖；
+ * 不替换、不改写任何既有 nux-layout-* 骨架，引入 nexus-all.css 即可用。
+ * ===================================================================== */
+
+/* ---- Flow：纵向节奏（相邻子元素自动获得统一间距） ----
+ * 用法：<div class="nx-flow" style="--flow-space:1.25rem">…</div>
+ * 注意：相对选择器必须写作 `.nx-flow > :where(* + *)`；
+ *       `:where(> * + *)` 为非法选择器会被整条静默丢弃，勿改。 */
+.nx-flow > :where(* + *) { margin-block-start: var(--flow-space, 1em); }
+
+/* ---- Cluster：横向聚合，自动换行，横纵间距统一 ---- */
+.nx-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cluster-gap, var(--nx-space-3));
+    align-items: var(--cluster-align, center);
+    justify-content: var(--cluster-justify, flex-start);
+}
+
+/* ---- Wrap：页面内容宽度容器（横向居中 + 安全内距），复用容器宽令牌 ---- */
+.nx-wrap {
+    inline-size: 100%;
+    max-inline-size: var(--wrap-max, var(--nx-container-xl, 1280px));
+    margin-inline: auto;
+    padding-inline: var(--wrap-pad, var(--nx-space-4));
+}
+
+/* ---- Grid：自适应栅格（列数随可用宽度自动增减，无需媒体查询） ----
+ * 用法：<div class="nx-grid" style="--grid-min:11rem;--grid-gap:1rem">…</div>
+ * min() 保证极窄屏单列不溢出。 */
+.nx-grid {
+    display: grid;
+    gap: var(--grid-gap, var(--nx-space-4));
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 16rem), 100%), 1fr));
+}
+
+/* ---- Switcher：等宽列，在阈值处整体一起塌陷为单列 ---- */
+.nx-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--switch-gap, var(--nx-space-4));
+}
+.nx-switcher > * {
+    flex-grow: 1;
+    flex-basis: calc((var(--switch-at, 40rem) - 100%) * 999);
+}
+
+/* ---- Cover：首屏满高块（hero/落地页），内容纵向分布 ----
+ * 依赖 body 既有 safe-area padding 处理刘海，此处不再叠加安全区，防双计。 */
+.nx-cover {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100vh;
+    min-block-size: var(--cover-min, 100svh);
+}
+
+/* ---- Frame：固定比例媒体框，内部媒体自动裁切填充 ---- */
+.nx-frame {
+    aspect-ratio: var(--frame-ratio, 16 / 9);
+    overflow: hidden;
+}
+.nx-frame > :where(img, picture, video, canvas, iframe, svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+/* ---- 流体标题档（仅标题/大字号；正文保持固定 rem，防 CJK 笔画发虚、行高错位） ----
+ * clamp 中间段随视口平滑缩放；每档配套行高令牌，避免大字号撞行高。 */
+.nx-text-fluid-lg { font-size: var(--nx-text-fluid-lg); line-height: var(--nx-leading-snug); }
+.nx-text-fluid-xl { font-size: var(--nx-text-fluid-xl); line-height: var(--nx-leading-snug); }
+.nx-text-fluid-2xl { font-size: var(--nx-text-fluid-2xl); line-height: var(--nx-leading-tight); }
+.nx-text-fluid-3xl { font-size: var(--nx-text-fluid-3xl); line-height: var(--nx-leading-tight); }
+
+/* ---- 底部导航避让原语（收口各应用 64/72/80/100/132/148px 魔数） ----
+ * 底栏仅 ≤768 显示，故避让同样只在移动端生效。
+ * `.nx-bottom-safe`  给自绘滚动容器/页面主区补出底栏高度；
+ * `.nx-above-bottom` 给 position:fixed 悬浮件（FAB/浮标）抬到安全区之上。
+ * 高度单源：--nx-bottom-nav-h（nexus-tokens.css，默认 64px）。 */
+@media (max-width: 768px) {
+    .nx-bottom-safe { padding-bottom: calc(var(--nx-bottom-nav-h, 64px) + var(--nx-safe-bottom) + var(--nx-space-1)); }
+    .nx-above-bottom { bottom: calc(var(--nx-bottom-nav-h, 64px) + var(--nx-safe-bottom) + var(--nx-space-3)); }
+}

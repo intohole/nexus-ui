@@ -135,6 +135,15 @@
 :root {
   /* 布局骨架（nexus-layout.css 消费；宿主可覆盖 --nxs-header-h 调整顶栏高度） */
   --nxs-header-h: 56px;
+  /* 底栏高度单源（与 --nxs-header-h 对称）：底栏避让/自绘底栏统一消费，禁写死 64px */
+  --nx-bottom-nav-h: 64px;
+  /* 可用视口高（固定顶栏下方内容区高度单源，供自绘滚动区/满高块消费） */
+  --nx-viewport-h: calc(100dvh - var(--nxs-header-h, 56px) - var(--nx-safe-top, 0px));
+  /* 流体标题档（clamp 仅用于 ≥lg 的标题/大字号；正文保持固定 rem，防 CJK 笔画发虚、行高错位） */
+  --nx-text-fluid-lg: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+  --nx-text-fluid-xl: clamp(1.25rem, 1.05rem + 0.9vw, 1.5rem);
+  --nx-text-fluid-2xl: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+  --nx-text-fluid-3xl: clamp(1.75rem, 1.35rem + 2vw, 2.5rem);
 }
 
 /*

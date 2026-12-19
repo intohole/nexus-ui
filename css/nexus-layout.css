@@ -440,7 +440,7 @@
     }
 
     .nx-bottom-nav-mode .nux-layout-main {
-        padding-bottom: calc(64px + var(--nx-safe-bottom));
+        padding-bottom: calc(var(--nx-bottom-nav-h, 64px) + var(--nx-safe-bottom));
     }
 }
 
@@ -535,6 +535,6 @@
 @media (max-width: 768px) {
     body:has(.nux-bottom-nav) .nux-layout-main,
     body:has(.nux-bottom-nav) .nx-bottom-nav-safe {
-        padding-bottom: calc(64px + var(--nx-safe-bottom));
+        padding-bottom: calc(var(--nx-bottom-nav-h, 64px) + var(--nx-safe-bottom));
     }
 }

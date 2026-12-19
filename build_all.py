@@ -135,6 +135,8 @@ CSS_FILES: list[str] = [
     "nexus-markdown.css",
     "nexus-chat.css",
     "nexus-ai-chat.css",
+    # 内在布局原语与多端避让工具类（纯增量、低特异性；排在组件之后、移动端覆盖之前）
+    "nexus-primitives.css",
     # 移动端适配层收尾：44px 触控地板/安全区/抽屉等覆盖规则必须排在组件模块之后，
     # 否则组件内的 40px/36px coarse 规则反向压掉地板（文件自身注释的「收编出口」语义）。
     "nexus-mobile.css",

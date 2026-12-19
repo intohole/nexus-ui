@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>nexus-ui · 内在布局原语演示</title>
+<link rel="stylesheet" href="../css/nexus-all.css">
+<style>
+    body { background: var(--nx-bg-base); color: var(--nx-text-body); margin: 0; }
+    .demo-head { padding: var(--nx-space-8) 0 var(--nx-space-4); }
+    .demo-head h1 { margin: 0 0 var(--nx-space-2); color: var(--nx-text-heading); }
+    .demo-section { margin: 0 0 var(--nx-space-8); }
+    .demo-section > h2 { font-size: var(--nx-text-lg); color: var(--nx-text-heading); margin: 0 0 var(--nx-space-3); }
+    .demo-note { font-size: var(--nx-text-sm); color: var(--nx-text-muted); margin: 0 0 var(--nx-space-3); }
+    .demo-box { background: var(--nx-bg-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius-md); padding: var(--nx-space-3); box-shadow: var(--nx-shadow-xs); }
+    .demo-box.accent { border-color: var(--nx-border-accent); }
+    .demo-card { background: var(--nx-bg-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius-md); padding: var(--nx-space-4); }
+    .demo-frame { border-radius: var(--nx-radius-md); background: linear-gradient(135deg, var(--app-accent), var(--app-accent-hover)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+    .demo-swatch { height: 56px; border-radius: var(--nx-radius-sm); }
+    .vp-tag { position: fixed; right: var(--nx-space-4); bottom: var(--nx-space-4); background: var(--nx-text-heading); color: #fff; font: 12px var(--nx-font-mono); padding: 6px 10px; border-radius: var(--nx-radius-full); z-index: 10; }
+</style>
+</head>
+<body>
+<div class="nx-wrap">
+    <header class="demo-head">
+        <h1 class="nx-text-fluid-2xl">内在布局原语演示</h1>
+        <p class="demo-note">缩小/放大浏览器窗口或改用手机，各区块自动重排，无需任何媒体查询。</p>
+    </header>
+
+    <section class="demo-section">
+        <h2>nx-flow · 纵向节奏</h2>
+        <p class="demo-note">相邻子块自动获得统一间距（--flow-space: 1rem）。</p>
+        <div class="nx-flow" style="--flow-space: 1rem;">
+            <div class="demo-box">第一块</div>
+            <div class="demo-box">第二块</div>
+            <div class="demo-box">第三块</div>
+        </div>
+    </section>
+
+    <section class="demo-section">
+        <h2>nx-cluster · 横向聚合</h2>
+        <p class="demo-note">标签/按钮组自动换行（--cluster-gap: 0.5rem）。</p>
+        <div class="nx-cluster" style="--cluster-gap: 0.5rem;">
+            <span class="demo-box">标签一</span>
+            <span class="demo-box">标签二</span>
+            <span class="demo-box">标签三</span>
+            <span class="demo-box">标签四</span>
+            <span class="demo-box">标签五</span>
+            <span class="demo-box">标签六</span>
+        </div>
+    </section>
+
+    <section class="demo-section">
+        <h2>nx-grid · 自适应栅格</h2>
+        <p class="demo-note">列数随可用宽度自动增减（--grid-min: 12rem；极窄屏自动单列）。</p>
+        <div class="nx-grid" style="--grid-min: 12rem; --grid-gap: 0.75rem;">
+            <div class="demo-card">卡片 1</div>
+            <div class="demo-card">卡片 2</div>
+            <div class="demo-card">卡片 3</div>
+            <div class="demo-card">卡片 4</div>
+            <div class="demo-card">卡片 5</div>
+            <div class="demo-card">卡片 6</div>
+        </div>
+    </section>
+
+    <section class="demo-section">
+        <h2>nx-switcher · 等宽列塌陷</h2>
+        <p class="demo-note">宽时并排等宽，窄于 --switch-at（默认 40rem）时整体塌陷为单列。</p>
+        <div class="nx-switcher">
+            <div class="demo-card">列 A</div>
+            <div class="demo-card">列 B</div>
+            <div class="demo-card">列 C</div>
+        </div>
+    </section>
+
+    <section class="demo-section">
+        <h2>nx-frame · 固定比例媒体框</h2>
+        <p class="demo-note">--frame-ratio 控制比例（此处 16/9 与 1/1）。</p>
+        <div class="nx-grid" style="--grid-min: 14rem;">
+            <div class="demo-frame nx-frame"><span>16 / 9</span></div>
+            <div class="demo-frame nx-frame" style="--frame-ratio: 1 / 1;"><span>1 / 1</span></div>
+        </div>
+    </section>
+
+    <section class="demo-section">
+        <h2>nx-text-fluid · 流体标题档</h2>
+        <p class="demo-note">仅标题/大字号使用；正文字号保持固定 rem。</p>
+        <p class="nx-text-fluid-3xl" style="margin: 0 0 0.5rem; color: var(--nx-text-heading);">3xl 流体标题</p>
+        <p class="nx-text-fluid-2xl" style="margin: 0 0 0.5rem; color: var(--nx-text-heading);">2xl 流体标题</p>
+        <p class="nx-text-fluid-xl" style="margin: 0; color: var(--nx-text-heading);">xl 流体标题</p>
+    </section>
+
+    <section class="demo-section">
+        <h2>底栏避让原语</h2>
+        <p class="demo-note">.nx-bottom-safe 给滚动容器补出底栏高度；.nx-above-bottom 把悬浮件抬到安全区之上。高度单源 --nx-bottom-nav-h（64px），仅 ≤768 生效。</p>
+        <div class="demo-box nx-bottom-safe">这是一个自绘滚动容器，移动端自动为底部导航留出安全距离。</div>
+    </section>
+</div>
+<div class="vp-tag" id="vp">—</div>
+<script>
+    (function () {
+        var tag = document.getElementById('vp');
+        function render() { tag.textContent = window.innerWidth + ' × ' + window.innerHeight; }
+        render();
+        window.addEventListener('resize', render);
+    })();
+</script>
+</body>
+</html>

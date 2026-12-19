@@ -179,6 +179,21 @@ NexusUtils.onIntersect(el, cb, { rootMargin: '200px' }); // 一次性视口命�
 - **洞察组件族（v2.71.0+，AI 结论的可验证锚点）**：`nux-confidence` 置信度四档（level=`fail/shaky/fair/good` 或 1-4；label 可覆盖档位词；pct 显示百分比；`variant=badge|band`；level 缺失/非法自动降级为灰色「待确认」——与设计规范「无锚点降级待确认」条款对齐，业务禁止自造置信度文案）；`nux-citations` 引用来源列表（items=[{n,title,url,source?,verdict:'supported'|'partial'|'unsupported',note?}]，verdict 三态徽章，>3 条折叠可展开）；`nux-copy-button` 复制钮（text 静态 / getText 动态取值，copied 态 1.6s 自反馈不弹 toast，variant=ghost|text）；`nux-timeline` 时间线（items=[{time,title,desc,tone,tag,current?,busy?}]，tone=success/warning/danger/accent/default，`#item` 插槽定制（v2.97.0 scope 增 `{index,is-current,busy}`，`item.current`→is-current 高亮类，徽章等富标记归消费方插槽），`#empty` 空态插槽）；`nux-descriptions` 键值对详情（dl 语义，columns=1-4，item.span 跨列，空值诚实显示「—」，`#value` 插槽定制，≤480px 自动单列）。样式随 nexus-all.css 内置（nexus-components-insight.css）。
 - **组件命名避让（C3 门禁）**：业务仓本地注册的 `nux-*` 名单（goldenStock 15 个 + truemirror 1 个，见 `check_component_refs.py` RESERVED_NAMES）平台注册表不得占用；平台新增组件前先跑 `python3 check_component_refs.py`，C3 命中即 FAIL。
 
+### 内在布局原语与多端避让（v2.128+，零媒体查询自适应）
+
+面向「各应用自绘 `.sidebar/.topbar/.main` + 满天飞断点/魔数」的收口：引入 nexus-all.css 后在容器加类即可，纯增量、低特异性（`:where` 子代），业务样式可自然覆盖，**不替换既有 nux-layout-* 骨架**。
+
+- **`nx-flow`**：纵向节奏，相邻子元素自动获得统一间距。`--flow-space`（默认 1em）调间距。
+- **`nx-cluster`**：横向聚合自动换行。`--cluster-gap` / `--cluster-align` / `--cluster-justify` 可调。
+- **`nx-wrap`**：内容宽度容器（横向居中 + 安全内距），默认最大宽取 `--nx-container-xl`（复用容器宽令牌），`--wrap-max` / `--wrap-pad` 可覆盖。
+- **`nx-grid`**：自适应栅格，列数随可用宽度自动增减（`repeat(auto-fill, minmax(min(var(--grid-min,16rem),100%),1fr))`）。`--grid-min`（默认 16rem）/ `--grid-gap` 可调；极窄屏单列不溢出。
+- **`nx-switcher`**：等宽列，在 `--switch-at`（默认 40rem）阈值处整体一起塌陷单列。
+- **`nx-cover`**：首屏满高块（hero/落地页），`--cover-min`（默认 100svh）可覆盖；依赖 body 既有 safe-area，不重复叠加。
+- **`nx-frame`**：固定比例媒体框（`--frame-ratio` 默认 16/9），内部 img/picture/video/canvas/iframe/svg 自动 `object-fit:cover` 填充。
+- **`nx-text-fluid-lg/xl/2xl/3xl`**：流体标题档（clamp 随视口平滑缩放 + 配套行高）；**仅用于标题/大字号，正文禁用**（CJK 防笔画发虚）。
+- **底栏避让原语**：`--nx-bottom-nav-h`（默认 64px，单源）；`.nx-bottom-safe`（≤768 给自绘滚动容器补底栏高度）、`.nx-above-bottom`（≤768 把 `position:fixed` 悬浮件抬到安全区之上）——替代各应用 64/72/80/100/132/148px 手算魔数。
+- **本组新增单源令牌**：`--nx-bottom-nav-h`、`--nx-viewport-h`（= `calc(100dvh - var(--nxs-header-h) - var(--nx-safe-top))`，自绘满高区用）、`--nx-text-fluid-*`。
+
 ### Vue组件
 
 ```javascript
