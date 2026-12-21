@@ -97,13 +97,10 @@
         const months = []
         let last = -1
         weeks.forEach((w, wi) => {
-          for (let j = 0; j < 7; j++) {
-            const c = w[j]
-            if (c) {
-              const m = parseInt(c.date.slice(5, 7), 10)
-              if (m !== last) { months.push({ idx: wi, label: m + '月' }); last = m }
-            }
-          }
+          const rep = w[3] || w.find(Boolean)
+          if (!rep) return
+          const m = parseInt(rep.date.slice(5, 7), 10)
+          if (m !== last) { months.push({ idx: wi, label: m + '月' }); last = m }
         })
         return { weeks, months }
       },
