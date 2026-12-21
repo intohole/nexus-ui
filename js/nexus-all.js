@@ -11803,27 +11803,55 @@ try {
     return out
   }
 
-  function baseOption() {
-    const p = palette()
+  function baseOptionFrom(pal) {
     const axis = {
-      axisLine: { lineStyle: { color: p.border } },
-      axisLabel: { color: p.muted },
-      splitLine: { lineStyle: { color: p.border } }
+      axisLine: { lineStyle: { color: pal.border } },
+      axisLabel: { color: pal.muted },
+      splitLine: { lineStyle: { color: pal.border } }
     }
     return {
-      color: [p.primary, p.success, p.warning, p.danger, p.info],
-      textStyle: { color: p.text, fontFamily: 'inherit' },
+      color: [pal.primary, pal.success, pal.warning, pal.danger, pal.info],
+      textStyle: { color: pal.text, fontFamily: 'inherit' },
       backgroundColor: 'transparent',
-      tooltip: { backgroundColor: p.surface, borderColor: p.border, textStyle: { color: p.text } },
-      legend: { textStyle: { color: p.text } },
+      tooltip: { backgroundColor: pal.surface, borderColor: pal.border, textStyle: { color: pal.text } },
+      legend: { textStyle: { color: pal.text } },
       grid: { left: 12, right: 16, top: 36, bottom: 12, containLabel: true },
       xAxis: axis,
       yAxis: axis
     }
   }
 
-  function buildOption(extra) {
-    return deepMerge(baseOption(), extra || {})
+  function baseOption() {
+    return baseOptionFrom(palette())
+  }
+
+  const themeRegistry = {}
+  const watched = new Set()
+  let themeObserver = null
+
+  function themeParts(name) {
+    const def = name && themeRegistry[name]
+    if (def && typeof def.base === 'function') return { base: def.base() }
+    return { base: baseOptionFrom(def && typeof def.palette === 'function' ? def.palette() : palette()) }
+  }
+
+  function buildFor(dom) {
+    const st = dom.__nxState
+    if (!st) return null
+    return deepMerge(themeParts(st.theme).base, st.extra || {})
+  }
+
+  function applyTo(dom) {
+    const chart = window.echarts && window.echarts.getInstanceByDom(dom)
+    if (!chart || !dom.__nxState) return null
+    chart.setOption(buildFor(dom), true)
+    return chart
+  }
+
+  function ensureThemeObserver() {
+    if (themeObserver || !window.MutationObserver) return
+    themeObserver = new MutationObserver(() => { watched.forEach(d => { try { applyTo(d) } catch (e) {} }) })
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
   }
 
   const NuxChart = {
@@ -11848,7 +11876,7 @@ try {
       baseOption: baseOption,
       deepMerge: deepMerge,
       mergedOption() {
-        return buildOption(this.option)
+        return deepMerge(baseOption(), this.option)
       },
       render() {
         if (!this.engine) return
@@ -11903,41 +11931,64 @@ try {
   const NexusChart = {
     palette: palette,
     baseOption: baseOption,
-    buildOption: buildOption,
+    buildOption(extra, theme) {
+      return deepMerge(themeParts(theme).base, extra || {})
+    },
+    registerTheme(name, def) {
+      themeRegistry[name] = def || {}
+      watched.forEach(d => { if (d.__nxState && d.__nxState.theme === name) applyTo(d) })
+    },
+    theme(name) { return themeRegistry[name] || null },
     instance(dom) {
       return window.echarts && dom ? window.echarts.getInstanceByDom(dom) : null
     },
     render(dom, extra, opts) {
       if (!window.echarts || !dom) return null
       const o = opts || {}
+      const theme = o.theme || null
       let chart = window.echarts.getInstanceByDom(dom)
-      if (!chart) chart = window.echarts.init(dom, o.theme || null, { renderer: o.renderer || 'canvas' })
-      chart.setOption(buildOption(extra), true)
+      if (!chart) chart = window.echarts.init(dom, null, { renderer: o.renderer || 'canvas' })
+      dom.__nxState = { extra: extra || {}, theme: theme }
+      chart.setOption(buildFor(dom), true)
       if (o.loading) {
         chart.showLoading('default', { text: '', color: palette().primary, maskColor: 'transparent' })
       } else {
         chart.hideLoading()
       }
-      if (o.autoresize && window.ResizeObserver && !dom.__nxChartRO) {
-        const ro = new ResizeObserver(() => { chart.resize() })
-        ro.observe(dom)
-        dom.__nxChartRO = ro
+      if (o.autoresize && window.ResizeObserver) {
+        if (dom.__nxChartRO) dom.__nxChartRO.disconnect()
+        dom.__nxChartRO = new ResizeObserver(() => { const c = window.echarts.getInstanceByDom(dom); if (c) c.resize() })
+        dom.__nxChartRO.observe(dom)
+      }
+      if (o.watchTheme !== false) {
+        watched.add(dom)
+        ensureThemeObserver()
+      }
+      if (o.autoDispose && window.MutationObserver && !dom.__nxDisposeMO) {
+        const mo = new MutationObserver(() => {
+          if (!document.contains(dom)) { NexusChart.dispose(dom); mo.disconnect() }
+        })
+        mo.observe(document.body, { childList: true, subtree: true })
+        dom.__nxDisposeMO = mo
       }
       return chart
     },
     refresh(dom, extra) {
-      const chart = this.instance(dom)
-      if (chart) chart.setOption(buildOption(extra), true)
-      return chart
+      if (dom && dom.__nxState) dom.__nxState.extra = extra || {}
+      return applyTo(dom)
     },
     resize(dom) {
       const chart = this.instance(dom)
       if (chart) chart.resize()
     },
     dispose(dom) {
-      if (dom && dom.__nxChartRO) { dom.__nxChartRO.disconnect(); dom.__nxChartRO = null }
-      const chart = this.instance(dom)
+      if (!dom) return
+      if (dom.__nxChartRO) { dom.__nxChartRO.disconnect(); dom.__nxChartRO = null }
+      if (dom.__nxDisposeMO) { dom.__nxDisposeMO.disconnect(); dom.__nxDisposeMO = null }
+      watched.delete(dom)
+      const chart = window.echarts && window.echarts.getInstanceByDom(dom)
       if (chart) chart.dispose()
+      dom.__nxState = null
     }
   }
 
