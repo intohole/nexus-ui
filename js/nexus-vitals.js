@@ -11,7 +11,7 @@
     var state = {
         started: false,
         app: '',
-        endpoint: DEFAULT_ENDPOINT,
+        endpoint: '',
         sampleRate: 1,
         sampledOut: false,
         sessionId: '',
@@ -45,6 +45,7 @@
     }
 
     function send(body) {
+        if (!state.endpoint) return;
         var payload = '';
         try { payload = JSON.stringify(body); } catch (e) { return; }
         try {
@@ -151,7 +152,7 @@
         if (!supported()) return 'unsupported';
         stopObservers();
         state.app = o.app.slice(0, 40);
-        state.endpoint = o.endpoint || DEFAULT_ENDPOINT;
+        state.endpoint = o.endpoint || (window.NexusPlatformConfig ? window.NexusPlatformConfig.get('vitalsEndpoint', '') : '') || DEFAULT_ENDPOINT;
         state.sampleRate = Math.min(Math.max(Number(o.sampleRate == null ? 1 : o.sampleRate), 0), 1);
         state.sampledOut = Math.random() >= state.sampleRate && state.sampleRate < 1;
         state.sessionId = state.sessionId || genSessionId();

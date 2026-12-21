@@ -27,7 +27,9 @@
     }
 
     function bizByHost() {
-        return /(^|\.)biz\./.test(location.hostname);
+        var h = window.NexusPlatformConfig ? window.NexusPlatformConfig.get('businessHosts') : '';
+        if (!h) return false;
+        try { return location.hostname === h || location.hostname.endsWith('.' + h); } catch (e) { return false; }
     }
 
     function isBizApp(a) {
@@ -74,12 +76,14 @@
     }
 
     function configureBiz() {
+        var c = window.NexusPlatformConfig;
+        function pick(key, dflt) { return c && c.get(key) ? c.get(key) : dflt; }
         window.NuxAppSwitcher.configure({
             end: 'biz',
-            portalUrl: 'https://biz.songguokr.com/',
-            portalAction: '回到商业工具库',
-            brandTagline: '让商业决策，有据可依',
-            searchPlaceholder: '搜索商业工具'
+            portalUrl: pick('portalUrl', ''),
+            portalAction: pick('portalAction', '回到工具库'),
+            brandTagline: pick('portalTagline', ''),
+            searchPlaceholder: pick('portalSearchPlaceholder', '搜索工具')
         });
     }
 

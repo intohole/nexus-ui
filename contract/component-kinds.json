@@ -1,5 +1,5 @@
 {
-  "_doc": "组件/聚合单元业务度分类真源（手工维护，gen_ai_contract.py --check 门禁执法）。kind: core=纯通用 / platform=平台服务与舰队品牌默认值（端点契约、SSO、notify、portal） / business-data=业务产品玩法或数据语义不可配地长在库内（禁止进入 build_all.py FILES 聚合清单）。新文件缺省 core；登记即显影。S288 起 CSS 同律：business-data 样式禁入 CSS_FILES 聚合包，磁盘在库按需引。",
+  "_doc": "组件/聚合单元业务度分类真源（手工维护，gen_ai_contract.py --check 门禁执法）。kind: core=纯通用 / platform=平台服务与舰队品牌默认值（端点契约、SSO、notify、portal、计费、积分、风控） / business-data=业务产品玩法或数据语义不可配地长在库内（禁止进入 build_all.py FILES 聚合清单）。新文件缺省 core；登记即显影。S288 起 CSS 同律：business-data 样式禁入 CSS_FILES 聚合包，磁盘在库按需引。P0 全量审计：所有非 core 单元显影；注册表外的组件文件（login helpers / notification digest·mute·webpush / webpush-invite）走 files 表，避免 check_kinds 的 tag∈registry 校验误报。",
   "components": {
     "nux-checkin": "business-data",
     "nux-app-switcher": "platform",
@@ -14,12 +14,23 @@
     "nux-conversation-list": "platform"
   },
   "files": {
+    "platform/nexus-platform-defaults.js": "platform",
     "utils/nexus-utils-notify.js": "platform",
     "utils/nexus-utils-auth.js": "platform",
     "nexus-vitals.js": "platform",
     "user-center-sdk.js": "platform",
     "nexus-credit-panel.js": "platform",
     "nexus-credit-float.js": "platform",
+    "nexus-feedback-float.js": "platform",
+    "nexus-feedback-float-helpers.js": "platform",
+    "core/nexus-switcher-sentinel.js": "platform",
+    "components/nux-login-page-helpers.js": "platform",
+    "components/nux-login-page-starter.js": "platform",
+    "components/nux-login-page-template.js": "platform",
+    "components/nux-notification-digest.js": "platform",
+    "components/nux-notification-mute.js": "platform",
+    "components/nux-notification-webpush.js": "platform",
+    "components/nux-webpush-invite.js": "platform",
     "css/nexus-components-checkin.css": "business-data"
   }
 }

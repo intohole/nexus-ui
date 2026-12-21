@@ -1,3 +1,89 @@
+/* ===== core/nexus-platform-config.js ===== */
+/* nexus-platform-config —— 平台配置注入点（core 侧契约，零业务常量）。
+ * core 模块只经此读取平台参数；未注入时一律走中性默认（null/空/空表），保证 core 独立可用、缺失不炸。
+ * 业务真值集中在 js/platform/nexus-platform-defaults.js（平台层），core 构建不打包该文件。 */
+(function () {
+    'use strict';
+    var store = {};
+
+    function isPlainObject(v) {
+        return !!v && typeof v === 'object' && !Array.isArray(v);
+    }
+
+    function define(obj) {
+        if (!isPlainObject(obj)) return;
+        Object.keys(obj).forEach(function (k) {
+            store[k] = obj[k];
+        });
+    }
+
+    function get(key, fallback) {
+        var v = store[key];
+        if (v === undefined || v === null) return fallback;
+        return v;
+    }
+
+    function has(key) {
+        var v = store[key];
+        return v !== undefined && v !== null;
+    }
+
+    window.NexusPlatformConfig = {
+        define: define,
+        get: get,
+        has: has,
+        all: function () { return store; }
+    };
+})();
+
+/* ===== platform/nexus-platform-defaults.js ===== */
+/* nexus-platform-defaults —— 平台层真值（舰队私有，禁止进入 core 构建）。
+ * 这里集中所有业务常量：SSO 域、门户门户址、Vitals 端点、联系邮箱、业务应用路由表与显示名。
+ * core 模块经 NexusPlatformConfig 读取这些值；本文件缺席时 core 走中性默认。 */
+(function () {
+    'use strict';
+    var cfg = window.NexusPlatformConfig;
+    if (!cfg) return;
+
+    cfg.define({
+        ssoCookieDomain: '.songguokr.com',
+        businessHosts: 'biz.songguokr.com',
+        portalUrl: 'https://biz.songguokr.com/',
+        portalAction: '回到商业工具库',
+        portalTagline: '让商业决策，有据可依',
+        portalSearchPlaceholder: '搜索商业工具',
+        vitalsEndpoint: 'https://songguokr.com/api/portal/vitals',
+        contactEmail: 'songguokr@126.com',
+        aboutPageUrl: 'https://songguokr.com/nexus-ui/about.html',
+        appPaths: {
+            'resumeai': '/resumeai/', 'challengeplanet': '/challengeplanet/',
+            'nexus-agent': '/nexus-agent', 'travelmate': '/travelmate/',
+            'onenote': '/onenote/', 'wisepath': '/wisepath/', 'gezhi': '/gezhi/',
+            'goldenfish': '/goldenfish/', 'versecraft': '/versecraft/',
+            'miaobi': '/miaobi/', 'geniusstudent': '/geniusstudent/',
+            'aipet': '/aipet/', 'lifecompass': '/lifecompass/', 'truemirror': '/truemirror/',
+            'suki': '/suki/', 'lyra': '/lyra/', 'codeblock': '/codeblock/',
+            'promptgenius': '/promptgenius/', 'financialkg': '/financialkg/',
+            'goldenstock': '/golden/', 'beememory': '/beememory/', 'drawio': '/drawio/',
+            'moutain': '/mountain',
+            'adsmart': 'https://biz.songguokr.com/adsmart'
+        },
+        appLabels: {
+            'resumeai': '跃职', 'challengeplanet': '星轨挑战', 'onenote': '拾光',
+            'wisepath': '智途志愿', 'gezhi': '格致', 'travelmate': '拾途旅行', 'miaobi': '秒笔',
+            'aipet': '宠康管家', 'lifecompass': '司南', 'truemirror': '照妖镜',
+            'geniusstudent': '天才学伴', 'codeblock': '编程学伴', 'suki': '璇玑',
+            'lyra': '灵弦', 'nexus-agent': '灵犀', 'promptgenius': '镕裁',
+            'financialkg': '知识图谱', 'goldenfish': '金鱼助手',
+            'goldenstock': '金股智投', 'golden': '金股智投', 'versecraft': '墨韵创作',
+            'beememory': '蜜蜂记忆', 'minideploy': '部署平台', 'moutain': '采薇',
+            'userfeedback': '意见反馈', 'usercenter': '钱包',
+            'adsmart': '青鸟',
+            'notifycenter': '通知中心', 'system': '系统'
+        }
+    });
+})();
+
 /* ===== utils/nexus-utils-core.js ===== */
 /* nexus-utils core —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -794,7 +880,6 @@
 /* ===== utils/nexus-utils-auth.js ===== */
 /* nexus-utils auth —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
-    const SSO_COOKIE_DOMAIN = '.songguokr.com';
     const SSO_LOGOUT_COOKIE = 'uc_sso_logout';
     const SSO_LOGOUT_MAX_AGE = 30 * 24 * 3600;
     const SSO_EPOCH_KEY = 'uc_session_epoch';
@@ -804,7 +889,10 @@
             try {
                 const host = window.location.hostname || '';
                 if (host === 'localhost' || host === '127.0.0.1') return null;
-                return (host === 'songguokr.com' || host.endsWith('.songguokr.com')) ? SSO_COOKIE_DOMAIN : null;
+                const domain = window.NexusPlatformConfig ? window.NexusPlatformConfig.get('ssoCookieDomain') : null;
+                if (!domain) return null;
+                const base = String(domain).replace(/^\./, '');
+                return (host === base || host.endsWith('.' + base)) ? domain : null;
             } catch (e) { return null; }
         },
 
@@ -813,7 +901,7 @@
             if (!utils.ssoCookieDomain()) return;
             try {
                 document.cookie = SSO_LOGOUT_COOKIE + '=' + Date.now() +
-                    ';Domain=' + SSO_COOKIE_DOMAIN + ';Path=/;Max-Age=' + SSO_LOGOUT_MAX_AGE + ';SameSite=Lax';
+                    ';Domain=' + utils.ssoCookieDomain() + ';Path=/;Max-Age=' + SSO_LOGOUT_MAX_AGE + ';SameSite=Lax';
             } catch (e) {}
         },
 
@@ -951,37 +1039,16 @@
 (function() {
     const utils = window.NexusUtils = window.NexusUtils || {};
     utils.notify = (function () {
-        const APP_PATHS = {
-            'resumeai': '/resumeai/', 'challengeplanet': '/challengeplanet/',
-            'nexus-agent': '/nexus-agent', 'travelmate': '/travelmate/',
-            'onenote': '/onenote/', 'wisepath': '/wisepath/', 'gezhi': '/gezhi/',
-            'goldenfish': '/goldenfish/', 'versecraft': '/versecraft/',
-            'miaobi': '/miaobi/', 'geniusstudent': '/geniusstudent/',
-            'aipet': '/aipet/', 'lifecompass': '/lifecompass/', 'truemirror': '/truemirror/',
-            'suki': '/suki/', 'lyra': '/lyra/', 'codeblock': '/codeblock/',
-            'promptgenius': '/promptgenius/', 'financialkg': '/financialkg/',
-            'goldenstock': '/golden/', 'beememory': '/beememory/', 'drawio': '/drawio/',
-            'moutain': '/mountain',
-            // 商业端应用公网入口在 biz 域（主门户 biz 分流，主域路径不存在），通知深链必须绝对形态
-            'adsmart': 'https://biz.songguokr.com/adsmart'
-        };
-        const APP_LABELS = {
-            'resumeai': '跃职', 'challengeplanet': '星轨挑战', 'onenote': '拾光',
-            'wisepath': '智途志愿', 'gezhi': '格致', 'travelmate': '拾途旅行', 'miaobi': '秒笔',
-            'aipet': '宠康管家', 'lifecompass': '司南', 'truemirror': '照妖镜',
-            'geniusstudent': '天才学伴', 'codeblock': '编程学伴', 'suki': '璇玑',
-            'lyra': '灵弦', 'nexus-agent': '灵犀', 'promptgenius': '镕裁',
-            'financialkg': '知识图谱', 'goldenfish': '金鱼助手',
-            'goldenstock': '金股智投', 'golden': '金股智投', 'versecraft': '墨韵创作',
-            'beememory': '蜜蜂记忆', 'minideploy': '部署平台', 'moutain': '采薇',
-            'userfeedback': '意见反馈', 'usercenter': '钱包',
-            'adsmart': '青鸟',
-            'notifycenter': '通知中心', 'system': '系统'
-        };
+        function appPaths() {
+            return (window.NexusPlatformConfig && window.NexusPlatformConfig.get('appPaths')) || {};
+        }
+        function appLabels() {
+            return (window.NexusPlatformConfig && window.NexusPlatformConfig.get('appLabels')) || {};
+        }
         function normalize(url) {
             if (!url || url.charAt(0) !== '/') return url;
             const seg = url.split('/')[1] || '';
-            const canonical = APP_PATHS[seg.toLowerCase()];
+            const canonical = appPaths()[seg.toLowerCase()];
             if (!canonical) return url;
             return canonical.replace(/\/$/, '') + url.slice(seg.length + 1);
         }
@@ -994,12 +1061,12 @@
                 else if (Array.isArray(d.jobs) && d.jobs.length && d.jobs[0]
                     && typeof d.jobs[0].url === 'string') url = d.jobs[0].url || '';
             }
-            if (!url) url = APP_PATHS[String(item.app_id || '').toLowerCase()] || '';
+            if (!url) url = appPaths()[String(item.app_id || '').toLowerCase()] || '';
             return normalize(url);
         }
         function appLabel(appId) {
             const key = String(appId || '').toLowerCase();
-            return APP_LABELS[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) : '');
+            return appLabels()[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) : '');
         }
         function isToday(iso) {
             if (!iso) return false;
@@ -6101,7 +6168,7 @@
     var state = {
         started: false,
         app: '',
-        endpoint: DEFAULT_ENDPOINT,
+        endpoint: '',
         sampleRate: 1,
         sampledOut: false,
         sessionId: '',
@@ -6135,6 +6202,7 @@
     }
 
     function send(body) {
+        if (!state.endpoint) return;
         var payload = '';
         try { payload = JSON.stringify(body); } catch (e) { return; }
         try {
@@ -6241,7 +6309,7 @@
         if (!supported()) return 'unsupported';
         stopObservers();
         state.app = o.app.slice(0, 40);
-        state.endpoint = o.endpoint || DEFAULT_ENDPOINT;
+        state.endpoint = o.endpoint || (window.NexusPlatformConfig ? window.NexusPlatformConfig.get('vitalsEndpoint', '') : '') || DEFAULT_ENDPOINT;
         state.sampleRate = Math.min(Math.max(Number(o.sampleRate == null ? 1 : o.sampleRate), 0), 1);
         state.sampledOut = Math.random() >= state.sampleRate && state.sampleRate < 1;
         state.sessionId = state.sessionId || genSessionId();
@@ -11188,7 +11256,9 @@ try {
     }
 
     function bizByHost() {
-        return /(^|\.)biz\./.test(location.hostname);
+        var h = window.NexusPlatformConfig ? window.NexusPlatformConfig.get('businessHosts') : '';
+        if (!h) return false;
+        try { return location.hostname === h || location.hostname.endsWith('.' + h); } catch (e) { return false; }
     }
 
     function isBizApp(a) {
@@ -11235,12 +11305,14 @@ try {
     }
 
     function configureBiz() {
+        var c = window.NexusPlatformConfig;
+        function pick(key, dflt) { return c && c.get(key) ? c.get(key) : dflt; }
         window.NuxAppSwitcher.configure({
             end: 'biz',
-            portalUrl: 'https://biz.songguokr.com/',
-            portalAction: '回到商业工具库',
-            brandTagline: '让商业决策，有据可依',
-            searchPlaceholder: '搜索商业工具'
+            portalUrl: pick('portalUrl', ''),
+            portalAction: pick('portalAction', '回到工具库'),
+            brandTagline: pick('portalTagline', ''),
+            searchPlaceholder: pick('portalSearchPlaceholder', '搜索工具')
         });
     }
 

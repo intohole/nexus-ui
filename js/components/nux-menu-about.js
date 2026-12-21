@@ -28,7 +28,7 @@
                 var m = src.match(/^(.*)\/js\/components\/nux-menu-about\.js$/);
                 return m ? (m[1] + '/about.html') : '';
             })();
-            if (!aboutUrl) aboutUrl = 'https://songguokr.com/nexus-ui/about.html';
+            if (!aboutUrl) aboutUrl = (window.NexusPlatformConfig ? window.NexusPlatformConfig.get('aboutPageUrl', '') : '');
             var prefix = '';
             try { prefix = (window.PATH_PREFIX || '').replace(/\/$/, ''); } catch (e) {}
             aboutUrl = aboutUrl + '?app=' + encodeURIComponent(prefix);

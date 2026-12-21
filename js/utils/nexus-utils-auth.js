@@ -1,6 +1,5 @@
 /* nexus-utils auth —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
-    const SSO_COOKIE_DOMAIN = '.songguokr.com';
     const SSO_LOGOUT_COOKIE = 'uc_sso_logout';
     const SSO_LOGOUT_MAX_AGE = 30 * 24 * 3600;
     const SSO_EPOCH_KEY = 'uc_session_epoch';
@@ -10,7 +9,10 @@
             try {
                 const host = window.location.hostname || '';
                 if (host === 'localhost' || host === '127.0.0.1') return null;
-                return (host === 'songguokr.com' || host.endsWith('.songguokr.com')) ? SSO_COOKIE_DOMAIN : null;
+                const domain = window.NexusPlatformConfig ? window.NexusPlatformConfig.get('ssoCookieDomain') : null;
+                if (!domain) return null;
+                const base = String(domain).replace(/^\./, '');
+                return (host === base || host.endsWith('.' + base)) ? domain : null;
             } catch (e) { return null; }
         },
 
@@ -19,7 +21,7 @@
             if (!utils.ssoCookieDomain()) return;
             try {
                 document.cookie = SSO_LOGOUT_COOKIE + '=' + Date.now() +
-                    ';Domain=' + SSO_COOKIE_DOMAIN + ';Path=/;Max-Age=' + SSO_LOGOUT_MAX_AGE + ';SameSite=Lax';
+                    ';Domain=' + utils.ssoCookieDomain() + ';Path=/;Max-Age=' + SSO_LOGOUT_MAX_AGE + ';SameSite=Lax';
             } catch (e) {}
         },
 
