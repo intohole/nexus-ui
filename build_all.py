@@ -226,9 +226,21 @@ THEME_SELECTOR_RE = re.compile(r'^(?:\[data-theme="dark"\]\s*)?\.([a-z0-9-]+)\b'
 
 def strip_business_themes(text: str) -> str:
     out: list[str] = []
+    in_header = True
     for line in text.splitlines():
-        m = THEME_SELECTOR_RE.match(line.strip())
-        if m and m.group(1).startswith("app-") and m.group(1) not in CORE_THEME_WHITELIST:
+        s = line.strip()
+        if in_header:
+            out.append(line)
+            if s.endswith("*/"):
+                in_header = False
+            continue
+        m = THEME_SELECTOR_RE.match(s)
+        if m:
+            if m.group(1).startswith("app-") and m.group(1) not in CORE_THEME_WHITELIST:
+                continue
+            out.append(line)
+            continue
+        if s.startswith("/*") and s.endswith("*/"):
             continue
         out.append(line)
     return "\n".join(out)
