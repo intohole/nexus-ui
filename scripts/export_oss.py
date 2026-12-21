@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -113,6 +114,15 @@ def main() -> int:
     if pkg.exists():
         shutil.copy2(pkg, DIST / "package.json")
     print(f"[export] dist/oss: js {njs} 文件 + css {ncss} 文件 + nexus-core.js/css + icon/package.json")
+    check = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "check_oss_ready.py"), str(DIST)],
+        capture_output=True, text=True,
+    )
+    sys.stdout.write(check.stdout)
+    if check.returncode != 0:
+        print("[export] 开源就绪门禁未通过（存在 BLOCK），导出作废", file=sys.stderr)
+        return 1
+    print("[export] 开源就绪门禁通过（0 BLOCK）")
     return 0
 
 

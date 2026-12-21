@@ -1,13 +1,13 @@
 (function() {
   const THEMES = [
-    { name: 'Nexus UI', cls: 'app-nexus-ui', color: '#3b82f6' },
-    { name: '思悟笔记', cls: 'app-one-note', color: '#0d9488' },
-    { name: 'VerseCraft', cls: 'app-verse-craft', color: '#e11d48' },
-    { name: '宠康管家', cls: 'app-ai-pet', color: '#ea580c' },
-    { name: '码趣星', cls: 'app-code-block', color: '#059669' },
-    { name: '知路', cls: 'app-wisepath', color: '#ca8a04' },
-    { name: 'GoldenStock', cls: 'app-golden', color: '#1d4ed8' },
-    { name: 'Chroma', cls: 'app-chroma', color: '#c026d3' }
+    { name: '品牌蓝', cls: 'app-nexus-ui', color: '#3b82f6' },
+    { name: '青绿', cls: 'app-one-note', color: '#0d9488' },
+    { name: '玫红', cls: 'app-verse-craft', color: '#e11d48' },
+    { name: '暖橘', cls: 'app-ai-pet', color: '#ea580c' },
+    { name: '翠绿', cls: 'app-code-block', color: '#059669' },
+    { name: '琥珀', cls: 'app-wisepath', color: '#ca8a04' },
+    { name: '宝蓝', cls: 'app-golden', color: '#1d4ed8' },
+    { name: '品红', cls: 'app-chroma', color: '#c026d3' }
   ];
 
   const SiteTheme = {

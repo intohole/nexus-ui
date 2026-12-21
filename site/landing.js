@@ -54,8 +54,7 @@
           { name: 'AI 能力', count: 10, items: ['nux-ai-chat', 'nux-chat-input', 'nux-ai-badge', 'nux-ai-indicator', 'nux-ai-notice', 'nux-ai-task-progress', 'nux-ai-widgets', 'nux-clarify-card', 'nux-voice-input', 'nux-camera-recognize'] },
           { name: '业务套件', count: 13, items: ['nux-login-page', 'nux-forgot-password', 'nux-about-page', 'nux-notification-bell', 'nux-notification-panel', 'nux-menu-user', 'nux-menu-about', 'nux-footer', 'nux-onboarding', 'nux-onboarding-strip', 'nux-automation', 'nux-app-card', 'nux-swipe-actions'] },
           { name: '全局能力', count: 'JS', items: ['showToast / nuxConfirm / nuxPrompt', 'NexusApi 重试/超时/401', 'NexusMarkdown 安全渲染', 'NexusChat 流式工具集', 'NexusStructured 结构化渲染', 'NexusStream SSE 流', 'NexusCrud CRUD 工厂', 'NexusValidators 校验器', 'use-mobile / use-theme / use-recent'] }
-        ],
-        apps: ['思悟笔记', 'VerseCraft', 'ResumeAI', '宠康管家', '码趣星', '天才学伴', '知路', 'BeeMemory', 'GoldenStock', 'FinancialKG', 'Prompt工坊', '妙笔']
+        ]
       };
     },
     methods: {
