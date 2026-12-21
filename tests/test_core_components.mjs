@@ -105,6 +105,7 @@ check('chart: option/height props', Chart.props.option.type === Object && !!Char
     check('chart: deepMerge 深合并且不污染 base', merged.grid.left === 40 && merged.grid.top === 36 && merged.series.length === 1 && base.grid.left === 12);
     check('chart: cssHeight 数字转 px', Chart.computed.cssHeight.call({ height: 300 }) === '300px' && Chart.computed.cssHeight.call({ height: '50%' }) === '50%');
 }
+check('chart: 命令式 NexusChart API 齐备', window.NexusChart && ['palette', 'baseOption', 'buildOption', 'render', 'instance', 'resize', 'dispose'].every(k => typeof window.NexusChart[k] === 'function'));
 
 let fail = 0;
 for (const [name, ok] of results) {

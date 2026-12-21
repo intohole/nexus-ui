@@ -11777,6 +11777,55 @@ try {
     return (getComputedStyle(document.body).getPropertyValue(name) || '').trim()
   }
 
+  function palette() {
+    const pick = (n, f) => readToken(n) || f
+    return {
+      primary: pick('--nx-primary', FALLBACK.primary),
+      success: pick('--nx-success', FALLBACK.success),
+      warning: pick('--nx-warning', FALLBACK.warning),
+      danger: pick('--nx-danger', FALLBACK.danger),
+      info: pick('--nx-info', FALLBACK.info),
+      text: pick('--nx-text-secondary', FALLBACK.text),
+      muted: pick('--nx-text-muted', FALLBACK.muted),
+      border: pick('--nx-border', FALLBACK.border),
+      surface: pick('--nx-bg-surface', FALLBACK.surface)
+    }
+  }
+
+  function deepMerge(base, extra) {
+    const out = Object.assign({}, base)
+    Object.keys(extra || {}).forEach(k => {
+      const v = extra[k]
+      const bothObject = v && typeof v === 'object' && !Array.isArray(v) &&
+        base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])
+      out[k] = bothObject ? deepMerge(base[k], v) : v
+    })
+    return out
+  }
+
+  function baseOption() {
+    const p = palette()
+    const axis = {
+      axisLine: { lineStyle: { color: p.border } },
+      axisLabel: { color: p.muted },
+      splitLine: { lineStyle: { color: p.border } }
+    }
+    return {
+      color: [p.primary, p.success, p.warning, p.danger, p.info],
+      textStyle: { color: p.text, fontFamily: 'inherit' },
+      backgroundColor: 'transparent',
+      tooltip: { backgroundColor: p.surface, borderColor: p.border, textStyle: { color: p.text } },
+      legend: { textStyle: { color: p.text } },
+      grid: { left: 12, right: 16, top: 36, bottom: 12, containLabel: true },
+      xAxis: axis,
+      yAxis: axis
+    }
+  }
+
+  function buildOption(extra) {
+    return deepMerge(baseOption(), extra || {})
+  }
+
   const NuxChart = {
     name: 'NuxChart',
     props: {
@@ -11795,56 +11844,17 @@ try {
       }
     },
     methods: {
-      palette() {
-        const pick = (n, f) => readToken(n) || f
-        return {
-          primary: pick('--nx-primary', FALLBACK.primary),
-          success: pick('--nx-success', FALLBACK.success),
-          warning: pick('--nx-warning', FALLBACK.warning),
-          danger: pick('--nx-danger', FALLBACK.danger),
-          info: pick('--nx-info', FALLBACK.info),
-          text: pick('--nx-text-secondary', FALLBACK.text),
-          muted: pick('--nx-text-muted', FALLBACK.muted),
-          border: pick('--nx-border', FALLBACK.border),
-          surface: pick('--nx-bg-surface', FALLBACK.surface)
-        }
-      },
-      baseOption() {
-        const p = this.palette()
-        const axis = {
-          axisLine: { lineStyle: { color: p.border } },
-          axisLabel: { color: p.muted },
-          splitLine: { lineStyle: { color: p.border } }
-        }
-        return {
-          color: [p.primary, p.success, p.warning, p.danger, p.info],
-          textStyle: { color: p.text, fontFamily: 'inherit' },
-          backgroundColor: 'transparent',
-          tooltip: { backgroundColor: p.surface, borderColor: p.border, textStyle: { color: p.text } },
-          legend: { textStyle: { color: p.text } },
-          grid: { left: 12, right: 16, top: 36, bottom: 12, containLabel: true },
-          xAxis: axis,
-          yAxis: axis
-        }
-      },
+      palette: palette,
+      baseOption: baseOption,
+      deepMerge: deepMerge,
       mergedOption() {
-        return this.deepMerge(this.baseOption(), this.option || {})
-      },
-      deepMerge(base, extra) {
-        const out = Object.assign({}, base)
-        Object.keys(extra || {}).forEach(k => {
-          const v = extra[k]
-          const bothObject = v && typeof v === 'object' && !Array.isArray(v) &&
-            base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])
-          out[k] = bothObject ? this.deepMerge(base[k], v) : v
-        })
-        return out
+        return buildOption(this.option)
       },
       render() {
         if (!this.engine) return
         this.engine.setOption(this.mergedOption(), true)
         if (this.loading) {
-          this.engine.showLoading('default', { text: '', color: this.palette().primary, maskColor: 'transparent' })
+          this.engine.showLoading('default', { text: '', color: palette().primary, maskColor: 'transparent' })
         } else {
           this.engine.hideLoading()
         }
@@ -11890,5 +11900,47 @@ try {
     `
   }
 
+  const NexusChart = {
+    palette: palette,
+    baseOption: baseOption,
+    buildOption: buildOption,
+    instance(dom) {
+      return window.echarts && dom ? window.echarts.getInstanceByDom(dom) : null
+    },
+    render(dom, extra, opts) {
+      if (!window.echarts || !dom) return null
+      const o = opts || {}
+      let chart = window.echarts.getInstanceByDom(dom)
+      if (!chart) chart = window.echarts.init(dom, o.theme || null, { renderer: o.renderer || 'canvas' })
+      chart.setOption(buildOption(extra), true)
+      if (o.loading) {
+        chart.showLoading('default', { text: '', color: palette().primary, maskColor: 'transparent' })
+      } else {
+        chart.hideLoading()
+      }
+      if (o.autoresize && window.ResizeObserver && !dom.__nxChartRO) {
+        const ro = new ResizeObserver(() => { chart.resize() })
+        ro.observe(dom)
+        dom.__nxChartRO = ro
+      }
+      return chart
+    },
+    refresh(dom, extra) {
+      const chart = this.instance(dom)
+      if (chart) chart.setOption(buildOption(extra), true)
+      return chart
+    },
+    resize(dom) {
+      const chart = this.instance(dom)
+      if (chart) chart.resize()
+    },
+    dispose(dom) {
+      if (dom && dom.__nxChartRO) { dom.__nxChartRO.disconnect(); dom.__nxChartRO = null }
+      const chart = this.instance(dom)
+      if (chart) chart.dispose()
+    }
+  }
+
   window.NuxChart = NuxChart
+  window.NexusChart = NexusChart
 })()
