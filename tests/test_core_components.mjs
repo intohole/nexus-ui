@@ -93,6 +93,19 @@ check('checkin: display aria-live ×2', (readFileSync(ROOT + 'components/nux-che
     check('feedback-float: mine 列表新回音强调', ff.includes('nxfb-newecho') && ff.includes('item.unread_echo'));
 }
 
+load('components/nux-chart.js');
+const Chart = window.NuxChart;
+check('chart: 模板在', Chart && Chart.template.includes('nux-chart-canvas'));
+check('chart: 关键方法齐备', ['palette', 'mergedOption', 'render', 'resize', 'deepMerge'].every(m => typeof Chart.methods[m] === 'function'));
+check('chart: option/height props', Chart.props.option.type === Object && !!Chart.props.height);
+{
+    const base = { grid: { left: 12, top: 36 }, color: ['a'] };
+    const extra = { grid: { left: 40 }, series: [{ type: 'line' }] };
+    const merged = Chart.methods.deepMerge.call(Chart.methods, base, extra);
+    check('chart: deepMerge 深合并且不污染 base', merged.grid.left === 40 && merged.grid.top === 36 && merged.series.length === 1 && base.grid.left === 12);
+    check('chart: cssHeight 数字转 px', Chart.computed.cssHeight.call({ height: 300 }) === '300px' && Chart.computed.cssHeight.call({ height: '50%' }) === '50%');
+}
+
 let fail = 0;
 for (const [name, ok] of results) {
     if (!ok) fail++;

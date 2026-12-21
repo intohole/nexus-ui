@@ -1,13 +1,15 @@
 (function () {
   const STREAK_MILESTONES = [
-    { min: 100, label: '百日光环', medal: '🏆' },
-    { min: 66, label: '韧者之王', medal: '🥇' },
-    { min: 30, label: '习惯成真', medal: '🥈' },
-    { min: 21, label: '三周破茧', medal: '🥉' },
-    { min: 7, label: '初见成效', medal: '🌱' },
-    { min: 1, label: '勇敢起跑', medal: '🫶' }
+    { min: 100, label: '百日光环' },
+    { min: 66, label: '韧者之王' },
+    { min: 30, label: '习惯成真' },
+    { min: 21, label: '三周破茧' },
+    { min: 7, label: '初见成效' },
+    { min: 1, label: '勇敢起跑' }
   ]
   const TYPE_LABELS = { counter: '计数', timer: '计时', text: '记录', step: '分步', choice: '选择', binary: '打卡' }
+  const RING_R = 52
+  const RING_C = 2 * Math.PI * RING_R
 
   const NuxCheckin = {
     name: 'NuxCheckin',
@@ -53,6 +55,18 @@
         return ''
       },
       milestone() { return STREAK_MILESTONES.find(m => this.streak >= m.min) || STREAK_MILESTONES[STREAK_MILESTONES.length - 1] },
+      milestoneLeft() {
+        const idx = STREAK_MILESTONES.findIndex(m => m.min === this.milestone.min)
+        const next = STREAK_MILESTONES[idx - 1]
+        return next ? Math.max(0, next.min - this.streak) : 0
+      },
+      ringPct() { return this.totalDays > 0 ? Math.min(100, Math.round((this.completedDays / this.totalDays) * 100)) : 0 },
+      ringCirc() { return RING_C.toFixed(1) },
+      ringOffset() { return (RING_C * (1 - this.ringPct / 100)).toFixed(1) },
+      leadingBlanks() {
+        if (!this.startDate) return 0
+        return (new Date(this.startDate + 'T00:00:00').getDay() + 6) % 7
+      },
       progressPct() {
         if (this.baseline > 0) {
           if (this.direction === 'decrease') return this.todayTotal <= this.baseline ? 100 : Math.round(Math.min(100, 80 + Math.min(1, (this.todayTotal - this.baseline) / this.baseline) * 20))
@@ -80,11 +94,11 @@
           const date = this.addDays(this.startDate, i)
           if (date > end) break
           const st = map[date] || ''
-          let cls = '', mark = '·'
+          let cls = '', mark = ''
           if (st === 'checked' || st === 'completed') { cls = 'done'; mark = '✓' }
           else if (st === 'frozen') { cls = 'frozen'; mark = '❄' }
           else if (st === 'mended') { cls = 'mended'; mark = '✚' }
-          else if (date < today) { cls = 'missed'; mark = '·' }
+          else if (date < today) { cls = 'missed' }
           else if (date > today) cls = 'future'
           if (date === today) cls += ' today'
           out.push({ date, index: i, cls, mark, clickable: !!st || date === today })
@@ -135,23 +149,28 @@
         <template v-else>
           <div v-if="error" class="nux-checkin-error"><i class="fas fa-circle-exclamation"></i>{{ error }}</div>
 
-          <div class="nux-checkin-streak" :class="{ celebrating }">
-            <div class="nux-checkin-streak-icon">{{ streak > 0 ? '🔥' : '🌱' }}</div>
-            <div class="nux-checkin-streak-body">
-              <div class="nux-checkin-streak-num">{{ streak }}<span>天</span></div>
-              <div class="nux-checkin-streak-label">
-                <b v-if="streakTrend==='up'" class="trend up">↑</b><b v-else-if="streakTrend==='down'" class="trend down">↓</b>
-                连续打卡
-              </div>
-              <div class="nux-checkin-mile"><span class="medal">{{ milestone.medal }}</span><span>{{ milestone.label }}</span></div>
+          <div class="nux-checkin-hero" :class="{ celebrating }">
+            <div class="nux-checkin-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" :r="52"></circle>
+                <circle class="ring-fill" cx="60" cy="60" :r="52"
+                  :style="{ strokeDasharray: ringCirc, strokeDashoffset: ringOffset }"></circle>
+              </svg>
+              <div class="ring-center"><b>{{ streak }}</b><span>天</span></div>
             </div>
-            <div v-if="shields>0" class="nux-checkin-streak-shields"><i class="fas fa-shield-halved"></i><span>{{ shields }}</span></div>
-          </div>
-
-          <div class="nux-checkin-overview" v-if="totalDays>0">
-            <div class="nux-checkin-ov"><b>{{ completedDays }}</b><span>已完成</span></div>
-            <div class="nux-checkin-ov"><b>{{ totalDays ? Math.round(completedDays/totalDays*100) : 0 }}%</b><span>总进度</span></div>
-            <div class="nux-checkin-ov"><b>{{ missedDates.length }}</b><span>待补签</span></div>
+            <div class="nux-checkin-hero-body">
+              <div class="hero-title">连续打卡<b v-if="streakTrend==='up'" class="trend up">↑</b><b v-else-if="streakTrend==='down'" class="trend down">↓</b></div>
+              <div class="hero-milestone">
+                <span class="milestone-tag">{{ milestone.label }}</span>
+                <span v-if="milestoneLeft>0" class="milestone-left">距下一里程碑还差 {{ milestoneLeft }} 天</span>
+              </div>
+              <div class="hero-meta">
+                <span class="meta-item"><b>{{ completedDays }}</b><em>已完成</em></span>
+                <span class="meta-item"><b>{{ totalDays ? Math.round(completedDays/totalDays*100) : 0 }}%</b><em>总进度</em></span>
+                <span class="meta-item" v-if="missedDates.length"><b class="warn">{{ missedDates.length }}</b><em>待补签</em></span>
+                <span class="meta-item" v-if="shields>0"><b>{{ shields }}</b><em>护盾</em></span>
+              </div>
+            </div>
           </div>
 
           <div class="nux-checkin-task nx-card" v-if="taskType && task">
@@ -193,8 +212,10 @@
 
           <div class="nux-checkin-calendar" v-if="days.length">
             <div class="nux-checkin-cal-head"><span>打卡日历</span><span class="legend"><em class="d"></em>已打<em class="f"></em>冻结<em class="m"></em>补签</span></div>
+            <div class="nux-checkin-week"><span v-for="w in ['一','二','三','四','五','六','日']" :key="w">{{ w }}</span></div>
             <div class="nux-checkin-cal-grid">
-              <button v-for="c in days" :key="c.date" :class="['nux-checkin-cell', c.cls]" :disabled="!c.clickable" @click="$emit('open-day', c.date)"><span class="st">{{ c.mark }}</span><span>{{ c.index+1 }}</span></button>
+              <span v-for="n in leadingBlanks" :key="'pad'+n" class="nux-checkin-cell pad"></span>
+              <button v-for="c in days" :key="c.date" :class="['nux-checkin-cell', c.cls]" :disabled="!c.clickable" @click="$emit('open-day', c.date)"><span class="st">{{ c.mark }}</span><span class="idx">{{ c.index+1 }}</span></button>
             </div>
             <div class="nux-checkin-cal-actions" v-if="mendLeft>0 || freezeLeft>0">
               <button class="nux-checkin-ghost" v-if="mendLeft>0" @click="$emit('mend')"><i class="fas fa-plus"></i> 补签</button>

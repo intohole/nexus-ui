@@ -1,6 +1,6 @@
 {
  "version": "2.128.0",
- "registryCount": 84,
+ "registryCount": 85,
  "components": [
   {
    "tag": "nux-about-page",
@@ -350,6 +350,22 @@
     "cancel",
     "reset"
    ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-chart",
+   "global": "NuxChart",
+   "file": "js/components/nux-chart.js",
+   "kind": "core",
+   "props": {
+    "option": "Object",
+    "height": "[Number, String]",
+    "loading": "Boolean",
+    "autoresize": "Boolean",
+    "empty": "Boolean"
+   },
+   "emits": [],
    "statics": [],
    "hasTemplate": true
   },
@@ -1974,6 +1990,17 @@
      "stop",
      "supported",
      "version"
+    ]
+   }
+  },
+  {
+   "file": "js/nexus-utils.js",
+   "exports": {
+    "NexusPlatformConfig": [
+     "all",
+     "define",
+     "get",
+     "has"
     ]
    }
   },

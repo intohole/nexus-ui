@@ -2424,6 +2424,18 @@ box-shadow:0 4px 14px rgba(15,23,42,.18);animation:nxfb-tip-in .25s ease-out;}
   .nux-table-th, .nux-table-td { padding: var(--nx-space-1) var(--nx-space-2); }
 }
 
+/* ===== nexus-components-chart.css ===== */
+.nux-chart { position: relative; width: 100%; }
+.nux-chart-canvas { width: 100%; min-height: 120px; }
+.nux-chart-empty {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--nx-space-4); text-align: center;
+  font-size: var(--nx-text-sm); color: var(--nx-text-muted);
+  background: var(--nx-bg-surface);
+  border: 1px dashed var(--nx-border); border-radius: var(--nx-radius-md);
+}
+
 /* ===== nexus-components-insight.css ===== */
 .nx-confidence {
   display: inline-flex;
@@ -8894,7 +8906,6 @@ pre:not(.is-folded) .nx-md-pre-fold-btn {
 .nux-chip,
 .nux-cal-nav,
 .nux-cal-today-btn,
-.nux-checkin-preset,
 .nux-notif-panel-item,
 .nux-notif-panel-page-btn,
 .nux-notify-bell,
@@ -8940,8 +8951,6 @@ pre:not(.is-folded) .nx-md-pre-fold-btn {
 .nux-wallet-claim,
 .nx-auto-modal-close,
 .nux-notify-reload,
-.nux-checkin-ghost,
-.nux-checkin-mini,
 .nux-pagination-page,
 .nux-ob-btn {
     min-height: 44px;

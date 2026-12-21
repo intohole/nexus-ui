@@ -98,6 +98,8 @@ FILES: list[str] = [
     # mount 决策（registry 反查+__MD+显式 config/off 豁免）移交哨兵（v2.122.0）。
     "core/nexus-switcher-sentinel.js",
     "components/nux-app-switcher.js",
+    # 通用图表薄封装（core，echarts 为 peer 依赖，运行期挂在 window.echarts）
+    "components/nux-chart.js",
 ]
 
 
@@ -146,6 +148,7 @@ CSS_FILES: list[str] = [
     "nexus-feedback-float.css",
     "nexus-components-calendar.css",
     "nexus-components-data.css",
+    "nexus-components-chart.css",
     "nexus-components-insight.css",
     "nexus-components-form.css",
     "nexus-components-controls.css",

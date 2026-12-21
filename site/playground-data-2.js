@@ -358,6 +358,39 @@ async function delDoc() {
         data() { return { statFilter: '' }; }
       },
       {
+        id: 'chart',
+        tag: 'nux-chart',
+        title: '图表',
+        desc: 'ECharts 薄封装：传 option 即渲染，自适应容器宽度、随明暗主题自动换色；折线/柱状/双轴/饼图通用',
+        tpl: `<nux-chart :option="option" :height="280"></nux-chart>`,
+        code: `<script src=".../vendor/echarts.min.js"></script>
+<nux-chart :option="{
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['访问量', '转化'] },
+  xAxis: { type: 'category', boundaryGap: false, data: ['周一','周二','周三','周四','周五','周六','周日'] },
+  yAxis: { type: 'value' },
+  series: [
+    { name: '访问量', type: 'line', smooth: true, areaStyle: {}, data: [820,932,901,934,1290,1330,1320] },
+    { name: '转化', type: 'bar', data: [72,85,78,90,120,110,105] }
+  ]
+}" :height="280"></nux-chart>
+// option 原样透传 ECharts；调色板/坐标轴/图例/tooltip 均读 theme token，自动适配暗色。`,
+        data() {
+          return {
+            option: {
+              tooltip: { trigger: 'axis' },
+              legend: { data: ['访问量', '转化'] },
+              xAxis: { type: 'category', boundaryGap: false, data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] },
+              yAxis: { type: 'value' },
+              series: [
+                { name: '访问量', type: 'line', smooth: true, areaStyle: { opacity: 0.12 }, data: [820, 932, 901, 934, 1290, 1330, 1320] },
+                { name: '转化', type: 'bar', barMaxWidth: 18, data: [72, 85, 78, 90, 120, 110, 105] }
+              ]
+            }
+          }
+        }
+      },
+      {
         id: 'avatar',
         tag: 'nux-avatar',
         title: '头像',
