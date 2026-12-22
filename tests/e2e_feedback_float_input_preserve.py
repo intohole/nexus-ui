@@ -1,3 +1,4 @@
+"""r15 浮标输入保全行为 E2E——匿名写长文撞 401 后文字不丢，重开面板可恢复。"""
 import asyncio
 import http.server
 import json
