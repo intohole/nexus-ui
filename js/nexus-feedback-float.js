@@ -144,6 +144,25 @@
     }
 
     /* ---------- 面板 ---------- */
+    var BANNER_ABOVE_PANEL = 'calc(var(--nx-z-float-panel, 1600) + 1)';
+
+    function draftBannerEl() {
+        var kids = document.body ? Array.prototype.slice.call(document.body.children) : [];
+        for (var i = 0; i < kids.length; i++) {
+            var node = kids[i];
+            if (node.id === ROOT_ID || node.id === ROOT_ID + '-mask') continue;
+            if (node.getAttribute && node.getAttribute('role') === 'status'
+                && (node.textContent || '').indexOf('找到你上次未保存的输入') >= 0) return node;
+        }
+        return null;
+    }
+
+    function liftDraftBanner(mask) {
+        var banner = draftBannerEl();
+        if (banner) banner.style.zIndex = BANNER_ABOVE_PANEL;
+        if (mask) mask.style.zIndex = 'var(--nx-z-float-panel, 1600)';
+    }
+
     function openPanel() {
         if (state.open) return;
         state.open = true;
@@ -187,6 +206,7 @@
         mask.appendChild(panel);
         mask.addEventListener('click', function(ev) { if (ev.target === mask) closePanel(); });
         document.body.appendChild(mask);
+        liftDraftBanner(mask);
         state.panel = { mask: mask, body: body, tabCompose: tabCompose, tabMine: tabMine };
         document.addEventListener('keydown', onKeydown);
         renderCompose();
@@ -236,6 +256,7 @@
         var text = el('textarea', 'nxfb-text');
         text.placeholder = '说说遇到了什么问题，或想改进什么…';
         text.maxLength = 2000;
+        text.setAttribute('data-nx-draft', 'nxfb-float-compose');
 
         var ctxLabel = el('label', 'nxfb-ctx');
         var ctxCheck = el('input');
@@ -279,6 +300,7 @@
             err.style.display = 'none';
             H.submitFeedback(content, { type: state.type, withCtx: state.ctx }).then(function(fb) {
                 track('float_submit_ok');
+                if (window.NexusDraft && NexusDraft.clear) NexusDraft.clear(text);
                 renderSuccess(fb);
             }).catch(function(exc) {
                 send.disabled = false;
