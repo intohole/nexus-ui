@@ -40,10 +40,10 @@
         ],
         busy: false,
         quickCode: [
-          '<link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.132.0/css/nexus-all.css">',
-          '<script src="https://songguokr.com/nexus-ui/v2.132.0/vendor/vue.global.prod.js"><\/script>',
-          '<script src="https://songguokr.com/nexus-ui/v2.132.0/js/nexus-all.js"><\/script>',
-          '<script src="https://songguokr.com/nexus-ui/v2.132.0/js/components/nux-button.js"><\/script>',
+          '<link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.133.2/css/nexus-all.css">',
+          '<script src="https://songguokr.com/nexus-ui/v2.133.2/vendor/vue.global.prod.js"><\/script>',
+          '<script src="https://songguokr.com/nexus-ui/v2.133.2/js/nexus-all.js"><\/script>',
+          '<script src="https://songguokr.com/nexus-ui/v2.133.2/js/components/nux-button.js"><\/script>',
           '<script>NexusComponents.register(app)<\/script>'
         ],
         compCats: [

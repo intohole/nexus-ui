@@ -76,7 +76,7 @@
                         try { att.preview = URL.createObjectURL(file); } catch (e) {}
                     }
                     attachments.push(att);
-                    if (typeof inputCfg.attachmentUpload === 'function') H.uploadAttachment(att, inputCfg.attachmentUpload);
+                    if (typeof inputCfg.attachmentUpload === 'function') H.uploadAttachment(attachments[attachments.length - 1], inputCfg.attachmentUpload);
                 });
                 if (picked.oversize > 0 && window.showToast) showToast('单个附件不超过 ' + (inputCfg.attachmentMaxSizeMb || 10) + 'MB');
                 if (picked.overflow > 0 && window.showToast) showToast('最多 ' + (inputCfg.attachmentMaxCount || 4) + ' 个附件');
