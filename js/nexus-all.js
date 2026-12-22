@@ -6765,6 +6765,7 @@
         'nux-footer': 'NuxFooter',
         'nux-forgot-password': 'NuxForgotPassword',
         'nux-form-group': 'NuxFormGroup',
+        'nux-galaxy': 'NuxGalaxy',
         'nux-icon': 'NuxIcon',
         'nux-input': 'NuxInput',
         'nux-layout-sidebar': 'NuxLayoutSidebar',

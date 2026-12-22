@@ -5454,6 +5454,26 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
 .nux-tag--plain.nux-tag--danger { border-color: rgba(var(--nx-danger-rgb), 0.4); }
 .nux-tag--plain.nux-tag--info { border-color: rgba(var(--nx-info-rgb), 0.4); }
 
+/* nux-galaxy 星轨进度组件（原 challengePlanet galaxy.js 收归；关键帧 nux-galaxy- 前缀防全局撞名） */
+.nux-galaxy { display: flex; justify-content: center; }
+.nux-galaxy .galaxy-planet { filter: drop-shadow(0 0 18px var(--planet-glow, rgba(101,163,13,.3))); transition: filter .8s; animation: nux-galaxy-planet-pulse 4s ease-in-out infinite; }
+.nux-galaxy .galaxy-today-dot { animation: nux-galaxy-today-pulse 1.6s ease-in-out infinite; }
+.nux-galaxy .galaxy-orbit-group { animation: nux-galaxy-rotate 30s linear infinite; transform-origin: 120px 120px; }
+.nux-galaxy .galaxy-today-pulse { animation: nux-galaxy-ring-pulse 1.6s ease-in-out infinite; }
+.nux-galaxy .galaxy-sparkle { animation: nux-galaxy-sparkle 2s ease-in-out infinite; }
+.nux-galaxy .galaxy-streak-num { fill: #fff; stroke: rgba(15,23,42,.5); stroke-width: 3.5px; paint-order: stroke; stroke-linejoin: round; }
+.nux-galaxy .galaxy-streak-label { fill: rgba(255,255,255,.95); stroke: rgba(15,23,42,.55); stroke-width: 2.5px; paint-order: stroke; stroke-linejoin: round; }
+.nux-galaxy .galaxy-dot-future { fill: rgba(100,116,139,.3); }
+.nux-galaxy .galaxy-orbit-ring { stroke: rgba(100,116,139,.22); }
+[data-theme="dark"] .nux-galaxy .galaxy-dot-future { fill: rgba(148,163,204,.2); }
+[data-theme="dark"] .nux-galaxy .galaxy-orbit-ring { stroke: rgba(148,163,204,.13); }
+@keyframes nux-galaxy-today-pulse { 0%, 100% { r: 5; opacity: 1; } 50% { r: 7; opacity: .6; } }
+@keyframes nux-galaxy-rotate { to { transform: rotate(360deg); } }
+@keyframes nux-galaxy-ring-pulse { 0%, 100% { r: 5; opacity: .5; } 50% { r: 10; opacity: 0; } }
+@keyframes nux-galaxy-sparkle { 0%, 100% { opacity: 1; r: 4.5; } 50% { opacity: .4; r: 3; } }
+@keyframes nux-galaxy-planet-pulse { 0%, 100% { filter: drop-shadow(0 0 18px var(--planet-glow, rgba(101,163,13,.3))); } 50% { filter: drop-shadow(0 0 30px var(--planet-glow, rgba(101,163,13,.5))); } }
+@keyframes nux-galaxy-streak-fire { 0%, 100% { filter: drop-shadow(0 0 8px rgba(245,158,11,.4)); } 50% { filter: drop-shadow(0 0 20px rgba(245,158,11,.7)); } }
+
 /* ===== nexus-components-conversation.css ===== */
 .nx-conv-list {
   display: flex;

@@ -1,6 +1,6 @@
 {
- "version": "2.131.0",
- "registryCount": 85,
+ "version": "2.133.0",
+ "registryCount": 86,
  "components": [
   {
    "tag": "nux-about-page",
@@ -749,6 +749,25 @@
    },
    "emits": [],
    "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-galaxy",
+   "global": "NuxGalaxy",
+   "file": "js/components/nux-galaxy.js",
+   "kind": "core",
+   "props": {
+    "total": "Number",
+    "completed": "Number",
+    "streak": "Number",
+    "color": "String",
+    "icon": "String",
+    "size": "Number"
+   },
+   "emits": [],
+   "statics": [
+    "render"
+   ],
    "hasTemplate": true
   },
   {
