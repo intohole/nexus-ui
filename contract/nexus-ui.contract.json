@@ -1,6 +1,6 @@
 {
- "version": "2.133.2",
- "registryCount": 89,
+ "version": "2.134.1",
+ "registryCount": 93,
  "components": [
   {
    "tag": "nux-about-page",
@@ -529,6 +529,94 @@
     "hidePct": "Boolean"
    },
    "emits": [],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-config-center",
+   "global": "NuxConfigCenter",
+   "file": "js/components/nux-config-center.js",
+   "kind": "core",
+   "props": {
+    "sections": "Array",
+    "modelValue": "Object",
+    "activeKey": "String",
+    "appName": "String",
+    "appIcon": "String",
+    "title": "String",
+    "hashPrefix": "String",
+    "sticky": "Boolean",
+    "mode": "String",
+    "loading": "Boolean",
+    "saving": "Boolean",
+    "error": "String",
+    "disabled": "Boolean",
+    "saveText": "String",
+    "resetText": "String",
+    "guardUnload": "Boolean",
+    "instantDebounce": "Number"
+   },
+   "emits": [
+    "update:modelValue",
+    "update:activeKey",
+    "save",
+    "reset",
+    "field-change",
+    "navigate"
+   ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-config-field",
+   "global": "NuxConfigField",
+   "file": "js/components/nux-config-field.js",
+   "kind": "core",
+   "props": {
+    "field": "Object",
+    "modelValue": "[String, Number, Boolean, Array]",
+    "error": "String",
+    "disabled": "Boolean"
+   },
+   "emits": [
+    "update:modelValue",
+    "change"
+   ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-config-group",
+   "global": "NuxConfigGroup",
+   "file": "js/components/nux-config-group.js",
+   "kind": "core",
+   "props": {
+    "group": "Object",
+    "values": "Object",
+    "errors": "Object",
+    "disabled": "Boolean"
+   },
+   "emits": [
+    "update",
+    "field-change"
+   ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-config-list",
+   "global": "NuxConfigList",
+   "file": "js/components/nux-config-list.js",
+   "kind": "core",
+   "props": {
+    "field": "Object",
+    "modelValue": "Array",
+    "disabled": "Boolean"
+   },
+   "emits": [
+    "update:modelValue",
+    "change"
+   ],
    "statics": [],
    "hasTemplate": true
   },

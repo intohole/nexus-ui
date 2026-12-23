@@ -156,6 +156,7 @@ CSS_FILES: list[str] = [
     "nexus-components-display.css",
     "nexus-components-conversation.css",
     "nexus-components-settings.css",
+    "nexus-components-config.css",
     "nexus-layout.css",
     "nexus-side-panel.css",
     "nexus-markdown.css",

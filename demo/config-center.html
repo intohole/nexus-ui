@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>配置中心 · nux-config-center · nexus-ui</title>
+<link rel="stylesheet" href="../css/nexus-all.css?h=80f4472de3">
+<style>
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(15, 118, 110, 0.14), transparent 62%),
+      radial-gradient(900px 480px at 108% 6%, rgba(59, 130, 246, 0.10), transparent 60%),
+      var(--nx-bg-base, #f6f8fb);
+    color: var(--nx-text-body, #334155);
+    min-height: 100vh;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+    background-image: linear-gradient(rgba(15, 118, 110, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 118, 110, 0.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+    -webkit-mask-image: radial-gradient(1000px 600px at 50% 0%, #000 30%, transparent 78%);
+            mask-image: radial-gradient(1000px 600px at 50% 0%, #000 30%, transparent 78%);
+  }
+  #app { position: relative; z-index: 1; }
+  .shell { max-width: 1120px; margin: 0 auto; padding: 40px 22px 60px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--app-accent, #0f766e);
+    padding: 6px 13px; border-radius: 999px; background: rgba(15, 118, 110, .08);
+    border: 1px solid rgba(15, 118, 110, .18);
+  }
+  .eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--app-accent, #0f766e); box-shadow: 0 0 0 4px rgba(15, 118, 110, .12); }
+  .lede { margin: 16px 0 6px; font-size: 12.5px; color: var(--nx-text-muted, #8a94a6); letter-spacing: .01em; }
+  .panel {
+    margin-top: 18px; background: var(--nx-bg-surface, #fff); border: 1px solid var(--nx-border, #e4e9f0);
+    border-radius: 22px; padding: 20px 22px 22px; box-shadow: 0 18px 60px -28px rgba(15, 32, 50, .3);
+  }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--nx-border, #e4e9f0); color: var(--nx-text-muted, #64748b); background: var(--nx-bg-surface, #fff); }
+  .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; }
+  .status.on { color: var(--nx-success-text, #047857); border-color: rgba(16, 185, 129, .35); }
+  .status.on::before { background: #10b981; }
+  .mode-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--nx-text-muted, #8a94a6); }
+</style>
+</head>
+<body class="app-nexus-ui">
+<div id="app" v-cloak>
+  <div class="shell">
+    <span class="eyebrow">Nexus UI · Component Preview</span>
+    <p class="lede">nux-config-center —— schema 驱动的分组表单引擎：左侧分组导航 + 分组卡片 + 字段控件 + 脏检测 + 保存 / 重置，支持显式保存与即时保存双模式。</p>
+    <div class="panel">
+      <nux-config-center app-name="松果氪内容中台" app-icon="🧭" title="配置中心"
+        :sections="sections" :model-value="model" :mode="mode"
+        :saving="saving" :error="error" @save="onSave" @reset="onReset">
+        <template #header-actions>
+          <span class="mode-wrap">保存模式
+            <nux-segmented v-model="mode" :options="modeOptions"></nux-segmented>
+          </span>
+          <span class="status" :class="{ on: persisted }">{{ persisted ? '已同步云端' : '本地镜像' }}</span>
+        </template>
+      </nux-config-center>
+    </div>
+  </div>
+</div>
+
+<script src="../vendor/vue.global.prod.js"></script>
+<script src="../js/nexus-all.js?h=4e9236c9f3"></script>
+<script src="../js/components/nux-input.js"></script>
+<script src="../js/components/nux-textarea.js"></script>
+<script src="../js/components/nux-input-number.js"></script>
+<script src="../js/components/nux-select.js"></script>
+<script src="../js/components/nux-switch.js"></script>
+<script src="../js/components/nux-segmented.js"></script>
+<script src="../js/components/nux-chip-group.js"></script>
+<script src="../js/components/nux-config-field.js"></script>
+<script src="../js/components/nux-config-group.js"></script>
+<script src="../js/components/nux-config-list.js"></script>
+<script src="../js/components/nux-config-center.js"></script>
+<script src="../js/composables/use-settings.js"></script>
+<script src="../js/composables/use-config-form.js"></script>
+<script>
+var app = Vue.createApp({
+  setup: function () {
+    var st = window.useSettings({ scope: 'app', storageKey: 'nx-config:demo' });
+    var saving = Vue.ref(false);
+    var error = Vue.ref('');
+    var persisted = Vue.ref(false);
+    var mode = Vue.ref('explicit');
+
+    var model = Vue.reactive({
+      appName: '松果氪内容中台', appCode: 'sgk-content', theme: 'auto', lang: 'zh-CN',
+      intro: '', provider: 'volc', modelName: 'doubao-seed-1.6', temperature: 0.7, topP: 0.9,
+      streaming: true, quota: 2000, apiKey: '', email: true, sms: false, dnd: '',
+      channels: ['inapp', 'email'], rawConfig: '{\n  "featureFlag": true\n}',
+      brandColor: '#0f766e',
+      vipLevels: [{ code: 'pro', name: '专业版', features: '高清导出,优先队列' }]
+    });
+
+    var KEYS = Object.keys(model);
+    function applyTheme(v) {
+      var dark = v === 'dark' || (v === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    }
+    function pull() {
+      KEYS.forEach(function (k) { var v = st.get(k, undefined); if (v !== undefined && v !== null) model[k] = v; });
+      applyTheme(model.theme);
+    }
+
+    function persist(values, instant) {
+      saving.value = true; error.value = '';
+      return new Promise(function (resolve) {
+        setTimeout(function () {
+          st.save(values).then(function () {
+            Object.assign(model, values);
+            persisted.value = true;
+            if (values.theme) applyTheme(values.theme);
+            saving.value = false;
+            resolve(true);
+          }).catch(function (e) {
+            error.value = (e && e.message) || '保存失败';
+            saving.value = false;
+            resolve(false);
+          });
+        }, instant ? 220 : 460);
+      });
+    }
+
+    function onSave(payload) { return persist(payload.values, payload.instant); }
+    function onReset() { pull(); }
+
+    Vue.onMounted(function () { st.reload().then(pull); });
+
+    return {
+      model: model, saving: saving, error: error, persisted: persisted, mode: mode,
+      modeOptions: [{ label: '显式保存', value: 'explicit' }, { label: '即时保存', value: 'instant' }],
+      sections: [
+        {
+          key: 'general', icon: '🏷️', label: '基础设置', desc: '应用标识与外观',
+          groups: [
+            {
+              title: '应用信息', desc: '对外展示的名称、编码与简介', columns: 2,
+              fields: [
+                { key: 'appName', label: '应用名称', type: 'text', required: true, maxlength: 40, placeholder: '请输入应用名称' },
+                { key: 'appCode', label: '应用编码', type: 'text', readonly: true, hint: '创建后不可修改' },
+                { key: 'theme', label: '主题外观', type: 'segmented', options: [{ label: '浅色', value: 'light' }, { label: '深色', value: 'dark' }, { label: '跟随系统', value: 'auto' }] },
+                { key: 'lang', label: '界面语言', type: 'select', options: [{ label: '简体中文', value: 'zh-CN' }, { label: 'English', value: 'en-US' }] },
+                { key: 'brandColor', label: '品牌主色', type: 'custom', component: 'demo-color-field', span: 2, desc: '自定义控件逃生口示例（宿主注册的组件）' },
+                { key: 'intro', label: '应用简介', type: 'textarea', span: 2, rows: 3, maxlength: 120, placeholder: '一句话介绍这个应用的价值' }
+              ]
+            }
+          ]
+        },
+        {
+          key: 'gateway', icon: '🔌', label: '模型接入', desc: 'Provider 与调用参数',
+          groups: [
+            {
+              title: '默认模型', desc: '控制默认走哪个模型与采样参数', columns: 2,
+              fields: [
+                { key: 'provider', label: '服务商', type: 'select', options: [{ label: '火山引擎', value: 'volc' }, { label: 'OpenAI', value: 'openai' }, { label: 'DeepSeek', value: 'deepseek' }] },
+                { key: 'modelName', label: '模型', type: 'text', placeholder: '如 doubao-seed-1.6' },
+                { key: 'temperature', label: '温度', type: 'number', min: 0, max: 2, step: 0.1, hint: '越高越发散' },
+                { key: 'topP', label: 'Top P', type: 'number', min: 0, max: 1, step: 0.05 },
+                { key: 'quota', label: '日调用配额', type: 'number', min: 0, step: 100, unit: '次' },
+                { key: 'streaming', label: '流式输出', type: 'switch', desc: '逐字返回，体验更顺滑' }
+              ]
+            },
+            {
+              title: '访问密钥', columns: 1,
+              fields: [
+                { key: 'apiKey', label: 'API Key', type: 'password', span: 2, placeholder: '填写后可留空沿用旧值', hint: '仅管理员可见，掩码展示' }
+              ]
+            }
+          ]
+        },
+        {
+          key: 'notify', icon: '🔔', label: '通知提醒', desc: '提醒渠道与时段',
+          groups: [
+            {
+              title: '提醒方式', columns: 1,
+              fields: [
+                { key: 'email', label: '邮件通知', type: 'switch', desc: '任务完成时发送邮件' },
+                { key: 'sms', label: '短信通知', type: 'switch', desc: '高优先级事件发短信' },
+                { key: 'dnd', label: '免打扰时段', type: 'text', placeholder: '如 22:00 - 08:00' },
+                { key: 'channels', label: '订阅渠道', type: 'chips', options: [{ label: '站内信', value: 'inapp' }, { label: '邮件', value: 'email' }, { label: '短信', value: 'sms' }, { label: '微信', value: 'wechat' }] }
+              ]
+            }
+          ]
+        },
+        {
+          key: 'advanced', icon: '🧪', label: '高级', desc: '原始配置与实验',
+          groups: [
+            {
+              title: 'VIP 等级', desc: '数组对象重复器示例（type: list）', columns: 1,
+              fields: [
+                { key: 'vipLevels', label: '等级列表', type: 'list', span: 2, itemTitle: '等级', addText: '+ 添加等级', columns: 2,
+                  fields: [
+                    { key: 'code', label: '等级代码', type: 'text', required: true, placeholder: '如 pro' },
+                    { key: 'name', label: '等级名称', type: 'text', placeholder: '如 专业版' },
+                    { key: 'features', label: '功能（逗号分隔）', type: 'text', span: 2 }
+                  ] }
+              ]
+            },
+            {
+              title: '原始配置', desc: 'JSON 形态的高级覆盖项', columns: 1,
+              fields: [
+                { key: 'rawConfig', label: '配置 JSON', type: 'json', span: 2, rows: 6, hint: '支持「格式化」，非法 JSON 会保持原样' }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+  }
+});
+var DemoColorField = {
+  props: ['modelValue', 'field', 'disabled'],
+  emits: ['update:modelValue'],
+  template: `<div class="demo-color-field" style="display:flex;align-items:center;gap:10px">
+    <input type="color" :value="modelValue" :disabled="disabled" @input="$emit('update:modelValue', $event.target.value)" style="width:46px;height:34px;border:none;background:none;cursor:pointer" />
+    <code style="font-size:12px;color:var(--nx-text-muted)">{{ modelValue }}</code>
+  </div>`
+};
+app.component('demo-color-field', DemoColorField);
+window.NexusComponents.register(app);
+app.mount('#app');
+</script>
+</body>
+</html>

@@ -254,7 +254,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 用户协议页面唯一事实源：本仓库 `agreement.html`（协议条款/隐私政策文案直接维护在该页）。
 
-### 全部组件索引（89 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
+### 全部组件索引（93 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
 
 | 分类 | 组件 |
 |------|------|
@@ -266,6 +266,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | 交互增强 | nux-file-upload / nux-swipe-actions / nux-theme-toggle / nux-camera-recognize / nux-voice-input / nux-voice-realtime / nux-voice-media / nux-copy-button |
 | AI 能力 | nux-ai-badge / nux-ai-chat / nux-ai-indicator / nux-ai-notice / nux-ai-widgets / nux-clarify-card / nux-interrupt-card / nux-subagent-track / nux-suggestion / nux-tool-call / nux-citations / nux-confidence / nux-diff-review / nux-plan-card / nux-run-telemetry |
 | 应用与引导 | nux-app-card / nux-app-switcher / nux-automation / nux-onboarding / nux-onboarding-strip |
+| 配置中心 | nux-config-center（页面级分组表单引擎）/ nux-config-group（分组卡片）/ nux-config-field（字段渲染）/ nux-config-list（数组对象重复器） |
 
 <!-- nux:generated:components BEGIN -->
 
@@ -298,6 +299,10 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-citations | NuxCitations | core | items, title, collapsible | — |
 | nux-clarify-card | NuxClarifyCard | core | questions, message, submitText, skipText, allowSkip, loading | submit, skip |
 | nux-confidence | NuxConfidence | core | level, label, pct, note, variant, hidePct | — |
+| nux-config-center | NuxConfigCenter | core | sections, modelValue, activeKey, appName, appIcon, title, hashPrefix, sticky, mode, loading, saving, error, disabled, saveText, resetText, guardUnload, instantDebounce | update:modelValue, update:activeKey, save, reset, field-change, navigate |
+| nux-config-field | NuxConfigField | core | field, modelValue, error, disabled | update:modelValue, change |
+| nux-config-group | NuxConfigGroup | core | group, values, errors, disabled | update, field-change |
+| nux-config-list | NuxConfigList | core | field, modelValue, disabled | update:modelValue, change |
 | nux-conversation-list | NuxConversationList | platform | api, conversationUrl, newTitle, activeId, showSearch, showArchive, showRename, showDelete, pageSize, staticItems, listAdapter, itemAdapter | select, created, deleted, archive, renamed, error |
 | nux-copy-button | NuxCopyButton | core | text, getText, label, variant | — |
 | nux-descriptions | NuxDescriptions | core | items, columns, title | — |
@@ -363,7 +368,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-voice-media | NuxVoiceMedia | core | — | — |
 | nux-voice-realtime | NuxVoiceRealtime | core | — | — |
 
-注册表 89 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
+注册表 93 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
 
 <!-- nux:generated:components END -->
 

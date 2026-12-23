@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>config center e2e</title>
+<link rel="stylesheet" href="/css/nexus-all.css"></head>
+<body style="padding:24px;font-family:system-ui;max-width:820px">
+<div id="app">
+  <nux-config-center app-name="测试台" app-icon="T" title="配置中心"
+    :sections="sections" :model-value="model" @update:model-value="onModel"
+    :saving="saving" :error="error" @save="onSave" @reset="onReset"></nux-config-center>
+</div>
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/js/nexus-all.js"></script>
+<script src="/js/components/nux-input.js"></script>
+<script src="/js/components/nux-textarea.js"></script>
+<script src="/js/components/nux-input-number.js"></script>
+<script src="/js/components/nux-select.js"></script>
+<script src="/js/components/nux-switch.js"></script>
+<script src="/js/components/nux-segmented.js"></script>
+<script src="/js/components/nux-chip-group.js"></script>
+<script src="/js/components/nux-config-field.js"></script>
+<script src="/js/components/nux-config-group.js"></script>
+<script src="/js/components/nux-config-list.js"></script>
+<script src="/js/components/nux-config-center.js"></script>
+<script src="/js/composables/use-config-form.js"></script>
+<script>
+window.__saves = [];
+window.__resets = 0;
+var app = Vue.createApp({
+  setup: function () {
+    var model = Vue.ref({ name: 'seed', count: 3, active: true, note: 'hi', items: [{ label: 'a' }], color: '#123456' });
+    var saving = Vue.ref(false);
+    var error = Vue.ref('');
+    function onModel(v) { model.value = v; }
+    function onSave(payload) {
+      window.__saves.push(payload);
+      var next = Object.assign({}, model.value, payload.values);
+      model.value = next;
+    }
+    function onReset() { window.__resets++; }
+    return {
+      model: model, saving: saving, error: error,
+      onModel: onModel, onSave: onSave, onReset: onReset,
+      sections: [
+        { key: 'a', icon: 'A', label: '基础', desc: '基础配置',
+          groups: [{ title: '主信息', columns: 1, fields: [
+            { key: 'name', label: '名称', type: 'text', required: true },
+            { key: 'count', label: '数量', type: 'number', min: 0, max: 10, step: 1 },
+            { key: 'active', label: '启用', type: 'switch' }
+          ] }] },
+        { key: 'b', icon: 'B', label: '通知', desc: '通知配置',
+          groups: [{ title: '备注', columns: 1, fields: [
+            { key: 'note', label: '备注', type: 'text' },
+            { key: 'items', label: '条目列表', type: 'list', span: 2, itemTitle: '条目', columns: 1,
+              fields: [{ key: 'label', label: '条目名', type: 'text', required: true }] },
+            { key: 'color', label: '颜色', type: 'custom', component: 'demo-box' }
+          ] }] }
+      ]
+    };
+  }
+});
+window.NexusComponents.register(app);
+app.component('nux-config-field', window.NuxConfigField);
+app.component('nux-config-group', window.NuxConfigGroup);
+app.component('nux-config-list', window.NuxConfigList);
+app.component('nux-config-center', window.NuxConfigCenter);
+app.component('demo-box', { props: ['modelValue', 'field', 'disabled'], template: '<span class="demo-box">{{ modelValue }}</span>' });
+app.mount('#app');
+</script>
+</body></html>
