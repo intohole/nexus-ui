@@ -9,6 +9,20 @@
   html, body { margin: 0; }
   body { background: var(--nx-bg-base, #f8fafc); color: var(--nx-text-body, #334155); }
   .page { padding-top: 24px; }
+  .conn {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 10px;
+    border-radius: 999px; border: 1px solid var(--nx-border, #e4e9f0); color: var(--nx-text-muted, #64748b);
+    background: var(--nx-bg-surface, #fff);
+  }
+  .conn::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; }
+  .conn.on { color: var(--nx-success-text, #047857); border-color: rgba(16,185,129,.35); }
+  .conn.on::before { background: #10b981; }
+  .reload {
+    border: 1px solid var(--nx-border, #e4e9f0); background: var(--nx-bg-surface, #fff);
+    border-radius: 999px; padding: 5px 12px; font-size: 12px; color: var(--nx-text-secondary, #475569);
+    cursor: pointer; font-family: inherit;
+  }
+  .reload:hover { border-color: rgba(var(--app-accent-rgb,15,118,110), .4); color: var(--app-accent, #0f766e); }
 </style>
 </head>
 <body class="app-nexus-ui">
@@ -16,6 +30,10 @@
   <div class="page">
     <nux-settings-center app-name="示例工作台" app-icon="🧭" title="用户配置中心"
       :sections="sections" v-model:active-key="active" hash-prefix="settings">
+      <template #header-actions>
+        <span class="conn" :class="{ on: authed }">{{ authed ? '云端持久化' : '本地镜像' }}</span>
+        <button class="reload" @click="reload">重新加载</button>
+      </template>
 
       <template #page="{ key }">
         <template v-if="key === 'account'">
@@ -37,35 +55,35 @@
           </nux-setting-group>
           <nux-setting-group title="账号安全">
             <nux-setting-row title="两步验证" description="登录时额外校验一次，更安全">
-              <nux-switch v-model="security.twoFactor"></nux-switch>
+              <nux-switch :model-value="!!v('twoFactor', true)" @change="set('twoFactor', $event, 'global')"></nux-switch>
             </nux-setting-row>
             <nux-setting-row title="生物识别登录" description="使用指纹或面容快速登录">
-              <nux-switch v-model="security.biometric"></nux-switch>
+              <nux-switch :model-value="!!v('biometric', false)" @change="set('biometric', $event, 'global')"></nux-switch>
             </nux-setting-row>
             <nux-setting-row title="登录设备管理" icon="💻" tone="gray" :value="security.devices" navigate @click="log('管理登录设备')"></nux-setting-row>
           </nux-setting-group>
         </template>
 
         <template v-else-if="key === 'appearance'">
-          <nux-setting-group title="外观" description="即改即生效，无需保存">
+          <nux-setting-group title="外观" description="即改即生效，并同步到你的账号">
             <nux-setting-row title="主题模式" icon="🎨" tone="purple">
-              <nux-segmented v-model="appearance.theme" :options="themeOptions" @change="onTheme"></nux-segmented>
+              <nux-segmented :model-value="v('theme', 'light')" :options="themeOptions" @change="onTheme"></nux-segmented>
             </nux-setting-row>
             <nux-setting-row title="正文字号" icon="🔤" tone="indigo">
-              <nux-segmented v-model="appearance.fontSize" :options="fontOptions"></nux-segmented>
+              <nux-segmented :model-value="v('fontSize', 'md')" :options="fontOptions" @change="set('fontSize', $event, 'global')"></nux-segmented>
             </nux-setting-row>
             <nux-setting-row title="紧凑模式" description="减小行距，一屏显示更多内容">
-              <nux-switch v-model="appearance.compact"></nux-switch>
+              <nux-switch :model-value="!!v('compact', false)" @change="set('compact', $event, 'app')"></nux-switch>
             </nux-setting-row>
             <nux-setting-row title="减少动态效果" description="降低过渡动画，缓解视觉疲劳">
-              <nux-switch v-model="appearance.reduceMotion"></nux-switch>
+              <nux-switch :model-value="!!v('reduceMotion', false)" @change="set('reduceMotion', $event, 'global')"></nux-switch>
             </nux-setting-row>
           </nux-setting-group>
         </template>
 
         <template v-else-if="key === 'language'">
           <nux-setting-group title="语言与地区">
-            <nux-setting-row title="显示语言" icon="🌐" tone="blue" :value="langLabel" navigate @click="log('切换语言')"></nux-setting-row>
+            <nux-setting-row title="显示语言" icon="🌐" tone="blue" value="简体中文" navigate @click="log('切换语言')"></nux-setting-row>
             <nux-setting-row title="地区与时区" :value="language.region" navigate @click="log('设置地区')"></nux-setting-row>
             <nux-setting-row title="日期格式" :value="language.dateFormat" navigate @click="log('设置日期格式')"></nux-setting-row>
           </nux-setting-group>
@@ -74,34 +92,34 @@
         <template v-else-if="key === 'notify'">
           <nux-setting-group title="通知">
             <nux-setting-row title="消息通知" description="有新消息时在应用内提醒">
-              <nux-switch v-model="notify.message"></nux-switch>
+              <nux-switch :model-value="!!v('notifyMessage', true)" @change="set('notifyMessage', $event, 'global')"></nux-switch>
             </nux-setting-row>
             <nux-setting-row title="邮件摘要" description="每天一封邮件汇总重要更新">
-              <nux-switch v-model="notify.email"></nux-switch>
+              <nux-switch :model-value="!!v('notifyEmail', false)" @change="set('notifyEmail', $event, 'global')"></nux-switch>
             </nux-setting-row>
             <nux-setting-row title="声音提醒" description="收到通知时播放提示音">
-              <nux-switch v-model="notify.sound"></nux-switch>
+              <nux-switch :model-value="!!v('notifySound', true)" @change="set('notifySound', $event, 'global')"></nux-switch>
             </nux-setting-row>
           </nux-setting-group>
           <nux-setting-group title="免打扰">
             <nux-setting-row title="免打扰模式" description="设定时段内静默所有提醒">
-              <nux-switch v-model="notify.dnd"></nux-switch>
+              <nux-switch :model-value="!!v('dnd', false)" @change="set('dnd', $event, 'global')"></nux-switch>
             </nux-setting-row>
             <nux-setting-row title="免打扰时段" icon="🌙" tone="indigo" :value="notify.dndRange"
-              :disabled="!notify.dnd" navigate @click="log('设置免打扰时段')"></nux-setting-row>
+              :disabled="!v('dnd', false)" navigate @click="log('设置免打扰时段')"></nux-setting-row>
           </nux-setting-group>
         </template>
 
         <template v-else-if="key === 'privacy'">
           <nux-setting-group title="隐私与个性化">
             <nux-setting-row title="个性化推荐" description="依据你的使用习惯推荐内容">
-              <nux-switch v-model="privacy.personalization"></nux-switch>
+              <nux-switch :model-value="!!v('personalization', true)" @change="set('personalization', $event, 'global')"></nux-switch>
             </nux-setting-row>
             <nux-setting-row title="广告个性化" description="展示与你更相关的推广内容">
-              <nux-switch v-model="privacy.ads"></nux-switch>
+              <nux-switch :model-value="!!v('ads', false)" @change="set('ads', $event, 'global')"></nux-switch>
             </nux-setting-row>
             <nux-setting-row title="使用数据改进产品" description="匿名统计以帮助我们优化体验">
-              <nux-switch v-model="privacy.telemetry"></nux-switch>
+              <nux-switch :model-value="!!v('telemetry', false)" @change="set('telemetry', $event, 'global')"></nux-switch>
             </nux-setting-row>
           </nux-setting-group>
           <nux-setting-group title="浏览数据" plain>
@@ -113,7 +131,7 @@
           <nux-setting-group title="存储">
             <nux-setting-row title="清除缓存" description="清理离线数据，不会删除账号内容" clickable :value="storage.cache" @click="log('清除缓存')"></nux-setting-row>
             <nux-setting-row title="自动同步" description="在 Wi-Fi 下自动同步我的数据">
-              <nux-switch v-model="storage.autoSync"></nux-switch>
+              <nux-switch :model-value="!!v('autoSync', true)" @change="set('autoSync', $event, 'app')"></nux-switch>
             </nux-setting-row>
           </nux-setting-group>
           <nux-setting-group title="数据">
@@ -145,21 +163,54 @@
 <script src="../js/components/nux-setting-group.js"></script>
 <script src="../js/components/nux-setting-row.js"></script>
 <script src="../js/components/nux-settings-center.js"></script>
+<script src="../js/composables/use-settings.js"></script>
 <script>
 var app = Vue.createApp({
-  data: function () {
+  setup: function () {
+    var qs = new URLSearchParams(location.search);
+    var baseUrl = qs.get('uc') || (location.origin + '/uc-api');
+    var appKey = qs.get('app') || 'nexus-ui-demo';
+    var sdk = null;
+    if (window.UserCenterSDK) {
+      sdk = new window.UserCenterSDK({ baseUrl: baseUrl, appKey: appKey, silent: true });
+      window.ucSDK = sdk;
+    }
+
+    var st = window.useSettings({ scope: 'app', storageKey: 'nx-settings:demo' });
+    var authed = Vue.ref(false);
+
+    function refreshAuth() { authed.value = !!(sdk && sdk.isAuthenticated && sdk.isAuthenticated()); }
+    function v(key, def) { return st.get(key, def); }
+    function set(key, val, scope) { return st.set(key, val, scope || 'global'); }
+    function applyTheme(mode) {
+      var dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    }
+    function onTheme(val) { set('theme', val, 'global'); applyTheme(val); }
+    function reload() { return st.reload().then(refreshAuth); }
+    function log(msg) { window.__lastAction = msg; }
+
+    Vue.onMounted(function () {
+      refreshAuth();
+      applyTheme(st.get('theme', 'light'));
+      window.addEventListener('uc:authchange', refreshAuth);
+    });
+    Vue.watch(function () { return st.get('theme', 'light'); }, function (val) { applyTheme(val); });
+
     return {
       active: 'account',
+      authed: authed,
+      v: v,
+      set: set,
+      onTheme: onTheme,
+      reload: reload,
+      log: log,
       appVersion: 'v2.133.2',
       profile: { name: '林小满', email: 'xiaoman@example.com', phone: '138****8888' },
-      security: { twoFactor: true, biometric: false, devices: '3 台' },
-      appearance: { theme: 'light', fontSize: 'md', compact: false, reduceMotion: false },
+      security: { devices: '3 台' },
       language: { region: '中国大陆 · Asia/Shanghai', dateFormat: 'YYYY-MM-DD' },
-      notify: { message: true, email: false, sound: true, dnd: false, dndRange: '22:00 - 08:00' },
-      privacy: { personalization: true, ads: false, telemetry: false },
-      storage: { cache: '128 MB', autoSync: true },
-      lang: 'zh',
-      logText: '',
+      notify: { dndRange: '22:00 - 08:00' },
+      storage: { cache: '128 MB' },
       sections: [
         { key: 'account', icon: '👤', label: '账户', desc: '资料与账号' },
         { key: 'security', icon: '🔒', label: '账号与安全', desc: '密码与登录' },
@@ -177,16 +228,6 @@ var app = Vue.createApp({
         { label: '小', value: 'sm' }, { label: '标准', value: 'md' }, { label: '大', value: 'lg' }
       ]
     };
-  },
-  computed: {
-    langLabel: function () { return { zh: '简体中文', en: 'English', ja: '日本語' }[this.lang] || '简体中文'; }
-  },
-  methods: {
-    log: function (m) { this.logText = m; },
-    onTheme: function (v) {
-      var dark = v === 'dark' || (v === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    }
   }
 });
 [
