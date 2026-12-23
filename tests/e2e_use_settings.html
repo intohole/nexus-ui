@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>useSettings</title></head>
+<body>
+<div id="app"><div id="out">{{ effective.theme }}|{{ effective.fontSize }}|{{ ready }}</div></div>
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/js/composables/use-settings.js"></script>
+<script>
+(function () {
+  var anon = location.hash === '#anon';
+  window.__calls = [];
+  if (!anon) {
+    window.ucSDK = {
+      appKey: 'demo',
+      isAuthenticated: function () { return true; },
+      getSettings: function () {
+        window.__calls.push(['getSettings']);
+        return Promise.resolve({ data: { global: { theme: 'dark' }, app: { fontSize: 'md' } } });
+      },
+      updateSettings: function (scope, settings) {
+        window.__calls.push(['updateSettings', scope, settings]);
+        var base = scope === 'global' ? { theme: 'dark' } : { fontSize: 'md' };
+        return Promise.resolve({ data: { scope: scope, settings: Object.assign({}, base, settings) } });
+      }
+    };
+  } else {
+    window.ucSDK = null;
+  }
+  var app = Vue.createApp({
+    setup: function () {
+      var st = window.useSettings();
+      window.__st = st;
+      return { effective: st.effective, ready: st.ready };
+    }
+  });
+  app.mount('#app');
+})();
+</script>
+</body></html>

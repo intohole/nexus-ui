@@ -422,6 +422,19 @@ class UserCenterSDK {
     async getUserinfo() { return this._request('GET', '/api/auth/userinfo'); }
     async updateCurrentUser(updateData) { return this._request('PUT', '/api/users/me', updateData); }
 
+    async getSettings() { return this._request('GET', '/api/users/me/settings'); }
+
+    async updateSettings(scope, settings) {
+        return this._request('PUT', '/api/users/me/settings', {
+            scope: scope || 'app',
+            settings: settings || {}
+        });
+    }
+
+    async deleteSetting(settingKey, scope = 'app') {
+        return this._request('DELETE', `/api/users/me/settings/${encodeURIComponent(settingKey)}?scope=${scope}`);
+    }
+
     async getFavorites(itemType = 'app') { return this._request('GET', `/api/users/me/favorites?item_type=${itemType}`); }
     async addFavorite(itemKey, itemType = 'app') {
         return this._request('POST', '/api/users/me/favorites', { item_type: itemType, item_key: itemKey });
