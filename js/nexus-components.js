@@ -69,6 +69,8 @@
         'nux-select': 'NuxSelect',
         'nux-selection-bar': 'NuxSelectionBar',
         'nux-settings-drawer': 'NuxSettingsDrawer',
+        'nux-setting-group': 'NuxSettingGroup',
+        'nux-setting-row': 'NuxSettingRow',
         'nux-side-panel': 'NuxSidePanel',
         'nux-subagent-track': 'NuxSubagentTrack',
         'nux-suggestion': 'NuxSuggestion',

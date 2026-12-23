@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>nexus-ui 用户配置中心</title>
+<link rel="stylesheet" href="../css/nexus-all.css?h=9a22711d03">
+<style>
+  body { margin: 0; }
+  .demo-wrap { max-width: 880px; margin: 40px auto; padding: 0 24px 120px; }
+  .demo-title { font-size: 26px; font-weight: 700; color: var(--nx-text-heading); margin: 0 0 6px; }
+  .demo-sub { color: var(--nx-text-secondary); font-size: 14px; margin: 0 0 24px; }
+  .demo-log { margin-top: 20px; font-size: 13px; color: var(--nx-text-secondary); min-height: 20px; }
+</style>
+</head>
+<body class="app-nexus-ui">
+<div id="app" v-cloak>
+  <div class="demo-wrap">
+    <h1 class="demo-title">用户配置中心</h1>
+    <p class="demo-sub">设置抽屉 + 分组卡片 + 配置行，组合出应用内 / 全局的用户偏好中心</p>
+    <nux-button @click="open = true">打开配置中心</nux-button>
+    <div class="demo-log">最近操作：{{ logText || '（在配置中心里点一点）' }}</div>
+
+    <nux-settings-drawer v-model="open" app-name="示例工作台" app-icon="🧭" title="偏好设置" :sections="sections">
+      <template #page="{ key }">
+        <template v-if="key === 'general'">
+          <nux-setting-group title="外观" description="即改即生效，无需保存">
+            <nux-setting-row title="主题模式" icon="🎨" description="跟随系统可自动切换浅色 / 深色">
+              <nux-segmented v-model="theme" :options="themeOptions" @change="onTheme"></nux-segmented>
+            </nux-setting-row>
+            <nux-setting-row title="界面语言" icon="🌐" :value="langLabel" navigate @click="log('打开语言选择')"></nux-setting-row>
+            <nux-setting-row title="正文字号" icon="🔤">
+              <nux-segmented v-model="fontSize" :options="fontOptions"></nux-segmented>
+            </nux-setting-row>
+          </nux-setting-group>
+        </template>
+
+        <template v-else-if="key === 'notice'">
+          <nux-setting-group title="通知" description="选择你想要接收的提醒方式">
+            <nux-setting-row title="消息通知" description="有新消息时在应用内提醒">
+              <nux-switch v-model="notify"></nux-switch>
+            </nux-setting-row>
+            <nux-setting-row title="邮件摘要" description="每天一封邮件汇总重要更新">
+              <nux-switch v-model="emailDigest"></nux-switch>
+            </nux-setting-row>
+            <nux-setting-row title="免打扰时段" icon="🌙" value="22:00 - 08:00" navigate @click="log('设置免打扰时段')"></nux-setting-row>
+          </nux-setting-group>
+        </template>
+
+        <template v-else>
+          <nux-setting-group title="账号与存储">
+            <nux-setting-row title="清除本地缓存" clickable value="128 MB" @click="log('已清除缓存')"></nux-setting-row>
+            <nux-setting-row title="当前账号" :value="email" navigate @click="log('查看账号资料')"></nux-setting-row>
+          </nux-setting-group>
+          <nux-setting-group title="危险操作" plain>
+            <nux-setting-row title="退出登录" icon="⚠️" danger clickable @click="log('点击了退出登录')"></nux-setting-row>
+          </nux-setting-group>
+        </template>
+      </template>
+    </nux-settings-drawer>
+  </div>
+</div>
+
+<script src="https://registry.npmmirror.com/vue/3.4.21/files/dist/vue.global.prod.js"></script>
+<script src="../js/nexus-all.js?h=4400979fe0"></script>
+<script src="../js/components/nux-button.js"></script>
+<script src="../js/components/nux-switch.js"></script>
+<script src="../js/components/nux-segmented.js"></script>
+<script src="../js/components/nux-settings-drawer.js"></script>
+<script src="../js/components/nux-setting-group.js"></script>
+<script src="../js/components/nux-setting-row.js"></script>
+<script>
+const app = Vue.createApp({
+  data() {
+    return {
+      open: false,
+      logText: '',
+      theme: 'light',
+      lang: 'zh',
+      fontSize: 'md',
+      notify: true,
+      emailDigest: false,
+      email: 'user@example.com',
+      sections: [
+        { key: 'general', icon: '⚙️', label: '通用', desc: '外观与语言' },
+        { key: 'notice', icon: '🔔', label: '通知', desc: '提醒方式' },
+        { key: 'account', icon: '👤', label: '账号', desc: '存储与账号' }
+      ],
+      themeOptions: [
+        { label: '浅色', value: 'light' },
+        { label: '深色', value: 'dark' },
+        { label: '跟随系统', value: 'auto' }
+      ],
+      fontOptions: [
+        { label: '小', value: 'sm' },
+        { label: '标准', value: 'md' },
+        { label: '大', value: 'lg' }
+      ]
+    };
+  },
+  computed: {
+    langLabel() {
+      return { zh: '简体中文', en: 'English', ja: '日本語' }[this.lang] || '简体中文';
+    }
+  },
+  methods: {
+    log(msg) { this.logText = msg; },
+    onTheme(v) {
+      const dark = v === 'dark' || (v === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    }
+  }
+});
+[
+  ['nux-button', 'NuxButton'], ['nux-switch', 'NuxSwitch'], ['nux-segmented', 'NuxSegmented'],
+  ['nux-settings-drawer', 'NuxSettingsDrawer'], ['nux-setting-group', 'NuxSettingGroup'],
+  ['nux-setting-row', 'NuxSettingRow']
+].forEach(([tag, name]) => {
+  if (window[name]) app.component(tag, window[name]);
+  else console.error('组件缺失:', name);
+});
+app.mount('#app');
+</script>
+</body>
+</html>

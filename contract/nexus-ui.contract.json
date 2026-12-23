@@ -1,6 +1,6 @@
 {
  "version": "2.133.2",
- "registryCount": 86,
+ "registryCount": 88,
  "components": [
   {
    "tag": "nux-about-page",
@@ -1359,6 +1359,41 @@
    },
    "emits": [
     "clear"
+   ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-setting-group",
+   "global": "NuxSettingGroup",
+   "file": "js/components/nux-setting-group.js",
+   "kind": "core",
+   "props": {
+    "title": "String",
+    "description": "String",
+    "plain": "Boolean"
+   },
+   "emits": [],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-setting-row",
+   "global": "NuxSettingRow",
+   "file": "js/components/nux-setting-row.js",
+   "kind": "core",
+   "props": {
+    "title": "String",
+    "description": "String",
+    "icon": "String",
+    "value": "[String, Number]",
+    "navigate": "Boolean",
+    "clickable": "Boolean",
+    "danger": "Boolean",
+    "disabled": "Boolean"
+   },
+   "emits": [
+    "click"
    ],
    "statics": [],
    "hasTemplate": true

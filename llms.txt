@@ -254,7 +254,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 用户协议页面唯一事实源：本仓库 `agreement.html`（协议条款/隐私政策文案直接维护在该页）。
 
-### 全部组件索引（86 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
+### 全部组件索引（88 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
 
 | 分类 | 组件 |
 |------|------|
@@ -339,6 +339,8 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-segmented | NuxSegmented | core | modelValue, options, disabled, ariaLabel | update:modelValue, change |
 | nux-select | NuxSelect | core | modelValue, options, placeholder, disabled, error, label, required, clearable, filterable, loading | update:modelValue, change, clear, query |
 | nux-selection-bar | NuxSelectionBar | core | count, countLabel, clearLabel | clear |
+| nux-setting-group | NuxSettingGroup | core | title, description, plain | — |
+| nux-setting-row | NuxSettingRow | core | title, description, icon, value, navigate, clickable, danger, disabled | click |
 | nux-settings-drawer | NuxSettingsDrawer | core | modelValue, sections, activeKey, title, appName, appIcon, hashPrefix | update:modelValue, update:activeKey, navigate, close |
 | nux-side-panel | NuxSidePanel | core | brandIcon, brandImg, brandName, actionLabel, actionIcon, actionDisabled, tabs, activeTab, items, itemKey, titleField, itemMeta, activeKey, statusField, removable, loading, skeleton, groupByDate, dateField, groupToday, groupYesterday, groupEarlier, searchable, searchPlaceholder, searchMin, emptyIcon, emptyTitle, emptyText, personalTitle, personalItems, userName, width, drawerWidth, breakpoint, layout, open, ariaLabel | action, brand, select, remove, personal, update:open, update:activeTab |
 | nux-skeleton | NuxSkeleton | core | loading, rows, avatar, variant, cards, ariaLabel, preset | — |
@@ -360,7 +362,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-voice-media | NuxVoiceMedia | core | — | — |
 | nux-voice-realtime | NuxVoiceRealtime | core | — | — |
 
-注册表 86 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
+注册表 88 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
 
 <!-- nux:generated:components END -->
 
