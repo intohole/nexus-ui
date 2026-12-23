@@ -6795,6 +6795,7 @@
         'nux-select': 'NuxSelect',
         'nux-selection-bar': 'NuxSelectionBar',
         'nux-settings-drawer': 'NuxSettingsDrawer',
+        'nux-settings-center': 'NuxSettingsCenter',
         'nux-setting-group': 'NuxSettingGroup',
         'nux-setting-row': 'NuxSettingRow',
         'nux-side-panel': 'NuxSidePanel',

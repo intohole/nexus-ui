@@ -3,121 +3,198 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>nexus-ui 用户配置中心</title>
-<link rel="stylesheet" href="../css/nexus-all.css?h=7e7bb38783">
+<title>用户配置中心 · nexus-ui</title>
+<link rel="stylesheet" href="../css/nexus-all.css?h=4f745f80e1">
 <style>
-  body { margin: 0; }
-  .demo-wrap { max-width: 880px; margin: 40px auto; padding: 0 24px 120px; }
-  .demo-title { font-size: 26px; font-weight: 700; color: var(--nx-text-heading); margin: 0 0 6px; }
-  .demo-sub { color: var(--nx-text-secondary); font-size: 14px; margin: 0 0 24px; }
-  .demo-log { margin-top: 20px; font-size: 13px; color: var(--nx-text-secondary); min-height: 20px; }
+  html, body { margin: 0; }
+  body { background: var(--nx-bg-base, #f8fafc); color: var(--nx-text-body, #334155); }
+  .page { padding-top: 24px; }
 </style>
 </head>
 <body class="app-nexus-ui">
 <div id="app" v-cloak>
-  <div class="demo-wrap">
-    <h1 class="demo-title">用户配置中心</h1>
-    <p class="demo-sub">设置抽屉 + 分组卡片 + 配置行，组合出应用内 / 全局的用户偏好中心</p>
-    <nux-button @click="open = true">打开配置中心</nux-button>
-    <div class="demo-log">最近操作：{{ logText || '（在配置中心里点一点）' }}</div>
+  <div class="page">
+    <nux-settings-center app-name="示例工作台" app-icon="🧭" title="用户配置中心"
+      :sections="sections" v-model:active-key="active" hash-prefix="settings">
 
-    <nux-settings-drawer v-model="open" app-name="示例工作台" app-icon="🧭" title="偏好设置" :sections="sections">
       <template #page="{ key }">
-        <template v-if="key === 'general'">
-          <nux-setting-group title="外观" description="即改即生效，无需保存">
-            <nux-setting-row title="主题模式" icon="🎨" tone="purple" description="跟随系统可自动切换浅色 / 深色">
-              <nux-segmented v-model="theme" :options="themeOptions" @change="onTheme"></nux-segmented>
+        <template v-if="key === 'account'">
+          <nux-setting-group title="个人资料" description="这些信息会展示给你的协作者">
+            <nux-setting-row title="头像" icon="👤" tone="blue" value="默认头像" navigate @click="log('编辑头像')"></nux-setting-row>
+            <nux-setting-row title="昵称" :value="profile.name" navigate @click="log('修改昵称')"></nux-setting-row>
+            <nux-setting-row title="邮箱" :value="profile.email" navigate @click="log('修改邮箱')"></nux-setting-row>
+            <nux-setting-row title="手机号" :value="profile.phone" navigate @click="log('修改手机号')"></nux-setting-row>
+          </nux-setting-group>
+          <nux-setting-group title="账号">
+            <nux-setting-row title="退出登录" icon="⚠️" danger clickable @click="log('退出登录')"></nux-setting-row>
+          </nux-setting-group>
+        </template>
+
+        <template v-else-if="key === 'security'">
+          <nux-setting-group title="登录与密码">
+            <nux-setting-row title="修改密码" icon="🔑" tone="orange" navigate @click="log('修改密码')"></nux-setting-row>
+            <nux-setting-row title="绑定手机" :value="profile.phone" navigate @click="log('更换绑定手机')"></nux-setting-row>
+          </nux-setting-group>
+          <nux-setting-group title="账号安全">
+            <nux-setting-row title="两步验证" description="登录时额外校验一次，更安全">
+              <nux-switch v-model="security.twoFactor"></nux-switch>
             </nux-setting-row>
-            <nux-setting-row title="界面语言" icon="🌐" tone="blue" :value="langLabel" navigate @click="log('打开语言选择')"></nux-setting-row>
+            <nux-setting-row title="生物识别登录" description="使用指纹或面容快速登录">
+              <nux-switch v-model="security.biometric"></nux-switch>
+            </nux-setting-row>
+            <nux-setting-row title="登录设备管理" icon="💻" tone="gray" :value="security.devices" navigate @click="log('管理登录设备')"></nux-setting-row>
+          </nux-setting-group>
+        </template>
+
+        <template v-else-if="key === 'appearance'">
+          <nux-setting-group title="外观" description="即改即生效，无需保存">
+            <nux-setting-row title="主题模式" icon="🎨" tone="purple">
+              <nux-segmented v-model="appearance.theme" :options="themeOptions" @change="onTheme"></nux-segmented>
+            </nux-setting-row>
             <nux-setting-row title="正文字号" icon="🔤" tone="indigo">
-              <nux-segmented v-model="fontSize" :options="fontOptions"></nux-segmented>
+              <nux-segmented v-model="appearance.fontSize" :options="fontOptions"></nux-segmented>
+            </nux-setting-row>
+            <nux-setting-row title="紧凑模式" description="减小行距，一屏显示更多内容">
+              <nux-switch v-model="appearance.compact"></nux-switch>
+            </nux-setting-row>
+            <nux-setting-row title="减少动态效果" description="降低过渡动画，缓解视觉疲劳">
+              <nux-switch v-model="appearance.reduceMotion"></nux-switch>
             </nux-setting-row>
           </nux-setting-group>
         </template>
 
-        <template v-else-if="key === 'notice'">
-          <nux-setting-group title="通知" description="选择你想要接收的提醒方式">
+        <template v-else-if="key === 'language'">
+          <nux-setting-group title="语言与地区">
+            <nux-setting-row title="显示语言" icon="🌐" tone="blue" :value="langLabel" navigate @click="log('切换语言')"></nux-setting-row>
+            <nux-setting-row title="地区与时区" :value="language.region" navigate @click="log('设置地区')"></nux-setting-row>
+            <nux-setting-row title="日期格式" :value="language.dateFormat" navigate @click="log('设置日期格式')"></nux-setting-row>
+          </nux-setting-group>
+        </template>
+
+        <template v-else-if="key === 'notify'">
+          <nux-setting-group title="通知">
             <nux-setting-row title="消息通知" description="有新消息时在应用内提醒">
-              <nux-switch v-model="notify"></nux-switch>
+              <nux-switch v-model="notify.message"></nux-switch>
             </nux-setting-row>
             <nux-setting-row title="邮件摘要" description="每天一封邮件汇总重要更新">
-              <nux-switch v-model="emailDigest"></nux-switch>
+              <nux-switch v-model="notify.email"></nux-switch>
             </nux-setting-row>
-            <nux-setting-row title="免打扰时段" icon="🌙" tone="indigo" value="22:00 - 08:00" navigate @click="log('设置免打扰时段')"></nux-setting-row>
+            <nux-setting-row title="声音提醒" description="收到通知时播放提示音">
+              <nux-switch v-model="notify.sound"></nux-switch>
+            </nux-setting-row>
+          </nux-setting-group>
+          <nux-setting-group title="免打扰">
+            <nux-setting-row title="免打扰模式" description="设定时段内静默所有提醒">
+              <nux-switch v-model="notify.dnd"></nux-switch>
+            </nux-setting-row>
+            <nux-setting-row title="免打扰时段" icon="🌙" tone="indigo" :value="notify.dndRange"
+              :disabled="!notify.dnd" navigate @click="log('设置免打扰时段')"></nux-setting-row>
+          </nux-setting-group>
+        </template>
+
+        <template v-else-if="key === 'privacy'">
+          <nux-setting-group title="隐私与个性化">
+            <nux-setting-row title="个性化推荐" description="依据你的使用习惯推荐内容">
+              <nux-switch v-model="privacy.personalization"></nux-switch>
+            </nux-setting-row>
+            <nux-setting-row title="广告个性化" description="展示与你更相关的推广内容">
+              <nux-switch v-model="privacy.ads"></nux-switch>
+            </nux-setting-row>
+            <nux-setting-row title="使用数据改进产品" description="匿名统计以帮助我们优化体验">
+              <nux-switch v-model="privacy.telemetry"></nux-switch>
+            </nux-setting-row>
+          </nux-setting-group>
+          <nux-setting-group title="浏览数据" plain>
+            <nux-setting-row title="清除浏览记录" clickable value="管理" @click="log('清除浏览记录')"></nux-setting-row>
+          </nux-setting-group>
+        </template>
+
+        <template v-else-if="key === 'storage'">
+          <nux-setting-group title="存储">
+            <nux-setting-row title="清除缓存" description="清理离线数据，不会删除账号内容" clickable :value="storage.cache" @click="log('清除缓存')"></nux-setting-row>
+            <nux-setting-row title="自动同步" description="在 Wi-Fi 下自动同步我的数据">
+              <nux-switch v-model="storage.autoSync"></nux-switch>
+            </nux-setting-row>
+          </nux-setting-group>
+          <nux-setting-group title="数据">
+            <nux-setting-row title="导出我的数据" icon="📦" tone="green" navigate @click="log('导出数据')"></nux-setting-row>
+            <nux-setting-row title="注销账号" icon="🗑️" danger clickable @click="log('注销账号')"></nux-setting-row>
           </nux-setting-group>
         </template>
 
         <template v-else>
-          <nux-setting-group title="账号与存储">
-            <nux-setting-row title="清除本地缓存" clickable value="128 MB" @click="log('已清除缓存')"></nux-setting-row>
-            <nux-setting-row title="当前账号" icon="👤" tone="gray" :value="email" navigate @click="log('查看账号资料')"></nux-setting-row>
+          <nux-setting-group title="关于">
+            <nux-setting-row title="版本" :value="appVersion"></nux-setting-row>
+            <nux-setting-row title="检查更新" clickable value="已是最新" @click="log('检查更新')"></nux-setting-row>
           </nux-setting-group>
-          <nux-setting-group title="危险操作" plain>
-            <nux-setting-row title="退出登录" icon="⚠️" danger clickable @click="log('点击了退出登录')"></nux-setting-row>
+          <nux-setting-group title="法律与条款">
+            <nux-setting-row title="用户协议" navigate @click="log('用户协议')"></nux-setting-row>
+            <nux-setting-row title="隐私政策" navigate @click="log('隐私政策')"></nux-setting-row>
+            <nux-setting-row title="开源许可" navigate @click="log('开源许可')"></nux-setting-row>
           </nux-setting-group>
         </template>
       </template>
-    </nux-settings-drawer>
+    </nux-settings-center>
   </div>
 </div>
 
 <script src="https://registry.npmmirror.com/vue/3.4.21/files/dist/vue.global.prod.js"></script>
-<script src="../js/nexus-all.js?h=4400979fe0"></script>
-<script src="../js/components/nux-button.js"></script>
+<script src="../js/nexus-all.js?h=a5b5b7b89a"></script>
 <script src="../js/components/nux-switch.js"></script>
 <script src="../js/components/nux-segmented.js"></script>
-<script src="../js/components/nux-settings-drawer.js"></script>
 <script src="../js/components/nux-setting-group.js"></script>
 <script src="../js/components/nux-setting-row.js"></script>
+<script src="../js/components/nux-settings-center.js"></script>
 <script>
-const app = Vue.createApp({
-  data() {
+var app = Vue.createApp({
+  data: function () {
     return {
-      open: false,
-      logText: '',
-      theme: 'light',
+      active: 'account',
+      appVersion: 'v2.133.2',
+      profile: { name: '林小满', email: 'xiaoman@example.com', phone: '138****8888' },
+      security: { twoFactor: true, biometric: false, devices: '3 台' },
+      appearance: { theme: 'light', fontSize: 'md', compact: false, reduceMotion: false },
+      language: { region: '中国大陆 · Asia/Shanghai', dateFormat: 'YYYY-MM-DD' },
+      notify: { message: true, email: false, sound: true, dnd: false, dndRange: '22:00 - 08:00' },
+      privacy: { personalization: true, ads: false, telemetry: false },
+      storage: { cache: '128 MB', autoSync: true },
       lang: 'zh',
-      fontSize: 'md',
-      notify: true,
-      emailDigest: false,
-      email: 'user@example.com',
+      logText: '',
       sections: [
-        { key: 'general', icon: '⚙️', label: '通用', desc: '外观与语言' },
-        { key: 'notice', icon: '🔔', label: '通知', desc: '提醒方式' },
-        { key: 'account', icon: '👤', label: '账号', desc: '存储与账号' }
+        { key: 'account', icon: '👤', label: '账户', desc: '资料与账号' },
+        { key: 'security', icon: '🔒', label: '账号与安全', desc: '密码与登录' },
+        { key: 'appearance', icon: '🎨', label: '外观', desc: '主题与显示' },
+        { key: 'language', icon: '🌐', label: '语言与地区', desc: '显示语言' },
+        { key: 'notify', icon: '🔔', label: '通知与提醒', desc: '提醒方式' },
+        { key: 'privacy', icon: '🛡️', label: '隐私', desc: '数据与推荐' },
+        { key: 'storage', icon: '💾', label: '数据与存储', desc: '缓存与导出' },
+        { key: 'about', icon: 'ℹ️', label: '关于', desc: '版本与协议' }
       ],
       themeOptions: [
-        { label: '浅色', value: 'light' },
-        { label: '深色', value: 'dark' },
-        { label: '跟随系统', value: 'auto' }
+        { label: '浅色', value: 'light' }, { label: '深色', value: 'dark' }, { label: '跟随系统', value: 'auto' }
       ],
       fontOptions: [
-        { label: '小', value: 'sm' },
-        { label: '标准', value: 'md' },
-        { label: '大', value: 'lg' }
+        { label: '小', value: 'sm' }, { label: '标准', value: 'md' }, { label: '大', value: 'lg' }
       ]
     };
   },
   computed: {
-    langLabel() {
-      return { zh: '简体中文', en: 'English', ja: '日本語' }[this.lang] || '简体中文';
-    }
+    langLabel: function () { return { zh: '简体中文', en: 'English', ja: '日本語' }[this.lang] || '简体中文'; }
   },
   methods: {
-    log(msg) { this.logText = msg; },
-    onTheme(v) {
-      const dark = v === 'dark' || (v === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    log: function (m) { this.logText = m; },
+    onTheme: function (v) {
+      var dark = v === 'dark' || (v === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     }
   }
 });
 [
-  ['nux-button', 'NuxButton'], ['nux-switch', 'NuxSwitch'], ['nux-segmented', 'NuxSegmented'],
-  ['nux-settings-drawer', 'NuxSettingsDrawer'], ['nux-setting-group', 'NuxSettingGroup'],
-  ['nux-setting-row', 'NuxSettingRow']
-].forEach(([tag, name]) => {
-  if (window[name]) app.component(tag, window[name]);
-  else console.error('组件缺失:', name);
+  ['nux-switch', 'NuxSwitch'], ['nux-segmented', 'NuxSegmented'],
+  ['nux-setting-group', 'NuxSettingGroup'], ['nux-setting-row', 'NuxSettingRow'], ['nux-settings-center', 'NuxSettingsCenter']
+].forEach(function (pair) {
+  if (window[pair[1]]) app.component(pair[0], window[pair[1]]);
+  else console.error('组件缺失:', pair[1]);
 });
 app.mount('#app');
 </script>

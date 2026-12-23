@@ -1,6 +1,6 @@
 {
  "version": "2.133.2",
- "registryCount": 88,
+ "registryCount": 89,
  "components": [
   {
    "tag": "nux-about-page",
@@ -1395,6 +1395,27 @@
    },
    "emits": [
     "click"
+   ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-settings-center",
+   "global": "NuxSettingsCenter",
+   "file": "js/components/nux-settings-center.js",
+   "kind": "core",
+   "props": {
+    "sections": "Array",
+    "activeKey": "String",
+    "appName": "String",
+    "appIcon": "String",
+    "title": "String",
+    "hashPrefix": "String",
+    "sticky": "Boolean"
+   },
+   "emits": [
+    "update:activeKey",
+    "navigate"
    ],
    "statics": [],
    "hasTemplate": true
