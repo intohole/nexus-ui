@@ -4,13 +4,14 @@
 T1 零 pageerror
 T2 分组数量与标题渲染
 T3 配置行数量
-T4 同组相邻行分隔线（首行无、次行有）
+T4 内嵌分隔线（首行无、次行 ::before 高 1px 且按图标缩进 60px）
 T5 值文本渲染
-T6 navigate 行 is-clickable + chevron 在场
+T6 navigate 行 is-clickable + SVG chevron 在场
 T7 点击 navigate 行触发 click
 T8 开关控制行：点击开关切换状态，且不冒泡触发整行 click（控制区隔离）
-T9 danger 行样式（is-danger + 标题语义红）
+T9 danger 行样式（is-danger + 标题语义红 #b91c1c）
 T10 移动端 390 宽无横向溢出
+T11 图标色调（tone=purple 落到 nx-set-row-icon--purple）
 """
 from __future__ import annotations
 
@@ -28,10 +29,10 @@ FIXTURE_HTML = """<!DOCTYPE html>
 <body style="padding:24px;font-family:system-ui;max-width:720px">
 <div id="app">
   <nux-setting-group title="外观" description="即改即生效">
-    <nux-setting-row title="主题" icon="A">
+    <nux-setting-row title="主题" icon="A" tone="purple">
       <nux-segmented v-model="theme" :options="themeOpts"></nux-segmented>
     </nux-setting-row>
-    <nux-setting-row title="语言" value="简体中文" navigate @click="navClicks++"></nux-setting-row>
+    <nux-setting-row title="语言" icon="B" value="简体中文" navigate @click="navClicks++"></nux-setting-row>
   </nux-setting-group>
   <nux-setting-group title="通知">
     <nux-setting-row title="消息通知" description="应用内提醒" @click="switchRowClicks++">
@@ -71,7 +72,7 @@ async def run(port: str, results: list[tuple[str, bool, str]]) -> None:
         errors: list[str] = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         await pg.goto(f"http://127.0.0.1:{port}{FIXTURE}")
-        await pg.wait_for_timeout(350)
+        await pg.wait_for_timeout(400)
 
         groups = await pg.eval_on_selector_all(".nx-set-group", "els => els.length")
         titles = await pg.eval_on_selector_all(".nx-set-group-title", "els => els.map(e => e.textContent.trim())")
@@ -80,11 +81,19 @@ async def run(port: str, results: list[tuple[str, bool, str]]) -> None:
         rows = await pg.eval_on_selector_all(".nx-set-row", "els => els.length")
         results.append(("T3 配置行数量", rows == 4, f"rows={rows}"))
 
-        borders = await pg.evaluate(
-            """() => [...document.querySelectorAll('.nx-set-group:first-child .nx-set-row')]
-                .map(el => getComputedStyle(el).borderTopWidth)"""
+        div = await pg.evaluate(
+            """() => {
+                const rows = [...document.querySelectorAll('.nx-set-group:first-child .nx-set-row')];
+                const pb = el => getComputedStyle(el, '::before');
+                return {
+                    first: pb(rows[0]).content,
+                    h: pb(rows[1]).height,
+                    left: pb(rows[1]).left
+                };
+            }"""
         )
-        results.append(("T4 相邻行分隔线", borders == ["0px", "1px"], f"borders={borders}"))
+        ok_div = div["first"] in ("none", "normal", "") and div["h"] == "1px" and div["left"] == "60px"
+        results.append(("T4 内嵌分隔线(首行无/次行缩进60)", ok_div, str(div)))
 
         value = await pg.eval_on_selector(".nx-set-row-value", "el => el.textContent.trim()")
         results.append(("T5 值文本渲染", value == "简体中文", f"value={value}"))
@@ -92,9 +101,10 @@ async def run(port: str, results: list[tuple[str, bool, str]]) -> None:
         nav = await pg.query_selector(".nx-set-row.is-clickable")
         has_chevron = await pg.evaluate(
             """() => { const r = document.querySelector('.nx-set-row.is-clickable');
-            return !!(r && r.querySelector('.nx-set-row-chevron')); }"""
+            const c = r && r.querySelector('svg.nx-set-row-chevron');
+            return !!(c && c.tagName.toLowerCase() === 'svg'); }"""
         )
-        results.append(("T6 navigate 行可点击+chevron", nav is not None and has_chevron, f"nav={nav is not None} chevron={has_chevron}"))
+        results.append(("T6 navigate 行可点击+SVG chevron", nav is not None and has_chevron, f"nav={nav is not None} chevron={has_chevron}"))
 
         await pg.click(".nx-set-row.is-clickable")
         await pg.wait_for_timeout(120)
@@ -127,7 +137,13 @@ async def run(port: str, results: list[tuple[str, bool, str]]) -> None:
             const t = r.querySelector('.nx-set-row-title');
             return { danger: r.classList.contains('is-danger'), color: getComputedStyle(t).color }; }"""
         )
-        results.append(("T9 danger 行样式", bool(danger) and danger["danger"] and danger["color"] == "rgb(239, 68, 68)", str(danger)))
+        results.append(("T9 danger 行样式", bool(danger) and danger["danger"] and danger["color"] == "rgb(185, 28, 28)", str(danger)))
+
+        tone = await pg.evaluate(
+            """() => { const el = document.querySelector('.nx-set-row-icon');
+            return el ? el.className : 'NONE'; }"""
+        )
+        results.append(("T11 图标色调 tone=purple", "nx-set-row-icon--purple" in (tone or ""), f"class={tone}"))
 
         results.append(("T1 零 pageerror", not errors, "; ".join(errors)[:120]))
         await pg.screenshot(path=str(OUT / "settings_center_desktop.png"))

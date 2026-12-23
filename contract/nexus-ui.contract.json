@@ -1386,6 +1386,7 @@
     "title": "String",
     "description": "String",
     "icon": "String",
+    "tone": "String",
     "value": "[String, Number]",
     "navigate": "Boolean",
     "clickable": "Boolean",

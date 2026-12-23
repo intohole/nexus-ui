@@ -4,10 +4,10 @@
 <body style="padding:24px;font-family:system-ui;max-width:720px">
 <div id="app">
   <nux-setting-group title="外观" description="即改即生效">
-    <nux-setting-row title="主题" icon="A">
+    <nux-setting-row title="主题" icon="A" tone="purple">
       <nux-segmented v-model="theme" :options="themeOpts"></nux-segmented>
     </nux-setting-row>
-    <nux-setting-row title="语言" value="简体中文" navigate @click="navClicks++"></nux-setting-row>
+    <nux-setting-row title="语言" icon="B" value="简体中文" navigate @click="navClicks++"></nux-setting-row>
   </nux-setting-group>
   <nux-setting-group title="通知">
     <nux-setting-row title="消息通知" description="应用内提醒" @click="switchRowClicks++">

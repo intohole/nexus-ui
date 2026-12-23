@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>nexus-ui 用户配置中心</title>
-<link rel="stylesheet" href="../css/nexus-all.css?h=9a22711d03">
+<link rel="stylesheet" href="../css/nexus-all.css?h=7e7bb38783">
 <style>
   body { margin: 0; }
   .demo-wrap { max-width: 880px; margin: 40px auto; padding: 0 24px 120px; }
@@ -25,11 +25,11 @@
       <template #page="{ key }">
         <template v-if="key === 'general'">
           <nux-setting-group title="外观" description="即改即生效，无需保存">
-            <nux-setting-row title="主题模式" icon="🎨" description="跟随系统可自动切换浅色 / 深色">
+            <nux-setting-row title="主题模式" icon="🎨" tone="purple" description="跟随系统可自动切换浅色 / 深色">
               <nux-segmented v-model="theme" :options="themeOptions" @change="onTheme"></nux-segmented>
             </nux-setting-row>
-            <nux-setting-row title="界面语言" icon="🌐" :value="langLabel" navigate @click="log('打开语言选择')"></nux-setting-row>
-            <nux-setting-row title="正文字号" icon="🔤">
+            <nux-setting-row title="界面语言" icon="🌐" tone="blue" :value="langLabel" navigate @click="log('打开语言选择')"></nux-setting-row>
+            <nux-setting-row title="正文字号" icon="🔤" tone="indigo">
               <nux-segmented v-model="fontSize" :options="fontOptions"></nux-segmented>
             </nux-setting-row>
           </nux-setting-group>
@@ -43,14 +43,14 @@
             <nux-setting-row title="邮件摘要" description="每天一封邮件汇总重要更新">
               <nux-switch v-model="emailDigest"></nux-switch>
             </nux-setting-row>
-            <nux-setting-row title="免打扰时段" icon="🌙" value="22:00 - 08:00" navigate @click="log('设置免打扰时段')"></nux-setting-row>
+            <nux-setting-row title="免打扰时段" icon="🌙" tone="indigo" value="22:00 - 08:00" navigate @click="log('设置免打扰时段')"></nux-setting-row>
           </nux-setting-group>
         </template>
 
         <template v-else>
           <nux-setting-group title="账号与存储">
             <nux-setting-row title="清除本地缓存" clickable value="128 MB" @click="log('已清除缓存')"></nux-setting-row>
-            <nux-setting-row title="当前账号" :value="email" navigate @click="log('查看账号资料')"></nux-setting-row>
+            <nux-setting-row title="当前账号" icon="👤" tone="gray" :value="email" navigate @click="log('查看账号资料')"></nux-setting-row>
           </nux-setting-group>
           <nux-setting-group title="危险操作" plain>
             <nux-setting-row title="退出登录" icon="⚠️" danger clickable @click="log('点击了退出登录')"></nux-setting-row>
