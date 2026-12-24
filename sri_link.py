@@ -15,7 +15,8 @@ import release_chain as rc
 CDN_RE = re.compile(
     r'(src|href)="(https://songguokr\.com/nexus-ui/(v[\d.]+)/([^"]+\.(?:js|css)))([^"]*)"'
 )
-INTEGRITY_RE = re.compile(r'crossorigin="anonymous"\s+integrity="sha384-([A-Za-z0-9+/=]+)"')
+INTEGRITY_RE = re.compile(r'integrity="sha384-([A-Za-z0-9+/=]+)"')
+CROSSORIGIN_RE = re.compile(r'crossorigin="anonymous"')
 EXTRA_SKIP_DIRS = {"blueprints", "games"}
 
 
@@ -79,9 +80,10 @@ def _process(html_path: Path, repo: Path, fix: bool) -> tuple[int, int, int]:
         else:
             if fix:
                 tail = m.group(5)
+                extra = "" if CROSSORIGIN_RE.search(line) else ' crossorigin="anonymous"'
                 newline = line.replace(
                     m.group(0),
-                    f'{m.group(1)}="{m.group(2)}{tail}" crossorigin="anonymous" integrity="sha384-{digest}"',
+                    f'{m.group(1)}="{m.group(2)}{tail}"{extra} integrity="sha384-{digest}"',
                     1,
                 )
                 out_lines.append(newline)
