@@ -315,7 +315,6 @@
                 form.phone = '';
                 form.inviteCode = '';
                 smsCode.value = '';
-                agreed.value = false;
                 if (m === 'login' && !props.phoneLogin) {
                     try {
                         var saved = localStorage.getItem(H.REMEMBER_KEY);

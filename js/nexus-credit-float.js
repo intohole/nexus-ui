@@ -226,7 +226,7 @@
         var now = Date.now();
         if (state.pendingCost <= 0) return;
         if (now - state.lastToastAt < TOAST_THROTTLE_MS) return;
-        showToast('AI 调用消耗 ' + state.pendingCost + ' 积分 · 余额 ' + balance.toLocaleString('zh-CN'));
+        showToast('本次 AI 消耗 ' + state.pendingCost + ' 积分 · 剩余 ' + balance.toLocaleString('zh-CN') + ' 积分');
         state.pendingCost = 0;
         state.lastToastAt = now;
         warnIfLow(balance);
@@ -236,7 +236,7 @@
         var now = Date.now();
         if (now - state.lastToastAt < TOAST_THROTTLE_MS) return;
         var limit = state.overdraftLimit === null ? '不限' : state.overdraftLimit.toLocaleString('zh-CN');
-        showToast('AI 调用由平台垫付 · 累计 ' + state.overdraftUsed.toLocaleString('zh-CN') + '/' + limit, true);
+        showToast('平台体验额度垫付中 · 已用 ' + state.overdraftUsed.toLocaleString('zh-CN') + '/' + limit + '（垫付部分不扣积分）', true);
         state.lastToastAt = now;
     }
 
