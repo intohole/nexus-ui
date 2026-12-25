@@ -2,6 +2,11 @@
     'use strict';
 
     var DEFAULT_BULK_PLACEHOLDER = '每行一个 KEY=VALUE，例如：\nPORT=8000\nDATABASE_URL=postgres://...\nSECRET_KEY=xxx';
+    var SECRET_RE = /(?:^|_)(?:secret|password|token|credential|api_key|private_key|access_key|auth_key)(?:$|_)/i;
+
+    function looksSecret(key) {
+        return !!key && SECRET_RE.test(key);
+    }
 
     function parseBulkText(text) {
         var out = [];
@@ -24,7 +29,8 @@
         return out;
     }
 
-    function mergeRows(existing, parsed) {
+    function mergeRows(existing, parsed, mode) {
+        var overwrite = mode !== 'fill-empty';
         var map = {};
         var order = [];
         (existing || []).forEach(function (row) {
@@ -35,9 +41,15 @@
         });
         parsed.forEach(function (row) {
             if (Object.prototype.hasOwnProperty.call(map, row.key)) {
-                map[row.key].value = row.value;
+                var target = map[row.key];
+                if (overwrite) {
+                    target.value = row.value;
+                    target.is_secret = !!row.is_secret;
+                } else if (!target.value) {
+                    target.value = row.value;
+                }
             } else {
-                map[row.key] = row;
+                map[row.key] = { key: row.key, value: row.value, is_secret: !!row.is_secret };
                 order.push(row.key);
             }
         });
@@ -50,6 +62,8 @@
             modelValue: { type: Array, default: function () { return []; } },
             disabled: { type: Boolean, default: false },
             showTabs: { type: Boolean, default: true },
+            autoSecret: { type: Boolean, default: true },
+            mergeMode: { type: String, default: 'overwrite', validator: function (v) { return v === 'overwrite' || v === 'fill-empty'; } },
             bulkPlaceholder: { type: String, default: '' },
             hint: { type: String, default: '' }
         },
@@ -86,7 +100,10 @@
             },
             applyBulk: function () {
                 var parsed = parseBulkText(this.bulkText);
-                this.commit(mergeRows(this.rows, parsed));
+                if (this.autoSecret) {
+                    parsed.forEach(function (r) { r.is_secret = looksSecret(r.key); });
+                }
+                this.commit(mergeRows(this.rows, parsed, this.mergeMode));
                 this.bulkText = '';
                 this.tab = 'single';
             }
@@ -122,5 +139,6 @@
 
     NuxEnvEditor.parseBulkText = parseBulkText;
     NuxEnvEditor.mergeRows = mergeRows;
+    NuxEnvEditor.looksSecret = looksSecret;
     window.NuxEnvEditor = NuxEnvEditor;
 })();
