@@ -786,3 +786,16 @@
   .nux-input-number-btn { width: 42px; }
   .nux-input-number-native { height: 40px; }
 }
+.nux-env-editor { display: flex; flex-direction: column; gap: var(--nx-space-3, 12px); }
+.nux-env-list { display: flex; flex-direction: column; gap: var(--nx-space-2, 8px); align-items: flex-start; }
+.nux-env-row { display: flex; align-items: center; gap: var(--nx-space-2, 8px); width: 100%; }
+.nux-env-row > *:nth-child(1) { flex: 0 0 38%; min-width: 0; }
+.nux-env-row > *:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.nux-env-row > .nux-btn { flex: 0 0 auto; }
+.nux-env-bulk { display: flex; flex-direction: column; gap: var(--nx-space-2, 8px); align-items: flex-start; }
+.nux-env-bulk > nux-textarea, .nux-env-bulk > .nux-field { width: 100%; }
+.nux-env-hint { margin: 0; color: var(--nx-text-muted, #888); font-size: var(--nx-text-xs, 12px); }
+@media (max-width: 768px) {
+  .nux-env-row { flex-wrap: wrap; }
+  .nux-env-row > *:nth-child(1), .nux-env-row > *:nth-child(2) { flex: 1 1 100%; }
+}

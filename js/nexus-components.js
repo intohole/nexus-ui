@@ -38,6 +38,7 @@
         'nux-diff-review': 'NuxDiffReview',
                 'nux-drawer': 'NuxDrawer',
         'nux-empty-state': 'NuxEmptyState',
+        'nux-env-editor': 'NuxEnvEditor',
         'nux-error-state': 'NuxErrorState',
         'nux-file-upload': 'NuxFileUpload',
         'nux-footer': 'NuxFooter',
