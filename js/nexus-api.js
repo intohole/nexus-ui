@@ -7,6 +7,16 @@
     const MAX_DELAY = 30000;
     const ApiError = window.NexusApiError || Error;
 
+    // 402 余额不足统一派发：任意经 NexusApi 的调用命中 402 即弹充值引导卡，
+    // 应用无需逐个 catch 调 mapHttpError（emitInsufficientCredits 由 nexus-api-error.js 提供，本文件后加载）。
+    function notifyInsufficientCredits(err) {
+        try {
+            if (err && err.status === 402 && typeof window.emitInsufficientCredits === 'function') {
+                window.emitInsufficientCredits(err);
+            }
+        } catch (e) { }
+    }
+
     class NexusApi {
         constructor(config = {}) {
             this.baseUrl = config.baseUrl !== undefined ? config.baseUrl : DEFAULT_BASE_URL;
@@ -175,6 +185,7 @@
                                 } else if (this.errorToast && window.NexusUtils && typeof NexusUtils.showToast === 'function') {
                                     try { NexusUtils.showToast(errorMsg, 'error'); } catch (e) {}
                                 }
+                                if (response.status === 402) notifyInsufficientCredits(new ApiError(errorMsg, response.status, data, errorCode));
                                 throw new ApiError(errorMsg, response.status, data, errorCode);
                             }
 
@@ -285,7 +296,11 @@
                 if (res.status === 401) {
                     this._handleSessionExpired();
                 }
-                if (!res.ok) throw new ApiError(H.extractError(data), res.status, data, H.extractErrorCode(data));
+                if (!res.ok) {
+                    const upErr = new ApiError(H.extractError(data), res.status, data, H.extractErrorCode(data));
+                    notifyInsufficientCredits(upErr);
+                    throw upErr;
+                }
                 if (this.responseAdapter) data = this.responseAdapter(data, res);
                 if (this._cache.size) this._cache.clear();
                 return data;

@@ -2101,6 +2101,7 @@
     window.isInsufficientCreditsError = isInsufficientCreditsError;
     window.mapHttpError = mapHttpError;
     window.mapDetail = mapDetail;
+    window.emitInsufficientCredits = emitInsufficientCredits;
 })();
 
 /* ===== nexus-stream.js ===== */
@@ -2393,6 +2394,14 @@
     const ApiError = window.NexusApiError || Error;
     const NET_PATTERNS = ['Failed to fetch', 'NetworkError', 'Network request failed', 'Load failed'];
 
+    function notifyInsufficientCredits(err) {
+        try {
+            if (err && err.status === 402 && typeof window.emitInsufficientCredits === 'function') {
+                window.emitInsufficientCredits(err);
+            }
+        } catch (e) { }
+    }
+
     function isNetworkErr(err) {
         if (!err) return false;
         if (err.isNetwork === true) return true;
@@ -2545,14 +2554,16 @@
                     code = null;
                 } else if (error && error.status) {
                     const m = /^HTTP \d+ (.*)$/s.exec(error.message || '');
+                    let errData = null;
                     if (m) {
                         try {
-                            const errData = JSON.parse(m[1]);
+                            errData = JSON.parse(m[1]);
                             const detail = extractError(errData);
                             if (detail) msg = detail;
                             code = extractErrorCode(errData);
                         } catch (e) { }
                     }
+                    if (error.status === 402) notifyInsufficientCredits(new ApiError(msg, 402, errData, code));
                     if (this.onError) this.onError(error.status, msg);
                 } else if (error && (error.code === 'timeout' || error.name === 'AbortError')) {
                     msg = '连接超时，请检查网络后重试';
@@ -2600,6 +2611,7 @@
                 }
                 const errorMsg = extractError(errData) || `下载失败 (${response.status})`;
                 if (this.onError) this.onError(response.status, errorMsg);
+                if (response.status === 402) notifyInsufficientCredits(new ApiError(errorMsg, 402, errData, extractErrorCode(errData)));
                 throw new ApiError(errorMsg, response.status, errData, extractErrorCode(errData));
             }
             return await response.blob();
@@ -2623,6 +2635,16 @@
     const BASE_DELAY = 1000;
     const MAX_DELAY = 30000;
     const ApiError = window.NexusApiError || Error;
+
+    // 402 余额不足统一派发：任意经 NexusApi 的调用命中 402 即弹充值引导卡，
+    // 应用无需逐个 catch 调 mapHttpError（emitInsufficientCredits 由 nexus-api-error.js 提供，本文件后加载）。
+    function notifyInsufficientCredits(err) {
+        try {
+            if (err && err.status === 402 && typeof window.emitInsufficientCredits === 'function') {
+                window.emitInsufficientCredits(err);
+            }
+        } catch (e) { }
+    }
 
     class NexusApi {
         constructor(config = {}) {
@@ -2792,6 +2814,7 @@
                                 } else if (this.errorToast && window.NexusUtils && typeof NexusUtils.showToast === 'function') {
                                     try { NexusUtils.showToast(errorMsg, 'error'); } catch (e) {}
                                 }
+                                if (response.status === 402) notifyInsufficientCredits(new ApiError(errorMsg, response.status, data, errorCode));
                                 throw new ApiError(errorMsg, response.status, data, errorCode);
                             }
 
@@ -2902,7 +2925,11 @@
                 if (res.status === 401) {
                     this._handleSessionExpired();
                 }
-                if (!res.ok) throw new ApiError(H.extractError(data), res.status, data, H.extractErrorCode(data));
+                if (!res.ok) {
+                    const upErr = new ApiError(H.extractError(data), res.status, data, H.extractErrorCode(data));
+                    notifyInsufficientCredits(upErr);
+                    throw upErr;
+                }
                 if (this.responseAdapter) data = this.responseAdapter(data, res);
                 if (this._cache.size) this._cache.clear();
                 return data;

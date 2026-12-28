@@ -188,4 +188,5 @@
     window.isInsufficientCreditsError = isInsufficientCreditsError;
     window.mapHttpError = mapHttpError;
     window.mapDetail = mapDetail;
+    window.emitInsufficientCredits = emitInsufficientCredits;
 })();
