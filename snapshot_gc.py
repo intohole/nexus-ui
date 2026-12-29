@@ -34,6 +34,11 @@ NODE_MAP: list[tuple[str, str, str]] = [
     ("edge-04", "edge-04", "~/workspace/miniDeploy/apps/nexus-ui"),
 ]
 VER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+ARTIFACT_PARTS = {
+    ".git", "node_modules", "handoff", "jinnang_archive", "__pycache__",
+    "out", "dist", "docs", "logs", ".zcode", ".v2c", ".know", ".backups",
+    ".local_evidence", ".pytest_cache", ".ruff_cache", ".trae-html-share-packages",
+}
 
 
 def sh(cmd: list[str], cwd: Path | None = None) -> tuple[int, str]:
@@ -68,7 +73,7 @@ def referenced_versions() -> set[str]:
         if not p.is_file() or p.suffix not in (".html", ".js", ".md", ".json", ".py"):
             continue
         rel = p.relative_to(REPO.parent)
-        if rel.parts[0] in (".git", "node_modules", "handoff", "jinnang_archive"):
+        if any(part in ARTIFACT_PARTS or part.startswith("_archive") for part in rel.parts):
             continue
         if rel.parts[0] == "nexus-ui" and len(rel.parts) > 1 and (
             VER_RE.match(rel.parts[1]) or rel.parts[1] in ("tests", "out", "logs")
