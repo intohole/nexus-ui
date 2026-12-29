@@ -121,6 +121,40 @@
             .catch(function(e) { _err = '暂时无法加载应用清单'; _apps = []; });
     }
 
+    var _portalMetaPromise = null;
+    function ensurePortalMeta() {
+        if (window.PortalAppMeta) return Promise.resolve();
+        if (_portalMetaPromise) return _portalMetaPromise;
+        _portalMetaPromise = new Promise(function(resolve) {
+            var done = false;
+            function finish() { if (done) return; done = true; resolve(); }
+            try {
+                var s = document.createElement('script');
+                s.src = '/static/js/portal-apps.js';
+                s.async = true;
+                s.onload = finish;
+                s.onerror = finish;
+                document.head.appendChild(s);
+            } catch (e) { finish(); }
+            setTimeout(finish, 4000);
+        });
+        return _portalMetaPromise;
+    }
+
+    function applyIconFallback(list) {
+        return ensurePortalMeta().then(function() {
+            var meta = window.PortalAppMeta;
+            if (!meta || !meta.appIcon) return list;
+            (list || []).forEach(function(a) {
+                if (a && !a.icon_url) {
+                    var u = meta.appIcon(a) || (meta.monoIcon && meta.monoIcon(a)) || '';
+                    if (u) a.icon_url = u;
+                }
+            });
+            return list;
+        });
+    }
+
     function groupOf(a) {
         if (_cfg.end === 'biz') return '商业工具库';
         var s = (a.scene_name || '').trim();
@@ -171,11 +205,13 @@
                 _apps = cached.apps;
                 _scenes = cached.scenes || [];
                 _loaded = true;
-                return Promise.resolve();
+                return applyIconFallback(_apps);
             }
         }
         return Promise.all([loadApps(), loadScenes()]).then(function(r) {
             _scenes = r[1] || [];
+            return applyIconFallback(_apps);
+        }).then(function() {
             _loaded = true;
             writeCache();
         });
