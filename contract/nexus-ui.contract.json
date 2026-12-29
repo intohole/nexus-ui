@@ -1,6 +1,6 @@
 {
- "version": "2.134.1",
- "registryCount": 93,
+ "version": "2.137.0",
+ "registryCount": 94,
  "components": [
   {
    "tag": "nux-about-page",
@@ -738,6 +738,31 @@
     "secondary"
    ],
    "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-env-editor",
+   "global": "NuxEnvEditor",
+   "file": "js/components/nux-env-editor.js",
+   "kind": "core",
+   "props": {
+    "modelValue": "Array",
+    "disabled": "Boolean",
+    "showTabs": "Boolean",
+    "autoSecret": "Boolean",
+    "mergeMode": "String",
+    "bulkPlaceholder": "String",
+    "hint": "String"
+   },
+   "emits": [
+    "update:modelValue",
+    "change"
+   ],
+   "statics": [
+    "looksSecret",
+    "mergeRows",
+    "parseBulkText"
+   ],
    "hasTemplate": true
   },
   {

@@ -254,7 +254,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 用户协议页面唯一事实源：本仓库 `agreement.html`（协议条款/隐私政策文案直接维护在该页）。
 
-### 全部组件索引（93 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
+### 全部组件索引（94 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
 
 | 分类 | 组件 |
 |------|------|
@@ -309,6 +309,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-diff-review | NuxDiffReview | core | files, title, approvable, collapsible, state, disabled | decide |
 | nux-drawer | NuxDrawer | core | modelValue, side, label, escClose, closeOnOverlay, keepMounted | update:modelValue |
 | nux-empty-state | NuxEmptyState | core | icon, title, description, hint, primaryText, secondaryText, primaryLoading | primary, secondary |
+| nux-env-editor | NuxEnvEditor | core | modelValue, disabled, showTabs, autoSecret, mergeMode, bulkPlaceholder, hint | update:modelValue, change |
 | nux-error-state | NuxErrorState | core | icon, title, message, code, retryText | retry |
 | nux-file-upload | NuxFileUpload | core | modelValue, multiple, accept, maxSizeMb, maxCount, disabled, label, hint, compress, dragText | update:modelValue, change, remove, error |
 | nux-footer | NuxFooter | platform | appName, showIcp, icpNumber, company, email, disclaimer, showAiBadge, showGongan, gonganNumber, gonganLink | — |
@@ -368,7 +369,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-voice-media | NuxVoiceMedia | core | — | — |
 | nux-voice-realtime | NuxVoiceRealtime | core | — | — |
 
-注册表 93 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
+注册表 94 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
 
 <!-- nux:generated:components END -->
 
