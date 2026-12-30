@@ -595,7 +595,13 @@
                 signal: refreshController.signal
             }).then(async (res) => {
                 let rdata; try { rdata = await res.json(); } catch { rdata = {}; }
-                if (!res.ok) throw new Error('refresh failed');
+                if (!res.ok) {
+                    const latest = this._getToken();
+                    const latestRefresh = this._getRefreshToken();
+                    if (latest && latestRefresh && latestRefresh !== refreshToken) return latest;
+                    if (res.status >= 500 || res.status === 429 || res.status === 408) throw new Error('refresh transient');
+                    throw new Error('refresh failed');
+                }
                 const newToken = rdata.access_token || (rdata.data && rdata.data.access_token);
                 const newRefresh = rdata.refresh_token || (rdata.data && rdata.data.refresh_token);
                 if (!newToken) throw new Error('no token in refresh response');

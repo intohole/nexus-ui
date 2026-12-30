@@ -2501,7 +2501,13 @@
                 signal: refreshController.signal
             }).then(async (res) => {
                 let rdata; try { rdata = await res.json(); } catch { rdata = {}; }
-                if (!res.ok) throw new Error('refresh failed');
+                if (!res.ok) {
+                    const latest = this._getToken();
+                    const latestRefresh = this._getRefreshToken();
+                    if (latest && latestRefresh && latestRefresh !== refreshToken) return latest;
+                    if (res.status >= 500 || res.status === 429 || res.status === 408) throw new Error('refresh transient');
+                    throw new Error('refresh failed');
+                }
                 const newToken = rdata.access_token || (rdata.data && rdata.data.access_token);
                 const newRefresh = rdata.refresh_token || (rdata.data && rdata.data.refresh_token);
                 if (!newToken) throw new Error('no token in refresh response');
@@ -7400,13 +7406,15 @@ class UserCenterSDK {
             }
             if (!response.ok) {
                 const error = await response.json().catch(() => ({ detail: response.statusText }));
-                if (response.status === 401 && this._onAuthError) {
+                if (response.status === 401 && requireAuth && this._onAuthError) {
                     this._onAuthError(error);
                 }
                 const detailText = (window.NexusUtils && NexusUtils.errorDetailText)
                     ? (NexusUtils.errorDetailText(error.detail) || NexusUtils.errorDetailText(error.message))
                     : '';
-                throw new Error(detailText || friendlyHttpText(response.status));
+                const httpErr = new Error(detailText || friendlyHttpText(response.status));
+                httpErr.status = response.status;
+                throw httpErr;
             }
             return response.json();
         } catch (e) {
@@ -7466,6 +7474,7 @@ class UserCenterSDK {
     }
 
     async refreshAccessToken() {
+        this.syncFromStorage();
         if (!this._refreshToken) return false;
         if (this._refreshPromise) return this._refreshPromise;
         var self = this;
@@ -7484,10 +7493,11 @@ class UserCenterSDK {
                 this._refreshPromise = null;
             }
         }
+        var usedRefresh = this._refreshToken;
         this._refreshPromise = (async () => {
             try {
                 const result = await this._request('POST', '/api/auth/refresh', {
-                    refresh_token: this._refreshToken
+                    refresh_token: usedRefresh
                 }, false, true);
                 if (result.success && result.data) {
                     this._setTokens(result.data, persistedIn() !== 'session');
@@ -7495,10 +7505,15 @@ class UserCenterSDK {
                 }
                 return false;
             } catch (e) {
-                // 网络瞬断/超时 ≠ 会话失效：保留 refresh token 下次再试，
-                // 只有服务端明确拒绝（这里不抛异常的 4xx 路径）才清会话
+                // 另一标签页已轮换同一枚 refresh token 时，存储里已是新 token：
+                // 直接采纳新 token，绝不清掉全站共享会话。
+                if (this._adoptRotatedTokens(usedRefresh)) return true;
+                // 网络/限流/服务端抖动 ≠ 会话失效：保留 token 下次再试；
+                // 仅服务端明确拒绝登录态（4xx）且存储未被他人轮换时才清会话。
+                var status = (e && e.status) || 0;
                 var msg = String((e && e.message) || '');
                 var transient = e && (e.name === 'AbortError' || e instanceof TypeError)
+                    || status >= 500 || status === 429 || status === 408 || status === 0
                     || msg === '请求超时，请稍后重试' || msg === 'Failed to fetch' || msg === 'NetworkError when attempting to fetch resource.';
                 if (!transient) this.clearTokens();
                 return false;
@@ -7514,6 +7529,17 @@ class UserCenterSDK {
         } finally {
             this._refreshPromise = null;
         }
+    }
+
+    _adoptRotatedTokens(usedRefresh) {
+        try {
+            var latestRefresh = getStored(REFRESH_KEY);
+            if (latestRefresh && latestRefresh !== usedRefresh) {
+                this.syncFromStorage();
+                return !!this._accessToken;
+            }
+        } catch (e) {}
+        return false;
     }
 
     async logout() {
