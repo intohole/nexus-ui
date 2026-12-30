@@ -172,13 +172,16 @@
         try {
             const api = cfg.apiInstance || (window.NexusApi ? new NexusApi() : null);
             if (!api) throw new Error('NexusApi 未加载');
-            const res = await api.post(cfg.fallbackUrl, Object.assign({}, cfg.body || {}, { content: content }));
-            assistantMsg.content = res.data.content || res.data.answer || res.data.reply || '（无内容）';
+            const body = Object.assign({}, cfg.body || {}, { content: content });
+            const res = await api.post(cfg.fallbackUrl, body, { signal: fx.signal });
+            if (fx.isCurrent && !fx.isCurrent()) return;
+            const data = res.data || res;
+            assistantMsg.content = data.content || data.answer || data.reply || '（无内容）';
         } catch (e) {
             ok = false;
             err = e.message || '降级同步也失败';
         }
-        fx.onFinish(ok, assistantMsg, err);
+        if (!fx.isCurrent || fx.isCurrent()) fx.onFinish(ok, assistantMsg, err);
     }
 
     function createStreamingButton(opts) {

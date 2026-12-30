@@ -198,6 +198,7 @@
     window.emitInsufficientCredits = emitInsufficientCredits;
 })();
 
+;
 /* ===== nexus-stream.js ===== */
 (function () {
     const DEFAULT_IDLE_TIMEOUT = 90000;
@@ -475,6 +476,7 @@
     window.NexusStream = { post, read, consume, subscribe, authHeaders };
 })();
 
+;
 /* ===== nexus-api-helpers.js ===== */
 /* NexusApiHelpers —— nexus-api 支撑层（前21 拆出）：错误归一纯函数 + 原型 mixin。
  * mixin 含：token 存储/刷新单飞（window.__ucTokenRefresh 全局互认）/鉴权端点判定/streamPost/download。
@@ -726,6 +728,7 @@
     }
 })();
 
+;
 /* ===== nexus-api.js ===== */
 (function() {
     const H = window.NexusApiHelpers || {};
@@ -1103,6 +1106,7 @@
     window.NexusApi = NexusApi;
 })();
 
+;
 /* ===== nexus-api-factory.js ===== */
 (function() {
     if (!window.NexusApi) return;

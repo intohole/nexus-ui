@@ -7911,24 +7911,6 @@ a.nx-citation-title:focus-visible { outline: 2px solid var(--nx-primary); outlin
     border-color: var(--nx-accent, rgb(15, 118, 110));
 }
 
-.nx-ai-chat-scroll-badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    background: var(--nx-accent, rgb(15, 118, 110));
-    color: var(--nx-text-on-accent, #fff);
-    border-radius: 9px;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-}
-
 .nx-ai-chat-fab-enter-active, .nx-ai-chat-fab-leave-active {
     transition: all 0.2s;
 }

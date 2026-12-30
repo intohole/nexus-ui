@@ -2,7 +2,7 @@
     'use strict';
     window.NuxAiChatTemplate = `
         <div class="nx-ai-chat" :class="{ 'keyboard-open': kbHeight > 0 }" :style="kbHeight > 0 ? { '--nx-chat-kb': kbHeight + 'px' } : null">
-            <div class="nx-ai-chat-messages" ref="scrollEl" role="log" aria-live="polite" aria-relevant="additions" @scroll="onScroll">
+            <div class="nx-ai-chat-messages" ref="scrollEl" role="log" aria-label="对话消息" aria-live="polite" aria-relevant="additions" @scroll="onScroll">
                 <div class="nx-ai-chat-list" :class="{ 'is-empty': !list.length }" ref="listEl">
                     <div v-if="feat.loadEarlier && (hasMore || earlierLoading)" class="nx-ai-chat-earlier">
                         <div v-if="earlierLoading" class="nx-ai-chat-earlier-loading">
@@ -50,7 +50,7 @@
                                     </a>
                                 </div>
                                 <div v-if="feat.richReasoning && (m.thinking || m.thinkingMs)" class="nx-ai-chat-reasoning" :class="{ 'is-open': m.showReasoning }">
-                                    <button type="button" class="nx-ai-chat-reasoning-toggle" @click="m._reasoningManual = true; m.showReasoning = !m.showReasoning">
+                                    <button type="button" class="nx-ai-chat-reasoning-toggle" :aria-expanded="!!m.showReasoning" @click="m._reasoningManual = true; m.showReasoning = !m.showReasoning">
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" :style="m.showReasoning ? 'transform:rotate(180deg)' : ''"><polyline points="6 9 12 15 18 9"></polyline></svg>
                                         <span>思考过程</span>
                                         <span v-if="m.streaming" class="nx-ai-chat-reasoning-live">{{ inputCfg.thinkingLabel || '思考中…' }}</span>
@@ -160,9 +160,8 @@
             </div>
 
             <transition name="nx-ai-chat-fab">
-                <button v-if="showScrollBtn" class="nx-ai-chat-scroll-btn" aria-label="回到底部" @click="scrollToBottom">
+                <button v-if="showScrollBtn" type="button" class="nx-ai-chat-scroll-btn" aria-label="回到底部" @click="scrollToBottom">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    <span v-if="newMsgCount" class="nx-ai-chat-scroll-badge" aria-hidden="true">{{ newMsgCount }}</span>
                 </button>
             </transition>
 
@@ -202,7 +201,7 @@
                     :model-value="input"
                     :placeholder="placeholder"
                     :disabled="disabled"
-                    :busy="disabled || hasPendingUpload || hasPendingInterrupt() || (isStreaming && !feat.queue)"
+                    :busy="disabled || hasPendingUpload || hasPendingInterrupt() || (isStreaming && (!feat.queue || attachments.length > 0))"
                     :maxlength="inputCfg.maxLength || 0"
                     :max-rows="inputCfg.maxRows || 4"
                     :auto-resize="inputCfg.autoResize !== false"
@@ -231,7 +230,7 @@
                         <input ref="fileEl" type="file" class="nx-ai-chat-file-input" :accept="inputCfg.attachmentAccept || undefined" multiple hidden @change="addAttachmentFiles($event.target.files)">
                     </template>
                     <template #suffix>
-                        <button v-if="isStreaming && feat.stopButton" class="nx-ai-chat-btn nx-ai-chat-stop" @click="stop" aria-label="停止生成">
+                        <button v-if="isStreaming && feat.stopButton" type="button" class="nx-ai-chat-btn nx-ai-chat-stop" @click="stop()" aria-label="停止生成">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
                         </button>
                     </template>

@@ -35,7 +35,7 @@ CDN地址（全工作区统一，版本见 `nexus-ui/deps.json`）：`https://so
 
 <!-- toast/confirm/prompt 不需要引脚本：nexus-all.js 已提供全局函数 window.showToast / window.nuxConfirm / window.nuxPrompt -->
 <!-- 积分浮标与反馈浮标随 nexus-all.js 自动激活（详见下方「全局件」一节），不需要任何接入代码 -->
-<!-- 以下 13 个组件已随 nexus-all.js 内置，无需再单引脚本：nux-result-view / nux-ai-badge / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-indicator / nux-reveal-strip / nux-interrupt-card / nux-bottom-nav / nux-app-switcher / nux-chat-input（v2.113） / nux-message-actions（v2.114） / nux-suggestion（v2.116，nux-chat-input 联想契约依赖，加载顺序须在 nux-chat-input.js 之前） -->
+<!-- 以下 15 个组件已随 nexus-all.js 内置，无需再单引脚本：nux-result-view / nux-ai-badge / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-indicator / nux-reveal-strip / nux-interrupt-card / nux-bottom-nav / nux-app-switcher / nux-chat-input / nux-message-actions / nux-suggestion / nux-chart / nux-env-editor -->
 <!-- NexusPageTransition 视图切换原语随 nexus-all.js 直接可用，无需引脚本（详见「工具脚本」一节） -->
 <!-- NexusDeepLink / NexusPager 全局工厂随 nexus-all.js 直接可用，无需引脚本（详见「工具脚本」一节） -->
 <!-- 图标依赖说明：nux-checkin / nux-app-card / nux-notification-bell / nux-about-page（含 about 数据）使用 font-awesome 6.x 图标类，宿主需自行引入 FA（deps.json 已纳管 CDN）；其余组件均为内联 SVG，无外部图标依赖 -->
@@ -598,6 +598,12 @@ if (reason !== null) { /* 确认提交（含空字符串，required:false 时可
 | nux-voice-input | `<nux-voice-input :handler="transcribe" @result="onResult" @error="onErr" @state-change="fn"></nux-voice-input>`（录音 → WAV 16kHz → 转写；`handler(blob)` 自定义转写，不传则 POST `transcribeUrl`（multipart，字段名 `fieldName`，经 NexusApi.uploadFile）；事件 result `{text,duration}` / error / state-change；`max-seconds` 默认 60 自动截断，size sm/md） |
 | nux-automation | `<nux-automation :rules="rules" :templates="templates" :trigger-presets="presets" :loading="loading" @create="fn" @update="(id,p)=>fn" @toggle="(rule,on)=>fn" @run="fn" @remove="fn"></nux-automation>`（自动化规则管理面板：列表 + 模板化新建/编辑弹窗；规则元素含 id/name/icon/enabled/action_type/action_config/trigger_type/trigger_config/last_run_at/last_status/last_message；trigger_type=event 为手动触发） |
 | nux-result-view | `<nux-result-view :struct="struct"></nux-result-view>`（AI 结构化结果：`kind:'table'` 用 `columns` + `rows`（**对象数组按列名取值**）+ 可选 `summary` 对象；`kind:'kv'` 用 `pairs: [{k,v}]`；与 nexus-structured.js 产出同构，struct 为 null 不渲染） |
+
+### AI 对话接入边界
+
+- `messages` 替换和 `setMessages()` 视为切换会话，静默停止旧请求，并清空旧会话的草稿、附件和待发送队列。宿主回写 `@update:messages` 时应保留组件返回的原数组（不克隆），以便识别回声。
+- `features.queue` 只接受纯文本；排队消息不会带上当前草稿附件。`retry(message)` 按所选失败轮重发，无参才挑最近一次失败；重试、重新生成、编辑重发均向 `sendHandler` 传原用户消息的附件。服务端持久化或分支的语义仍由宿主决定。
+- 停止后保留已显示内容。若显式配置 `fallbackUrl`，只在尚无正文、未收到富事件、该轮无附件、且不是 HTTP 4xx 时启动 JSON 降级；它是一次新的 POST，可能产生重复计费或副作用，工具型、写入型接口不应启用。组件忽略停止后、完成后与切换会话后到达的旧回调。
 
 ### 本次新增组件（nux-camera-recognize）
 

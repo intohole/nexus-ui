@@ -296,6 +296,11 @@ def build_css(css_files: list[str], banner: str, profile: str) -> str:
     return output
 
 
+def build_js(files: list[str]) -> str:
+    parts = [f"/* ===== {name} ===== */\n{read_source(JS_DIR, name).rstrip()}\n" for name in files]
+    return "\n;\n".join(parts)
+
+
 def main(argv: list[str]) -> int:
     profile = "core" if "core" in argv else "full"
     js_files = select_js(profile)
@@ -305,12 +310,7 @@ def main(argv: list[str]) -> int:
     ghosts = [f for f in js_files if not os.path.isfile(os.path.join(JS_DIR, f))]
     if ghosts:
         raise SystemExit(f"[build] js 清单幽灵项（登记但磁盘缺席）: {ghosts}")
-    parts: list[str] = []
-    for name in js_files:
-        with open(os.path.join(JS_DIR, name), encoding="utf-8") as f:
-            content: str = f.read()
-        parts.append(f"/* ===== {name} ===== */\n{content.rstrip()}\n")
-    output: str = "\n".join(parts)
+    output = build_js(js_files)
     if profile == "core":
         os.makedirs(DIST_DIR, exist_ok=True)
         with open(CORE_OUT, "w", encoding="utf-8", newline="\n") as f:
@@ -323,20 +323,10 @@ def main(argv: list[str]) -> int:
         return 0
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(output)
-    entry_parts: list[str] = []
-    for name in UTILS_ENTRY_PARTS:
-        with open(os.path.join(JS_DIR, name), encoding="utf-8") as f:
-            content: str = f.read()
-        entry_parts.append(f"/* ===== {name} ===== */\n{content.rstrip()}\n")
     with open(ENTRY, "w", encoding="utf-8", newline="\n") as f:
-        f.write(ENTRY_BANNER + "\n".join(entry_parts))
-    bundle_parts: list[str] = []
-    for name in BUNDLE_PARTS:
-        with open(os.path.join(JS_DIR, name), encoding="utf-8") as f:
-            content: str = f.read()
-        bundle_parts.append(f"/* ===== {name} ===== */\n{content.rstrip()}\n")
+        f.write(ENTRY_BANNER + build_js(UTILS_ENTRY_PARTS))
     with open(BUNDLE, "w", encoding="utf-8", newline="\n") as f:
-        f.write(BUNDLE_BANNER + "\n".join(bundle_parts))
+        f.write(BUNDLE_BANNER + build_js(BUNDLE_PARTS))
     css_output = build_css(css_files, CSS_BANNER, "full")
     with open(CSS_OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(css_output)

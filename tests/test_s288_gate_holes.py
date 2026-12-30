@@ -71,7 +71,7 @@ def test_css_bundle_has_no_business_data_css():
 
 
 def test_build_css_accepts_unbundled_exempt_css():
-    result = build_all.build_css()
+    result = build_all.build_css(build_all.select_css("full"), build_all.CSS_BANNER, "full")
     assert "===== nexus-components-checkin.css =====" not in result, "checkin CSS 本体段不应在聚合包"
     assert "nux-checkin-card" not in result, "checkin 本体样式不应在聚合包"
 

@@ -36,6 +36,7 @@
     };
 })();
 
+;
 /* ===== platform/nexus-platform-defaults.js ===== */
 /* nexus-platform-defaults —— 平台层真值（舰队私有，禁止进入 core 构建）。
  * 这里集中所有业务常量：SSO 域、门户门户址、Vitals 端点、联系邮箱、业务应用路由表与显示名。
@@ -84,6 +85,7 @@
     });
 })();
 
+;
 /* ===== utils/nexus-utils-core.js ===== */
 /* nexus-utils core —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -154,6 +156,7 @@
     });
 })();
 
+;
 /* ===== utils/nexus-utils-format.js ===== */
 /* nexus-utils format —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -447,6 +450,7 @@
     });
 })();
 
+;
 /* ===== utils/nexus-utils-dom.js ===== */
 /* nexus-utils dom —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -672,6 +676,7 @@
     }
 })();
 
+;
 /* ===== utils/nexus-utils-interact.js ===== */
 /* nexus-utils interact —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -877,6 +882,7 @@
     };
 })();
 
+;
 /* ===== utils/nexus-utils-auth.js ===== */
 /* nexus-utils auth —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -1034,6 +1040,7 @@
     });
 })();
 
+;
 /* ===== utils/nexus-utils-notify.js ===== */
 /* nexus-utils notify —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -1287,6 +1294,7 @@
     })();
 })();
 
+;
 /* ===== nexus-overlay-host.js ===== */
 (function () {
     'use strict';
@@ -1690,6 +1698,7 @@
     window.nuxPrompt = prompt;
 })();
 
+;
 /* ===== nexus-validators.js ===== */
 (function() {
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1910,6 +1919,7 @@
     window.NexusValidators = NexusValidators;
 })();
 
+;
 /* ===== nexus-api-error.js ===== */
 (function() {
     const NETWORK_ERROR_PATTERNS = [
@@ -2104,6 +2114,7 @@
     window.emitInsufficientCredits = emitInsufficientCredits;
 })();
 
+;
 /* ===== nexus-stream.js ===== */
 (function () {
     const DEFAULT_IDLE_TIMEOUT = 90000;
@@ -2381,6 +2392,7 @@
     window.NexusStream = { post, read, consume, subscribe, authHeaders };
 })();
 
+;
 /* ===== nexus-api-helpers.js ===== */
 /* NexusApiHelpers —— nexus-api 支撑层（前21 拆出）：错误归一纯函数 + 原型 mixin。
  * mixin 含：token 存储/刷新单飞（window.__ucTokenRefresh 全局互认）/鉴权端点判定/streamPost/download。
@@ -2632,6 +2644,7 @@
     }
 })();
 
+;
 /* ===== nexus-api.js ===== */
 (function() {
     const H = window.NexusApiHelpers || {};
@@ -3009,6 +3022,7 @@
     window.NexusApi = NexusApi;
 })();
 
+;
 /* ===== nexus-api-factory.js ===== */
 (function() {
     if (!window.NexusApi) return;
@@ -3098,6 +3112,7 @@
     };
 })();
 
+;
 /* ===== nexus-markdown.js ===== */
 (function () {
     'use strict';
@@ -3470,6 +3485,7 @@
     window.NexusMarkdown = NexusMarkdown;
 })();
 
+;
 /* ===== nexus-mermaid.js ===== */
 (function () {
     'use strict';
@@ -3581,6 +3597,7 @@
     };
 })();
 
+;
 /* ===== nexus-streamdown.js ===== */
 (function () {
     'use strict';
@@ -3729,6 +3746,7 @@
     };
 })();
 
+;
 /* ===== nexus-chat.js ===== */
 (function () {
     'use strict';
@@ -3904,13 +3922,16 @@
         try {
             const api = cfg.apiInstance || (window.NexusApi ? new NexusApi() : null);
             if (!api) throw new Error('NexusApi 未加载');
-            const res = await api.post(cfg.fallbackUrl, Object.assign({}, cfg.body || {}, { content: content }));
-            assistantMsg.content = res.data.content || res.data.answer || res.data.reply || '（无内容）';
+            const body = Object.assign({}, cfg.body || {}, { content: content });
+            const res = await api.post(cfg.fallbackUrl, body, { signal: fx.signal });
+            if (fx.isCurrent && !fx.isCurrent()) return;
+            const data = res.data || res;
+            assistantMsg.content = data.content || data.answer || data.reply || '（无内容）';
         } catch (e) {
             ok = false;
             err = e.message || '降级同步也失败';
         }
-        fx.onFinish(ok, assistantMsg, err);
+        if (!fx.isCurrent || fx.isCurrent()) fx.onFinish(ok, assistantMsg, err);
     }
 
     function createStreamingButton(opts) {
@@ -4013,6 +4034,7 @@
     })();
 })();
 
+;
 /* ===== nexus-dialect.js ===== */
 (function () {
     'use strict';
@@ -4245,6 +4267,7 @@
     };
 })();
 
+;
 /* ===== nexus-ai-registry.js ===== */
 (function () {
     'use strict';
@@ -4296,6 +4319,7 @@
     window.NuxAiWidgetsRegistry = window.NexusAIRegistry;
 })();
 
+;
 /* ===== nexus-stop.js ===== */
 /* NexusStop —— 「停止/取消 AI 生成」原语（前21，六仓手搓形态的单源收编）
  *
@@ -4418,6 +4442,7 @@
     };
 })();
 
+;
 /* ===== nexus-subagent.js ===== */
 /* ============================================================
  * nexus-subagent.js —— AI 子代理（subagent）数据层原语
@@ -4601,6 +4626,7 @@
     };
 })();
 
+;
 /* ===== nexus-ai-chat-core.js ===== */
 /* NexusAiChatCore —— nux-ai-chat 聚合包支撑层（前21 补偿再分）
  * 上收自 nux-ai-chat-helpers.js：composer 附件纯函数族 + TTS 朗读（helpers 保别名转发）；
@@ -4742,6 +4768,7 @@
                         m.activeHtml = out.activeHtml;
                         // v2.103.0：未闭合块位（fence/数学块流式中未闭合）供光标隐藏判定。
                         m._streamUnclosed = !!out.unclosed;
+                        if (env.onRender) env.onRender();
                     }
                 });
             }
@@ -4766,17 +4793,17 @@
                         m._thinkStableHtml = out.stableHtml;
                         m._thinkActiveHtml = out.activeHtml;
                         m._thinkUnclosed = !!out.unclosed;
+                        if (env.onRender) env.onRender();
                     }
                 });
             }
-            function stopStreamers() {
-                (env.list || []).forEach((m) => {
-                    const s = streamers.get(m);
-                    if (s && s.raf) cancelAnimationFrame(s.raf);
-                    if (s && s.thinkRaf) cancelAnimationFrame(s.thinkRaf);
-                });
+            function release(m) {
+                const s = streamers.get(m);
+                if (s && s.raf) cancelAnimationFrame(s.raf);
+                if (s && s.thinkRaf) cancelAnimationFrame(s.thinkRaf);
+                streamers.delete(m);
             }
-            return { refreshStream: refreshStream, refreshThink: refreshThink, stopStreamers: stopStreamers };
+            return { refreshStream, refreshThink, release };
         },
 
         /* ---------- 发送队列工厂（v2.125.0 自 nux-ai-chat.js 下沉，Vue-free 直测面） ----------
@@ -4807,7 +4834,7 @@
         /* ---------- 发送队列分流（v2.125.0 自组件下沉，Vue-free 直测面）----------
          * queue 开启且流式中（未冻结未禁用）→ 入队并按需清空 composer；返回 true=已分流。 */
         queueSubmit: function (q, text, streaming, disabled, interrupted, input) {
-            if (!q) return false;
+            if (!q || !String(text || '').trim()) return false;
             if (!(streaming && !disabled && !interrupted)) return false;
             const r = q.enqueue(String(text || '').trim());
             if (r.ok && input) input.value = '';
@@ -4865,6 +4892,7 @@
     };
 })();
 
+;
 /* ===== nexus-tts.js ===== */
 (function () {
     'use strict';
@@ -5030,6 +5058,7 @@
     };
 })();
 
+;
 /* ===== nexus-audio-recorder.js ===== */
 (function () {
     'use strict';
@@ -5244,6 +5273,7 @@
     };
 })();
 
+;
 /* ===== nexus-camera-helpers.js ===== */
 /* NexusCameraHelpers —— nux-camera-recognize 支撑层（前21 拆出，随 nexus-all.js 分发）
  * 职责：图片管线纯函数（校验/降采样/取帧/结果归一）+ 组件模板串。
@@ -5367,6 +5397,7 @@
     };
 })();
 
+;
 /* ===== components/nux-camera-recognize-template.js ===== */
 /* NuxCameraRecognizeTemplate —— nux-camera-recognize 模板串（前21 拆出，随 nexus-all.js 分发）
  * 与主件 nux-camera-recognize.js（独立 script）分离；主件经 nexus-all 先载后可直引。
@@ -5471,6 +5502,7 @@
     ].join('\n');
 })();
 
+;
 /* ===== nexus-structured.js ===== */
 (function () {
     'use strict';
@@ -5667,6 +5699,7 @@
     window.NexusStructured = NexusStructured;
 })();
 
+;
 /* ===== nexus-crud.js ===== */
 (function() {
     const DEFAULT_PARAM_NAMES = {
@@ -5817,6 +5850,7 @@
     window.createNexusCrud = createNexusCrud;
 })();
 
+;
 /* ===== nexus-deep-link.js ===== */
 (function() {
     'use strict';
@@ -5895,6 +5929,7 @@
     };
 })();
 
+;
 /* ===== nexus-pager.js ===== */
 (function() {
     'use strict';
@@ -5985,6 +6020,7 @@
     window.NexusPager = { create: create, coerce: coerce };
 })();
 
+;
 /* ===== nexus-page-transition.js ===== */
 (function () {
     'use strict';
@@ -6059,6 +6095,7 @@
     };
 })();
 
+;
 /* ===== nexus-tip.js ===== */
 (function () {
     'use strict';
@@ -6187,6 +6224,7 @@
     };
 })();
 
+;
 /* ===== nexus-vitals.js ===== */
 (function () {
     'use strict';
@@ -6373,6 +6411,7 @@
     };
 })();
 
+;
 /* ===== nexus-mobile.js ===== */
 (function() {
     var SIDEBAR_SEL = '.sidebar, .nx-sidebar';
@@ -6561,6 +6600,7 @@
     ensureViewport();
 })();
 
+;
 /* ===== nexus-pull-refresh.js ===== */
 (function() {
     'use strict';
@@ -6756,6 +6796,7 @@
     };
 })();
 
+;
 /* ===== nexus-components.js ===== */
 (function () {
     'use strict';
@@ -6911,6 +6952,7 @@
     };
 })();
 
+;
 /* ===== components/nux-icon-data.js ===== */
 window.NuxIconData = {
     "activity":["M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"],
@@ -7144,6 +7186,7 @@ window.NuxIconData = {
     "zap":["M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"],
 };
 
+;
 /* ===== user-center-sdk.js ===== */
 (function() {
 const TOKEN_KEY = 'uc_access_token';
@@ -7855,6 +7898,7 @@ try {
 } catch (e) {}
 })();
 
+;
 /* ===== nexus-credit-float.js ===== */
 (function() {
     'use strict';
@@ -8222,6 +8266,7 @@ try {
     }
 })();
 
+;
 /* ===== nexus-credit-panel.js ===== */
 (function() {
     'use strict';
@@ -8565,6 +8610,7 @@ try {
     };
 })();
 
+;
 /* ===== nexus-feedback-float-helpers.js ===== */
 /* NexusFeedbackFloatHelpers —— 反馈浮标支撑层（自 nexus-feedback-float.js 前21 拆出）
  * 职责：console 报错环 / 环境探测 / userFeedback UC 轨 API / 纯工具。
@@ -8743,6 +8789,7 @@ try {
     };
 })();
 
+;
 /* ===== nexus-feedback-float.js ===== */
 /* global feedback float — 全应用反馈入口：右下角浮标 + 微表单 + 我的反馈回音
  * 提交走 userFeedback UC 轨（/api/v1/uc/feedbacks，身份由 UC 令牌决定），
@@ -9178,6 +9225,7 @@ try {
     }
 })();
 
+;
 /* ===== components/nux-result-view.js ===== */
 (function () {
     'use strict';
@@ -9326,6 +9374,7 @@ try {
     window.NuxResultView = NuxResultView;
 })();
 
+;
 /* ===== core/nexus-user.js ===== */
 (function () {
     'use strict';
@@ -9402,6 +9451,7 @@ try {
     window.NexusUser = NexusUser;
 })();
 
+;
 /* ===== core/nexus-error-text.js ===== */
 (function () {
     'use strict';
@@ -9494,6 +9544,7 @@ try {
     window.NexusErrorText = NexusErrorText;
 })();
 
+;
 /* ===== components/nux-ai-badge.js ===== */
 (function () {
     'use strict';
@@ -9524,11 +9575,12 @@ try {
     window.NuxAiBadge = NuxAiBadge;
 })();
 
+;
 /* ===== components/nux-chat-input.js ===== */
 (function () {
     'use strict';
 
-    const { ref, computed, watch, nextTick, onMounted } = Vue;
+    const { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } = Vue;
 
     const NuxChatInput = {
         name: 'NuxChatInput',
@@ -9575,6 +9627,7 @@ try {
             }
 
             function closeSuggest() {
+                sugSeq++;
                 clearSugTimer();
                 sugOpen.value = false;
                 sugLoading.value = false;
@@ -9583,12 +9636,12 @@ try {
             }
 
             function scheduleSuggest(text) {
-                clearSugTimer();
+                closeSuggest();
                 const q = String(text || '').trim();
-                if (!q) { closeSuggest(); return; }
+                if (!q || props.disabled) return;
+                const seq = sugSeq;
                 sugTimer = setTimeout(async () => {
                     sugTimer = null;
-                    const seq = ++sugSeq;
                     sugOpen.value = true;
                     sugLoading.value = true;
                     try {
@@ -9637,7 +9690,7 @@ try {
                 ctx.emit('update:modelValue', e.target.value);
                 resize();
                 if (!sugReady.value) return;
-                if (e.isComposing) { clearSugTimer(); return; }
+                if (e.isComposing || isComposing.value) { closeSuggest(); return; }
                 scheduleSuggest(e.target.value);
             }
 
@@ -9646,7 +9699,13 @@ try {
                 if (sugReady.value && taEl.value) scheduleSuggest(taEl.value.value);
             }
 
+            function onCompositionstart() {
+                isComposing.value = true;
+                closeSuggest();
+            }
+
             function onKeydown(e) {
+                if (e.key === 'Escape' && sugTimer && !imeBlocked(e)) { closeSuggest(); return; }
                 if (sugOpen.value && !imeBlocked(e) && (sugItems.value.length || e.key === 'Escape') && onSugKeydown(e)) return;
                 if (!props.enterToSend) return;
                 if (e.key !== 'Enter' || imeBlocked(e)) return;
@@ -9666,7 +9725,12 @@ try {
 
             function onPaste(e) { ctx.emit('paste', e); }
 
-            watch(() => props.modelValue, () => nextTick(resize));
+            watch(() => props.modelValue, (value) => {
+                if (taEl.value && taEl.value.value !== value) closeSuggest();
+                nextTick(resize);
+            });
+            watch(() => props.disabled, (disabled) => { if (disabled) closeSuggest(); });
+            if (onBeforeUnmount) onBeforeUnmount(closeSuggest);
             // 初始预填场景（挂载前父级已赋值不触发 watch）：arcade seed idea 等需首帧撑高
             onMounted(() => nextTick(resize));
 
@@ -9676,7 +9740,7 @@ try {
                 domEl: () => taEl.value
             });
 
-            return { taEl, isComposing, sugListId, resize, onInput, onCompositionend, onKeydown, send, onPaste, sugItems, sugOpen, sugLoading, sugActive, sugReady, pickSuggest };
+            return { taEl, isComposing, sugListId, resize, onInput, onCompositionstart, onCompositionend, onKeydown, send, onPaste, sugItems, sugOpen, sugLoading, sugActive, sugReady, pickSuggest };
         },
         template: `
             <div class="nx-ai-chat-input-row">
@@ -9692,20 +9756,19 @@ try {
                     :aria-label="placeholder || '输入消息'"
                     :aria-controls="sugOpen ? sugListId : null"
                     :aria-activedescendant="sugOpen && !sugLoading ? sugListId + '-opt-' + sugActive : null"
-                    :aria-expanded="sugReady && sugOpen ? 'true' : 'false'"
-                    role="combobox"
+                    :aria-autocomplete="sugReady ? 'list' : null"
                     :disabled="disabled"
                     :maxlength="maxlength || null"
                     rows="1"
                     @input="onInput"
                     @keydown="onKeydown"
-                    @compositionstart="isComposing = true"
+                    @compositionstart="onCompositionstart"
                     @compositionend="onCompositionend"
                     @paste="onPaste"
                 ></textarea>
                 <button v-if="!hideSend" type="button" class="nx-ai-chat-btn nx-ai-chat-send"
                     :class="{ 'is-empty': !String(modelValue || '').trim() }"
-                    :disabled="busy || disabled"
+                    :disabled="busy || disabled || !String(modelValue || '').trim()"
                     :aria-label="sendLabel || '发送'"
                     @click="send">
                     <svg v-if="!sendLabel" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
@@ -9719,6 +9782,7 @@ try {
     window.NuxChatInput = NuxChatInput;
 })();
 
+;
 /* ===== components/nux-suggestion.js ===== */
 (function() {
     'use strict';
@@ -9785,6 +9849,7 @@ try {
     window.NuxSuggestion = NuxSuggestion;
 })();
 
+;
 /* ===== components/nux-message-actions.js ===== */
 (function() {
     'use strict';
@@ -9888,6 +9953,7 @@ try {
     window.NuxMessageActions = NuxMessageActions;
 })();
 
+;
 /* ===== components/nux-skeleton.js ===== */
 (function() {
     const NuxSkeleton = {
@@ -9965,6 +10031,7 @@ try {
     window.NuxSkeleton = NuxSkeleton;
 })();
 
+;
 /* ===== components/nux-empty-state.js ===== */
 (function () {
     const NuxEmptyState = {
@@ -10005,6 +10072,7 @@ try {
     window.NuxEmptyState = NuxEmptyState;
 })();
 
+;
 /* ===== components/nux-error-state.js ===== */
 (function() {
     const NuxErrorState = {
@@ -10033,6 +10101,7 @@ try {
     window.NuxErrorState = NuxErrorState;
 })();
 
+;
 /* ===== components/nux-ai-indicator.js ===== */
 (function() {
     if (window.NuxAiIndicator) return;
@@ -10072,6 +10141,7 @@ try {
     window.NuxAiIndicator = NuxAiIndicator;
 })();
 
+;
 /* ===== components/nux-interrupt-card.js ===== */
 (function () {
     const STYLE_ID = 'nux-interrupt-card-style';
@@ -10202,6 +10272,7 @@ try {
     window.NuxInterruptCard = NuxInterruptCard;
 })();
 
+;
 /* ===== components/nux-reveal-strip.js ===== */
 (function () {
     /* nux-reveal-strip 承接条（v2.86.0）—— 承诺动词落点原语，收编各仓手搓 strip/banner 家族。
@@ -10284,6 +10355,7 @@ try {
     window.NuxRevealStrip = NuxRevealStrip;
 })();
 
+;
 /* ===== components/nux-bottom-nav.js ===== */
 (function() {
     const NuxBottomNav = {
@@ -10328,6 +10400,7 @@ try {
     window.NuxBottomNav = NuxBottomNav;
 })();
 
+;
 /* ===== components/nux-webpush-invite.js ===== */
 /* nux-webpush-invite —— 锁屏推送页面级邀请条（r24）
  * r23 的订阅入口只存在于 bell/panel 打开之后，而生产实锤用户 5 天 0 打开 panel
@@ -10507,6 +10580,7 @@ try {
     window.NuxWebpushInvite = { maybeInvite: maybeInvite, readState: readState };
 })();
 
+;
 /* ===== components/nux-notification-digest.js ===== */
 /* nux-notification-digest —— 收件箱行动化 digest 原语（r26）。
  *
@@ -10763,6 +10837,7 @@ try {
     window.NuxNotificationDigestPanel = NuxNotificationDigestPanel;
 })();
 
+;
 /* ===== core/nexus-app.js ===== */
 (function () {
     'use strict';
@@ -10954,6 +11029,7 @@ try {
     }
 })();
 
+;
 /* ===== core/nexus-guard.js ===== */
 (function () {
     'use strict';
@@ -11075,6 +11151,7 @@ try {
     NexusGuard.install();
 })();
 
+;
 /* ===== core/nexus-draft.js ===== */
 (function () {
     'use strict';
@@ -11324,6 +11401,7 @@ try {
     }
 })();
 
+;
 /* ===== core/nexus-switcher-sentinel.js ===== */
 /* nexus-switcher-sentinel —— 聚合包专属装配哨兵（v2.122.0）
  * build_all.py FILES 在 components/nux-app-switcher.js 之前拼接；
@@ -11453,6 +11531,7 @@ try {
     }
 })();
 
+;
 /* ===== components/nux-app-switcher.js ===== */
 (function() {
     if (window.NuxAppSwitcher) return;
@@ -11897,6 +11976,7 @@ try {
     }
 })();
 
+;
 /* ===== components/nux-chart.js ===== */
 (function () {
   const FALLBACK = {
@@ -12129,6 +12209,7 @@ try {
   window.NexusChart = NexusChart
 })()
 
+;
 /* ===== components/nux-env-editor.js ===== */
 (function () {
     'use strict';

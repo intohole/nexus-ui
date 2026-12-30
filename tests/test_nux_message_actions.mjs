@@ -52,7 +52,7 @@ const MSG = { id: 'm1', role: 'assistant', content: '内容X', errorMsg: null };
 function makeFake(def, state) {
     const fake = Object.assign({
         message: MSG, variant: 'assistant', features: {}, errorText: '',
-        speaking: false, hasTts: true, streaming: false, disabled: false,
+        speaking: false, hasTts: true, streaming: false, disabled: false, feedbackCategories: [],
         __emitted: []
     }, state);
     fake.$emit = function () { fake.__emitted.push([].slice.call(arguments)); };

@@ -25,6 +25,7 @@ global.Vue = {
     ref: (v) => ({ value: v }),
     watch: (src, cb) => watchCbs.push(cb),
     nextTick: (fn) => fn(),
+    onMounted: () => {},
     onBeforeUnmount: () => {}
 };
 global.console.warn = (...a) => warns.push(a.join(' '));

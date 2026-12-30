@@ -41,6 +41,7 @@
     };
 })();
 
+;
 /* ===== platform/nexus-platform-defaults.js ===== */
 /* nexus-platform-defaults —— 平台层真值（舰队私有，禁止进入 core 构建）。
  * 这里集中所有业务常量：SSO 域、门户门户址、Vitals 端点、联系邮箱、业务应用路由表与显示名。
@@ -89,6 +90,7 @@
     });
 })();
 
+;
 /* ===== utils/nexus-utils-core.js ===== */
 /* nexus-utils core —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -159,6 +161,7 @@
     });
 })();
 
+;
 /* ===== utils/nexus-utils-format.js ===== */
 /* nexus-utils format —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -452,6 +455,7 @@
     });
 })();
 
+;
 /* ===== utils/nexus-utils-dom.js ===== */
 /* nexus-utils dom —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -677,6 +681,7 @@
     }
 })();
 
+;
 /* ===== utils/nexus-utils-interact.js ===== */
 /* nexus-utils interact —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -882,6 +887,7 @@
     };
 })();
 
+;
 /* ===== utils/nexus-utils-auth.js ===== */
 /* nexus-utils auth —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {
@@ -1039,6 +1045,7 @@
     });
 })();
 
+;
 /* ===== utils/nexus-utils-notify.js ===== */
 /* nexus-utils notify —— nexus-utils.js 聚合入口的本体模块（由 build_all.py 拼接），直引入口或随 nexus-all 加载 */
 (function() {

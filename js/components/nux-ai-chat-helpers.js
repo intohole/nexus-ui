@@ -65,14 +65,6 @@
         uploadAttachment: (att, uploader) => Core.uploadAttachment(att, uploader),
         snapshotAttachments: (attachments) => Core.snapshotAttachments(attachments),
         speakMessage: (env, m) => Core.speakMessage(env, m),
-        // 对话动作状态机工厂（r137 自 nux-ai-chat setup 抽出，行为逐行守恒；
-        // env 依赖注入形态保持 Vue-free，tests/test_ai_chat_actions.mjs 直测）。
-        // settle 为终态收敛单源：收编原 send.finishStream 与 fallbackSync.onFinish 重复簇。
-        // v2.87.0：reasoning 自动开合（streaming 自动展开/收口自动收起，尊重手动干预）
-        // 与 thinkingMs 首响耗时记账。
-        // v2.97.0：NexusStop 接线——seq 代际闸（迟到帧拒收）+ settle 幂等（根治停止后
-        // 迟到 AbortError 二次收口的双发）+ feat.stopNote 终态签名行（抑制假内容占位）
-        // + cancelRequest 服务端取消钩子透传。
         createActions: function (env) {
             const list = env.list, input = env.input;
             const isStreaming = env.isStreaming, isError = env.isError, errorMsg = env.errorMsg;
@@ -92,21 +84,33 @@
                 || (window.NexusStop ? window.NexusStop.create({ cancelRequest: env.cancelRequest || null }) : null);
 
             let controller = null;
-            let stopped = false;
+            let activeTurn = null;
             let stopFn = null;
 
-            function settle(ok, msg, err, errMeta) {
-                if (msg._settled) return;
-                msg._settled = true;
+            function finishMessage(msg) {
                 msg.streaming = false;
-                // v2.117.0：thinking 流式双块退役（完成态模板走 renderMarkdown 全文），
-                // 清残防冻结快照在重开折叠时复现；thinking 文本本体保留供回看。
-                msg._thinkStableHtml = '';
-                msg._thinkActiveHtml = '';
-                if (feat.reasoningAuto && !msg._reasoningManual && msg.showReasoning) {
-                    msg.showReasoning = false;
-                }
+                msg.stableHtml = msg.activeHtml = msg._thinkStableHtml = msg._thinkActiveHtml = '';
+                if (feat.reasoningAuto && !msg._reasoningManual) msg.showReasoning = false;
+                if (env.releaseStream) env.releaseStream(msg);
+            }
+
+            function postProcessMessage(msg) {
+                nextTick(() => {
+                    const index = list.indexOf(msg);
+                    if (index < 0 || !msg.content || !listEl.value) return;
+                    const el = listEl.value.querySelectorAll('.nx-ai-chat-msg')[index];
+                    if (el) postProcessMd(el.querySelector('.nx-ai-chat-bubble'));
+                });
+            }
+
+            function settle(ok, turn, err, errMeta) {
+                if (activeTurn !== turn) return;
+                activeTurn = null;
+                turn.phase = 'settled';
+                const msg = turn.message;
+                finishMessage(msg);
                 if (!ok) {
+                    cancelTransport();
                     msg.error = true;
                     msg.errorMsg = err || '未知错误';
                     msg.errorCode = (errMeta && errMeta.code) || '';
@@ -120,18 +124,7 @@
                 if (ok) emit('done', msg.content, msg);
                 else emit('error', errorMsg.value, msg);
                 emitMessages();
-                if (env.sendQueue) env.sendQueue.drain();
-                nextTick(() => {
-                    if (msg.content && listEl.value) {
-                        const els = listEl.value.querySelectorAll('.nx-ai-chat-msg');
-                        const last = els[els.length - 1];
-                        if (last) postProcessMd(last.querySelector('.nx-ai-chat-bubble'));
-                    }
-                });
-            }
-
-            function defaultSend(content, callbacks) {
-                createStreamController(props.apiConfig || {}, content, callbacks, (ctrl) => { controller = ctrl; });
+                postProcessMessage(msg);
             }
 
             // v2.103.0：HITL 未决队列冻结（AG-UI Interrupts 语义收尾，参照 assistant-ui
@@ -149,39 +142,54 @@
                 return false;
             }
 
-            function fallbackSync(content, assistantMsg) {
-                fallbackRequest(props.apiConfig, content, assistantMsg, {
-                    onFinish: (ok, msg, err) => {
-                        if (ok) settle(true, msg);
-                        else settle(false, msg, err);
+            function fallbackSync(content, turn) {
+                turn.phase = 'fallback';
+                const cancel = new AbortController();
+                cancelTransport();
+                if (activeTurn !== turn) return;
+                stopFn = () => cancel.abort();
+                if (stopper) stopper.onStopFn(stopFn);
+                fallbackRequest(props.apiConfig, content, turn.message, {
+                    signal: cancel.signal,
+                    isCurrent: () => activeTurn === turn,
+                    onFinish: (ok, _msg, err) => {
+                        settle(ok, turn, err);
                     }
                 });
             }
 
             // 单轮流式主体：send / regenerate / editResend 共用。opts.emitSend=是否补发
             // 'send' 事件（send 路径语义守恒）；regenerate/editResend 改发各自语义事件。
-            async function startTurn(text, opts) {
+            async function startTurn(text, { emitSend = false, attachments = null } = {}) {
                 const assistantMsg = buildAssistantMsg();
                 assistantMsg._turnStart = Date.now();
-                list.push(assistantMsg);
-                emitMessages();
-                if (opts && opts.emitSend) emit('send', text, (opts && opts.attachments) || null);
-                smartScroll(true);
-
+                const turn = { message: assistantMsg, phase: 'stream', receivedProgress: false };
+                activeTurn = turn;
+                stopFn = controller = null;
+                const seq = stopper ? stopper.begin() : 0;
+                if (stopper) { stopper.onStopFn(null); stopper.attach(null); }
+                const acceptsStream = () => activeTurn === turn && turn.phase === 'stream' && (!stopper || stopper.isCurrent(seq));
                 isStreaming.value = true;
                 isError.value = false;
                 errorMsg.value = '';
-                emit('stream-start');
+                list.push(assistantMsg);
+                emitMessages();
+                if (emitSend) emit('send', text, attachments);
+                if (!acceptsStream()) return;
+                smartScroll(true);
                 startElapsed();
+                emit('stream-start');
+                if (!acceptsStream()) return;
 
-                stopped = false;
-                stopFn = null;
-                controller = null;
-                const seq = stopper ? stopper.begin() : 0;
-
+                const routeEvent = (ev, data) => {
+                    if (!acceptsStream()) return false;
+                    const routed = routeRichEvent(assistantMsg, ev, data);
+                    if (routed) { turn.receivedProgress = true; smartScroll(false); }
+                    return routed;
+                };
                 const callbacks = {
                     onChunk: (chunk, full) => {
-                        if (stopper && !stopper.isCurrent(seq)) return;
+                        if (!acceptsStream()) return;
                         assistantMsg.content = full;
                         if (!assistantMsg._firstChunkAt) {
                             assistantMsg._firstChunkAt = Date.now();
@@ -197,58 +205,63 @@
                         emit('chunk', chunk, full, assistantMsg);
                     },
                     onEvent: (ev, data) => {
-                        if (stopper && !stopper.isCurrent(seq)) return;
-                        const routed = routeRichEvent(assistantMsg, ev, data);
+                        const routed = routeEvent(ev, data);
                         if (routed && feat.reasoningAuto && assistantMsg.thinking && !assistantMsg._reasoningManual && !assistantMsg._reasoningEnded) {
                             assistantMsg.showReasoning = true;
                         }
                         if (routed && (ev === 'meta' || (data && data.type === 'meta'))) emit('meta', data, assistantMsg);
                     },
                     onDone: (full) => {
-                        if (stopper && !stopper.isCurrent(seq)) return;
+                        if (!acceptsStream()) return;
                         if (full && !assistantMsg.content) assistantMsg.content = full;
-                        settle(true, assistantMsg);
+                        settle(true, turn);
                     },
                     onError: (err, errMeta) => {
-                        if (stopped || (stopper && !stopper.isCurrent(seq))) {
-                            settle(true, assistantMsg);
-                            return;
-                        }
-                        if (feat.streamFallback && props.apiConfig.fallbackUrl) {
-                            fallbackSync(text, assistantMsg);
+                        if (!acceptsStream()) return;
+                        const status = Number(errMeta?.status || err?.status || errMeta?.code || 0);
+                        if (feat.streamFallback && props.apiConfig?.fallbackUrl && !attachments && !assistantMsg.content
+                            && !turn.receivedProgress && !(status >= 400 && status < 500)) {
+                            fallbackSync(text, turn);
                         } else {
                             const errText = typeof err === 'string'
                                 ? err
                                 : (err && err.message) || 'AI服务暂时不可用';
-                            settle(false, assistantMsg, errText, errMeta);
+                            settle(false, turn, errText, errMeta);
                         }
                     },
                     currentMessage: assistantMsg,
-                    routeRich: (ev, data) => { routeRichEvent(assistantMsg, ev, data); },
+                    routeRich: routeEvent,
                     registerStop: (fn) => {
+                        if (!acceptsStream()) {
+                            if ((turn.phase === 'stopped' || turn.phase === 'fallback') && typeof fn === 'function') cancelTransport(fn);
+                            return;
+                        }
                         stopFn = fn;
                         if (stopper) stopper.onStopFn(fn);
                     }
                 };
 
                 try {
-                    const handler = props.sendHandler || defaultSend;
-                    await handler(text, callbacks, (opts && opts.attachments) || null);
+                    if (props.sendHandler) await props.sendHandler(text, callbacks, attachments);
+                    else createStreamController(props.apiConfig || {}, text, callbacks, (ctrl) => {
+                        controller = ctrl;
+                        if (stopper) stopper.attach(ctrl);
+                    });
                 } catch (e) {
-                    if (!stopped) settle(false, assistantMsg, e.message || '请求异常');
+                    if (acceptsStream()) settle(false, turn, e.message || '请求异常');
                 }
             }
 
-            async function send(content) {
+            async function send(content, { fromQueue = false } = {}) {
                 if (content === undefined && env.inputEl.value) {
                     const domVal = String(env.inputEl.value.value || '');
                     if (domVal !== input.value) input.value = domVal;
                 }
                 const text = (content !== undefined ? content : input.value).trim();
                 if (!text || isStreaming.value || props.disabled) return;
-                if (hasPendingInterrupt()) return;
+                if (hasPendingInterrupt() || (!fromQueue && env.hasPendingUpload && env.hasPendingUpload())) return;
 
-                if (inputCfg.rateLimit > 0) {
+                if (!fromQueue && inputCfg.rateLimit > 0) {
                     const now = Date.now();
                     if (now - lastSendTime.value < inputCfg.rateLimit) {
                         if (env.onRateLimited) env.onRateLimited();
@@ -266,7 +279,7 @@
                     content: text,
                     created_at: new Date().toISOString()
                 };
-                const atts = env.takeAttachmentsForSend ? env.takeAttachmentsForSend() : null;
+                const atts = !fromQueue && env.takeAttachmentsForSend ? env.takeAttachmentsForSend() : null;
                 if (atts) userMsg.attachments = atts;
                 list.push(userMsg);
 
@@ -305,7 +318,7 @@
                 list.splice(loc.userIdx + 1);
                 emitMessages();
                 emit('regenerate', loc.text);
-                startTurn(loc.text, {});
+                return startTurn(loc.text, { attachments: loc.userMsg.attachments || null });
             }
 
             // 编辑重发：改写既有用户消息并截断其后，以新文案重发该轮。
@@ -321,60 +334,45 @@
                 list.splice(idx + 1);
                 emitMessages();
                 emit('edit-resend', text);
-                startTurn(text, {});
+                return startTurn(text, { attachments: msg.attachments || null });
             }
 
-            // silent=true：静默收口（clear/setMessages 场景）——抑制 stop/stream-end/done 三发事件防幻影终态。
             function stop(silent) {
                 if (!isStreaming.value) return;
-                stopped = true;
+                const turn = activeTurn;
+                const msg = turn ? turn.message : list[list.length - 1];
+                if (turn) turn.phase = 'stopped';
+                activeTurn = null;
                 if (stopper) stopper.stop();
-                else if (stopFn) { try { stopFn(); } catch (e) {} }
-                else if (controller) { try { controller.stop(); } catch (e) {} }
+                else cancelTransport();
                 isStreaming.value = false;
                 stopElapsed();
-                if (!silent) emit('stop');
-                if (!silent) emit('stream-end', true);
-                const last = list[list.length - 1];
-                if (last && last.streaming) {
-                    last.streaming = false;
-                    last._settled = true;
-                    if (feat.reasoningAuto && !last._reasoningManual && last.showReasoning) {
-                        last.showReasoning = false;
-                    }
-                    const kind = stopper ? stopper.classify(!!last.content)
-                        : (last.content ? 'stoppedPartial' : 'stoppedEmpty');
+                if (msg && msg.streaming) {
+                    finishMessage(msg);
+                    const kind = msg.content ? 'stoppedPartial' : 'stoppedEmpty';
                     if (feat.stopNote) {
-                        last._stopped = kind;
-                        last._stoppedNote = stopper ? stopper.noteFor(kind)
-                            : (window.NexusStop ? window.NexusStop.DEFAULT_NOTES[kind] : '');
-                    } else if (!last.content) {
-                        last.content = '（已停止生成）';
-                    }
-                    if (!silent) emit('done', last.content, last);
+                        msg._stopped = kind;
+                        msg._stoppedNote = stopper ? stopper.noteFor(kind) : '';
+                    } else if (!msg.content) msg.content = '（已停止生成）';
                 }
-                /* 平台路径本地即时收口：释放 stopping（服务端收尾型宿主才走 waitSettled） */
                 if (stopper) stopper.finish();
+                if (silent === true) return;
+                emit('stop');
+                emit('stream-end', true);
+                if (msg) emit('done', msg.content, msg);
                 emitMessages();
-                nextTick(() => {
-                    if (last && last.content && listEl.value) {
-                        const els = listEl.value.querySelectorAll('.nx-ai-chat-msg');
-                        const el = els[els.length - 1];
-                        if (el) postProcessMd(el.querySelector('.nx-ai-chat-bubble'));
-                    }
-                });
+                if (msg) postProcessMessage(msg);
             }
 
             // 重试：重发目标轮前驱 user 提问（regenerate 同构不重复气泡；修复盲取 list[-2]/pop 错删）。
             function retry(msg) {
-                if (msg && msg.role === 'assistant') msg = null;
                 if (isStreaming.value || props.disabled || hasPendingInterrupt()) return;
                 const loc = _locateTurn(msg || null, true);
                 if (!loc) return;
                 list.splice(loc.userIdx + 1);
                 if (isError.value) { isError.value = false; errorMsg.value = ''; }
                 emit('retry', loc.userMsg);
-                startTurn(loc.text, {});
+                return startTurn(loc.text, { attachments: loc.userMsg.attachments || null });
             }
 
             function clear() {
@@ -387,12 +385,11 @@
                 emitMessages();
             }
 
-            function abort() {
-                if (stopFn) { try { stopFn(); } catch (e) {} }
-                else if (controller) { try { controller.stop(); } catch (e) {} }
+            function cancelTransport(fn = stopFn) {
+                try { if (fn) fn(); else if (controller) controller.stop(); } catch (e) {}
             }
 
-            return { send: send, stop: stop, retry: retry, clear: clear, abort: abort,
+            return { send: send, stop: stop, retry: retry, clear: clear, abort: () => stop(true),
                 regenerate: regenerate, editResend: editResend, stopper: stopper,
                 hasPendingInterrupt: hasPendingInterrupt };
         }

@@ -138,6 +138,7 @@
                         m.activeHtml = out.activeHtml;
                         // v2.103.0：未闭合块位（fence/数学块流式中未闭合）供光标隐藏判定。
                         m._streamUnclosed = !!out.unclosed;
+                        if (env.onRender) env.onRender();
                     }
                 });
             }
@@ -162,17 +163,17 @@
                         m._thinkStableHtml = out.stableHtml;
                         m._thinkActiveHtml = out.activeHtml;
                         m._thinkUnclosed = !!out.unclosed;
+                        if (env.onRender) env.onRender();
                     }
                 });
             }
-            function stopStreamers() {
-                (env.list || []).forEach((m) => {
-                    const s = streamers.get(m);
-                    if (s && s.raf) cancelAnimationFrame(s.raf);
-                    if (s && s.thinkRaf) cancelAnimationFrame(s.thinkRaf);
-                });
+            function release(m) {
+                const s = streamers.get(m);
+                if (s && s.raf) cancelAnimationFrame(s.raf);
+                if (s && s.thinkRaf) cancelAnimationFrame(s.thinkRaf);
+                streamers.delete(m);
             }
-            return { refreshStream: refreshStream, refreshThink: refreshThink, stopStreamers: stopStreamers };
+            return { refreshStream, refreshThink, release };
         },
 
         /* ---------- 发送队列工厂（v2.125.0 自 nux-ai-chat.js 下沉，Vue-free 直测面） ----------
@@ -203,7 +204,7 @@
         /* ---------- 发送队列分流（v2.125.0 自组件下沉，Vue-free 直测面）----------
          * queue 开启且流式中（未冻结未禁用）→ 入队并按需清空 composer；返回 true=已分流。 */
         queueSubmit: function (q, text, streaming, disabled, interrupted, input) {
-            if (!q) return false;
+            if (!q || !String(text || '').trim()) return false;
             if (!(streaming && !disabled && !interrupted)) return false;
             const r = q.enqueue(String(text || '').trim());
             if (r.ok && input) input.value = '';

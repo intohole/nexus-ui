@@ -146,18 +146,19 @@ const emitsOf = (t, name) => t.emitted.filter((e) => e[0] === name);
 
 /* ---------- ⑦ IME 让路：组合态键盘不进浮层分支 ---------- */
 {
-    const t = makeSetup({ suggestHandler: async () => [{ label: 'A', value: '甲' }] });
+    const queries = [];
+    const t = makeSetup({ suggestHandler: async (q) => { queries.push(q); return [{ label: 'A', value: '甲' }]; } });
     t.ret.onInput({ target: { value: 'x' }, isComposing: false });
     await sleep(20);
+    t.ret.onCompositionstart();
     t.ret.onInput({ target: { value: 'xn' }, isComposing: true });
-    check('⑦a 组合态输入冻结联想调度', t.ret.sugOpen.value === true && t.ret.sugItems.value.length === 1);
-    t.ret.isComposing.value = true;
+    check('⑦a 组合态使上一批联想失效', t.ret.sugOpen.value === false && t.ret.sugItems.value.length === 0);
     t.ret.onKeydown(kd());
     check('⑦b 组合态 Enter 不采纳不发送', emitsOf(t, 'suggest-pick').length === 0 && emitsOf(t, 'send').length === 0);
-    t.ret.isComposing.value = false;
+    t.ret.taEl.value = { value: '新' };
     t.ret.onCompositionend({});
     await sleep(20);
-    check('⑦c compositionend 后以最终文本重调度', t.ret.sugOpen.value === true);
+    check('⑦c compositionend 后以最终文本重调度', t.ret.sugOpen.value === true && queries.join(',') === 'x,新');
 }
 
 /* ---------- ⑧ 空结果与异常收口 ---------- */

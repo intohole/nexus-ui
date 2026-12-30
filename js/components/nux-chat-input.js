@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const { ref, computed, watch, nextTick, onMounted } = Vue;
+    const { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } = Vue;
 
     const NuxChatInput = {
         name: 'NuxChatInput',
@@ -48,6 +48,7 @@
             }
 
             function closeSuggest() {
+                sugSeq++;
                 clearSugTimer();
                 sugOpen.value = false;
                 sugLoading.value = false;
@@ -56,12 +57,12 @@
             }
 
             function scheduleSuggest(text) {
-                clearSugTimer();
+                closeSuggest();
                 const q = String(text || '').trim();
-                if (!q) { closeSuggest(); return; }
+                if (!q || props.disabled) return;
+                const seq = sugSeq;
                 sugTimer = setTimeout(async () => {
                     sugTimer = null;
-                    const seq = ++sugSeq;
                     sugOpen.value = true;
                     sugLoading.value = true;
                     try {
@@ -110,7 +111,7 @@
                 ctx.emit('update:modelValue', e.target.value);
                 resize();
                 if (!sugReady.value) return;
-                if (e.isComposing) { clearSugTimer(); return; }
+                if (e.isComposing || isComposing.value) { closeSuggest(); return; }
                 scheduleSuggest(e.target.value);
             }
 
@@ -119,7 +120,13 @@
                 if (sugReady.value && taEl.value) scheduleSuggest(taEl.value.value);
             }
 
+            function onCompositionstart() {
+                isComposing.value = true;
+                closeSuggest();
+            }
+
             function onKeydown(e) {
+                if (e.key === 'Escape' && sugTimer && !imeBlocked(e)) { closeSuggest(); return; }
                 if (sugOpen.value && !imeBlocked(e) && (sugItems.value.length || e.key === 'Escape') && onSugKeydown(e)) return;
                 if (!props.enterToSend) return;
                 if (e.key !== 'Enter' || imeBlocked(e)) return;
@@ -139,7 +146,12 @@
 
             function onPaste(e) { ctx.emit('paste', e); }
 
-            watch(() => props.modelValue, () => nextTick(resize));
+            watch(() => props.modelValue, (value) => {
+                if (taEl.value && taEl.value.value !== value) closeSuggest();
+                nextTick(resize);
+            });
+            watch(() => props.disabled, (disabled) => { if (disabled) closeSuggest(); });
+            if (onBeforeUnmount) onBeforeUnmount(closeSuggest);
             // 初始预填场景（挂载前父级已赋值不触发 watch）：arcade seed idea 等需首帧撑高
             onMounted(() => nextTick(resize));
 
@@ -149,7 +161,7 @@
                 domEl: () => taEl.value
             });
 
-            return { taEl, isComposing, sugListId, resize, onInput, onCompositionend, onKeydown, send, onPaste, sugItems, sugOpen, sugLoading, sugActive, sugReady, pickSuggest };
+            return { taEl, isComposing, sugListId, resize, onInput, onCompositionstart, onCompositionend, onKeydown, send, onPaste, sugItems, sugOpen, sugLoading, sugActive, sugReady, pickSuggest };
         },
         template: `
             <div class="nx-ai-chat-input-row">
@@ -165,20 +177,19 @@
                     :aria-label="placeholder || '输入消息'"
                     :aria-controls="sugOpen ? sugListId : null"
                     :aria-activedescendant="sugOpen && !sugLoading ? sugListId + '-opt-' + sugActive : null"
-                    :aria-expanded="sugReady && sugOpen ? 'true' : 'false'"
-                    role="combobox"
+                    :aria-autocomplete="sugReady ? 'list' : null"
                     :disabled="disabled"
                     :maxlength="maxlength || null"
                     rows="1"
                     @input="onInput"
                     @keydown="onKeydown"
-                    @compositionstart="isComposing = true"
+                    @compositionstart="onCompositionstart"
                     @compositionend="onCompositionend"
                     @paste="onPaste"
                 ></textarea>
                 <button v-if="!hideSend" type="button" class="nx-ai-chat-btn nx-ai-chat-send"
                     :class="{ 'is-empty': !String(modelValue || '').trim() }"
-                    :disabled="busy || disabled"
+                    :disabled="busy || disabled || !String(modelValue || '').trim()"
                     :aria-label="sendLabel || '发送'"
                     @click="send">
                     <svg v-if="!sendLabel" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
