@@ -46,6 +46,7 @@ class State:
         self.allow_finish = Event()
         self.allow_suggest = Event()
         self.sent: list[str] = []
+        self.cursors: list[str | None] = []
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -66,6 +67,15 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path == '/fixture':
             self.send_body('text/html; charset=utf-8', HTML.encode())
+        elif self.path == '/replay':
+            cursor = self.headers.get('Last-Event-ID')
+            self.state.cursors.append(cursor)
+            if cursor is None:
+                self.send_body('text/event-stream', b'id: run:1\ndata: {"type":"delta","content":"first"}\n\n')
+            elif cursor == 'run:1':
+                self.send_body('text/event-stream', b'id: run:2\ndata: {"type":"done","content":"second"}\n\n')
+            else:
+                self.send_error(410)
         elif self.path.startswith('/suggest?q='):
             query = self.path.split('=', 1)[1]
             if query == 'old':
@@ -172,10 +182,26 @@ def scroll_and_stop(page: Page, state: State) -> None:
     assert empty_is_disabled
 
 
+def reconnect_stream(page: Page, state: State) -> None:
+    result = page.evaluate('''() => new Promise(resolve => {
+        const content = [];
+        const stream = NexusStream.subscribe('/replay', {
+            maxRetries: 1, backoffBase: 10, idleTimeout: 2000,
+            onEvent: data => content.push(data.content),
+            onClose: event => { clearTimeout(timer); resolve([event.type, content]); }
+        });
+        const timer = setTimeout(() => stream.abort(), 4000);
+    })''')
+    assert state.cursors == [None, 'run:1'], state.cursors
+    assert result == ['done', ['first', 'second']], result
+    assert state.sent == [], state.sent
+
+
 def cases() -> Iterator[tuple[str, int, Callable[[Page, State], None]]]:
     yield 'switch', 1280, switch_session
     yield 'suggest', 1280, suggestion
     yield 'mobile', 375, scroll_and_stop
+    yield 'reconnect', 1280, reconnect_stream
 
 
 def main() -> int:

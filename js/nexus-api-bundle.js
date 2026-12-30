@@ -216,7 +216,7 @@
     // - 'data-type'：data.type 优先（NexusStream 默认约定）
     // - 'sse-event'：event: 行优先，无则 null（NexusApi.streamPost 约定）
     // - 'data-type-then-sse-event'：data.type → event: 行 → defaultEvent（ChatController 约定）
-    function _parseSseLine(line, opts) {
+    function parseSseLine(line, opts) {
         const { defaultEvent = 'message', priority = 'data-type', state = null } = opts || {};
         if (state && line === '') {
             state.sseEvent = null;
@@ -228,7 +228,10 @@
         }
         const match = /^data:\s?/.exec(line);
         if (!match) return null;
-        const raw = line.slice(match[0].length).trim();
+        return parseData(line.slice(match[0].length).trim(), { defaultEvent, priority, state });
+    }
+
+    function parseData(raw, { defaultEvent, priority, state }) {
         if (!raw || raw === '[DONE]') return null;
         let data = raw;
         try { data = JSON.parse(raw); } catch (e) { }
@@ -244,6 +247,59 @@
         return { event, data, raw };
     }
 
+    async function* readLines(reader, onActivity) {
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let trailingCr = false;
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (onActivity) onActivity();
+            let text = decoder.decode(value, { stream: true });
+            if (!text) continue;
+            if (trailingCr && text[0] === '\n') text = text.slice(1);
+            if (!text) { trailingCr = false; continue; }
+            trailingCr = text.endsWith('\r');
+            const lines = (buffer + text.replace(/\r\n?/g, '\n')).split('\n');
+            buffer = lines.pop();
+            yield* lines;
+        }
+        buffer += decoder.decode();
+        if (buffer) yield { tail: buffer };
+    }
+
+    async function* readEvents(response, opts, onActivity) {
+        const reader = response.body.getReader();
+        const state = { sseEvent: null };
+        const config = { ...opts, state };
+        let fields = [], id;
+        try {
+            for await (const part of readLines(reader, onActivity)) {
+                if (!opts.completeFrames) {
+                    const evt = parseSseLine(typeof part === 'string' ? part : part.tail, config);
+                    if (evt) yield evt;
+                    continue;
+                }
+                if (typeof part !== 'string') break;
+                if (part === '') {
+                    const evt = parseData(fields.join('\n'), config);
+                    if (evt) yield { ...evt, id };
+                    fields = [];
+                    id = undefined;
+                    state.sseEvent = null;
+                    continue;
+                }
+                const match = /^(data|event|id): ?(.*)$/.exec(part);
+                if (!match) continue;
+                if (match[1] === 'data') fields.push(match[2]);
+                else if (match[1] === 'event') state.sseEvent = match[2];
+                else if (!match[2].includes('\0')) id = match[2];
+            }
+        } finally {
+            reader.releaseLock?.();
+        }
+    }
+
     async function* post(url, options = {}) {
         const {
             body,
@@ -256,6 +312,7 @@
             defaultEvent = 'message',
             priority = 'data-type',
             method = 'POST',
+            completeFrames = false,
         } = options;
 
         const ctrl = new AbortController();
@@ -288,28 +345,11 @@
                 const text = await resp.text().catch(() => '');
                 throw new NexusStreamError('HTTP ' + resp.status + ' ' + text.slice(0, 200), resp.status);
             }
-            if (!resp.body) return;
-
-            const reader = resp.body.getReader();
-            const decoder = new TextDecoder();
-            const state = { sseEvent: null };
-            let buffer = '';
-            while (true) {
-                const { done, value } = await reader.read();
-                resetWatchdog();
-                if (done) break;
-                buffer += decoder.decode(value, { stream: true });
-                const lines = buffer.split('\n');
-                buffer = lines.pop() || '';
-                for (const line of lines) {
-                    const evt = _parseSseLine(line, { defaultEvent, priority, state });
-                    if (evt) yield evt;
-                }
+            if (!resp.body) {
+                if (completeFrames) throw new NexusStreamError('响应没有事件流', resp.status);
+                return;
             }
-            if (buffer) {
-                const evt = _parseSseLine(buffer, { defaultEvent, priority, state });
-                if (evt) yield evt;
-            }
+            yield* readEvents(resp, { defaultEvent, priority, completeFrames }, resetWatchdog);
         } catch (e) {
             if (timedOut) throw new NexusStreamError('连接超时，请重试', null, 'timeout');
             throw e;
@@ -327,23 +367,8 @@
             return;
         }
         try {
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let buffer = '';
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                buffer += decoder.decode(value, { stream: true });
-                const lines = buffer.split('\n');
-                buffer = lines.pop() || '';
-                for (const line of lines) {
-                    const evt = _parseSseLine(line, { defaultEvent: 'message' });
-                    if (evt && onChunk) onChunk(evt.data, evt.event);
-                }
-            }
-            if (buffer) {
-                const evt = _parseSseLine(buffer, { defaultEvent: 'message' });
-                if (evt && onChunk) onChunk(evt.data, evt.event);
+            for await (const evt of readEvents(response, { defaultEvent: 'message' })) {
+                if (onChunk) onChunk(evt.data, evt.event);
             }
             if (onDone) onDone();
         } catch (e) {
@@ -380,80 +405,69 @@
             backoffBase = 1000,
             backoffMax = 30000,
             terminalTypes = ['done', 'ready', 'failed', 'error'],
+            lastEventId = null,
             pathPrefix = true,
             onEvent = null,
             onClose = null,
         } = options;
         const fullUrl = (pathPrefix && url.charAt(0) === '/' && window.PATH_PREFIX)
             ? window.PATH_PREFIX + url : url;
-        const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
-        const reqHeaders = auth ? authHeaders(headers, isFormData) : headers;
-
+        const reqMethod = String(method).toUpperCase();
+        const resumable = reqMethod === 'GET';
+        const controller = new AbortController();
         let closed = false;
-        let stopping = false;
-        let controller = null;
+        let cursor = lastEventId;
         let retries = 0;
-        let idleTimer = null;
         let backoffTimer = null;
 
         function finish(evt) {
             if (closed) return;
             closed = true;
-            if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
             if (backoffTimer) { clearTimeout(backoffTimer); backoffTimer = null; }
-            if (controller) { try { controller.abort(); } catch (e) { } controller = null; }
+            controller.abort();
             if (onClose) onClose(evt);
         }
-        function armIdle() {
-            if (idleTimer) clearTimeout(idleTimer);
-            idleTimer = setTimeout(() => { if (!closed && !stopping) reconnect(); }, idleTimeout);
-        }
         function reconnect() {
-            if (closed || stopping) return;
+            if (closed) return;
+            if (!resumable || retries >= maxRetries) { finish({ type: 'disconnect' }); return; }
             retries += 1;
-            if (retries > maxRetries) { finish({ type: 'disconnect' }); return; }
-            if (controller) { try { controller.abort(); } catch (e) { } }
             const delay = Math.min(backoffMax, backoffBase * Math.pow(2, retries - 1)) * (0.8 + Math.random() * 0.4);
             backoffTimer = setTimeout(start, delay);
         }
-        function start() {
-            if (closed || stopping) return;
-            controller = new AbortController();
-            const ctrl = controller;
-            armIdle();
-            (async () => {
-                try {
-                    const resp = await fetch(fullUrl, { method, headers: reqHeaders, body, signal: ctrl.signal });
-                    if (!resp.ok || !resp.body) {
-                        finish({ type: 'error', message: '连接失败(' + resp.status + ')' });
-                        return;
-                    }
-                    await read(resp, {
-                        onChunk: (data, event) => {
-                            if (!data || typeof data !== 'object') return;
-                            armIdle();
-                            if (onEvent) onEvent(data, event);
-                            if (data.type && terminalTypes.indexOf(data.type) >= 0) {
-                                retries = maxRetries + 1;
-                                finish(data);
-                            }
-                        },
-                        onDone: () => reconnect(),
-                        onError: () => { if (closed) return; reconnect(); },
-                    });
-                } catch (e) {
-                    if (closed) return;
-                    reconnect();
+        async function start() {
+            backoffTimer = null;
+            if (closed) return;
+            let outcome;
+            try {
+                const form = typeof FormData !== 'undefined' && body instanceof FormData;
+                const reqHeaders = new Headers(auth ? authHeaders(null, form) : undefined);
+                new Headers(headers || undefined).forEach((value, key) => reqHeaders.set(key, value));
+                if (resumable && cursor !== null) {
+                    if (cursor) reqHeaders.set('Last-Event-ID', cursor);
+                    else reqHeaders.delete('Last-Event-ID');
                 }
-            })();
+                for await (const { data, event, id } of post(fullUrl, {
+                    method: reqMethod, headers: reqHeaders, body, signal: controller.signal,
+                    idleTimeout, completeFrames: true, priority: 'data-type-then-sse-event'
+                })) {
+                    if (closed) return;
+                    if (!data || typeof data !== 'object') continue;
+                    try { if (onEvent) onEvent(data, event, id); }
+                    catch (e) { outcome = { type: 'error', message: e.message }; break; }
+                    if (resumable && id !== undefined) cursor = id;
+                    if (terminalTypes.includes(event)) {
+                        outcome = data.type ? data : { ...data, type: event };
+                        break;
+                    }
+                }
+            } catch (e) {
+                if (e.status) outcome = { type: 'error', status: e.status, message: '连接失败(' + e.status + ')' };
+            }
+            if (outcome) finish(outcome);
+            else reconnect();
         }
         start();
-        return {
-            abort: function () {
-                stopping = true;
-                finish({ type: 'abort' });
-            },
-        };
+        return { abort: () => finish({ type: 'abort' }) };
     }
 
     // 认证头单源（r114 收归）：post/consume/subscribe 传 auth:true 即自动取双介质 token 拼 Bearer，业务侧不再手拼。
