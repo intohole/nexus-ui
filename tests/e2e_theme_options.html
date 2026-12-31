@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theme Options E2E</title>
+<script src="/js/nexus-theme-init.js"></script>
+<link rel="stylesheet" href="/css/nexus-all.css">
+</head>
+<body style="margin:0;font-family:system-ui;padding:24px">
+  <div id="app">
+    <div class="demo-row" style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <nux-theme-picker @change="onPick"></nux-theme-picker>
+      <nux-theme-toggle @change="onToggle"></nux-theme-toggle>
+    </div>
+    <div id="echo">picked:{{ picked }} toggled:{{ toggled }} theme:{{ theme }}</div>
+  </div>
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/js/nexus-all.js"></script>
+<script src="/js/composables/use-theme.js"></script>
+<script src="/js/components/nux-theme-picker.js"></script>
+<script src="/js/components/nux-theme-toggle.js"></script>
+<script>
+(function () {
+    window.__E2E = { picked: null, toggled: null, events: [] };
+    const app = Vue.createApp({
+        data() { return { picked: '-', toggled: '-', theme: document.documentElement.getAttribute('data-theme') || '' }; },
+        methods: {
+            onPick(value) { this.picked = value; this.theme = document.documentElement.getAttribute('data-theme'); window.__E2E.picked = value; window.__E2E.events.push(['pick', value]); },
+            onToggle(dark) { this.toggled = String(dark); this.theme = document.documentElement.getAttribute('data-theme'); window.__E2E.toggled = dark; window.__E2E.events.push(['toggle', dark]); }
+        }
+    });
+    window.NexusComponents.register(app);
+    app.mount('#app');
+    window.__E2E.app = app;
+})();
+</script>
+</body>
+</html>

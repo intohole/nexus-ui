@@ -15,6 +15,7 @@
 }
 
 :root {
+  color-scheme: light;
   --nx-bg-base: #f8fafc;
   --nx-bg-surface: #ffffff;
   --nx-bg-elevated: #ffffff;
@@ -193,6 +194,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --app-accent: #2dd4bf;
   --app-accent-rgb: 45, 212, 191;
   --app-accent-hover: #5eead4;
@@ -275,6 +277,7 @@
  * 优先级：:root body (0,1,1) > :root (0,1,0)；[data-theme="dark"] body (0,2,1) 压过暗色块。
  */
 :root body {
+  accent-color: var(--app-accent, #0f766e);
   --nx-primary: var(--app-accent, #0f766e);
   --nx-accent: var(--nx-primary);
   --nx-accent-hover: var(--app-accent-hover);

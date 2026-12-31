@@ -191,14 +191,14 @@
   },
   "components/nux-login-page-starter.js": {
    "hard": {
-    "nexus-components.js": [
-     "NexusComponents"
+    "user-center-sdk.js": [
+     "UserCenterSDK"
     ],
     "nexus-utils.js": [
      "NexusUtils"
     ],
-    "user-center-sdk.js": [
-     "UserCenterSDK"
+    "nexus-components.js": [
+     "NexusComponents"
     ]
    },
    "soft": [
@@ -279,14 +279,14 @@
   },
   "components/nux-notification-panel.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
+    "nexus-api-bundle.js": [
+     "NexusApi"
     ],
     "components/nux-notification-digest.js": [
      "NuxNotificationDigest"
     ],
-    "nexus-api-bundle.js": [
-     "NexusApi"
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
@@ -370,6 +370,12 @@
     "components/nux-table-column.js"
    ]
   },
+  "components/nux-theme-picker.js": {
+   "hard": {},
+   "soft": [
+    "nexus-utils.js"
+   ]
+  },
   "components/nux-theme-toggle.js": {
    "hard": {},
    "soft": [
@@ -402,11 +408,11 @@
   },
   "components/nux-webpush-invite.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "nexus-api-bundle.js": [
      "NexusApi"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": []
@@ -473,11 +479,11 @@
   },
   "nexus-api-helpers.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "nexus-api-bundle.js": [
      "NexusStream"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": [
@@ -609,6 +615,7 @@
     "components/nux-table.js",
     "components/nux-tag.js",
     "components/nux-textarea.js",
+    "components/nux-theme-picker.js",
     "components/nux-theme-toggle.js",
     "components/nux-timeline.js",
     "components/nux-tool-call.js",

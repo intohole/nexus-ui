@@ -18,20 +18,23 @@
         emits: ['change'],
         setup(props, { emit }) {
             const { ref, computed, onMounted } = Vue;
-            const { isDark, toggleTheme } = window.useTheme();
+            const { isDark, mode, toggleTheme } = window.useTheme();
             const ready = ref(false);
             onMounted(() => { ready.value = true; });
             const dark = computed(() => ready.value && isDark.value);
             const label = computed(() => dark.value ? '切换到浅色模式' : '切换到深色模式');
+            const hint = computed(() => mode.value === 'system'
+                ? '跟随系统（当前' + (dark.value ? '深色' : '浅色') + '）· ' + label.value
+                : label.value);
             const icon = computed(() => dark.value ? ICONS.moon : ICONS.sun);
             const toggle = () => {
                 toggleTheme();
                 emit('change', isDark.value);
             };
-            return { dark, label, icon, toggle };
+            return { dark, label, hint, icon, toggle };
         },
         template: `
-            <button type="button" class="nux-theme-toggle" :aria-label="label" :title="label" @click="toggle" v-html="icon"></button>
+            <button type="button" class="nux-theme-toggle" :aria-label="label" :title="hint" @click="toggle" v-html="icon"></button>
         `,
         mounted() {
             window.NexusUtils && NexusUtils.injectStyle('nux-theme-toggle-css', STYLE);

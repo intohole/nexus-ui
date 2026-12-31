@@ -6905,6 +6905,7 @@
         'nux-table': 'NuxTable',
         'nux-table-column': 'NuxTableColumn',
         'nux-textarea': 'NuxTextarea',
+        'nux-theme-picker': 'NuxThemePicker',
         'nux-theme-toggle': 'NuxThemeToggle',
         'nux-tool-call': 'NuxToolCall',
         'nux-timeline': 'NuxTimeline',

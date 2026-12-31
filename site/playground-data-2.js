@@ -1568,7 +1568,7 @@ widgets: [
         id: 'theme-toggle',
         tag: 'nux-theme-toggle',
         title: '主题切换',
-        desc: '明暗两态圆形按钮，持久化 localStorage nx-theme，未选择时跟随系统；移动端 44px 命中区',
+        desc: '圆形明暗切换按钮，持久化 localStorage nx-theme；切回与系统一致时自动回到跟随系统；移动端 44px 命中区',
         tpl: `
 <div class="demo-row" style="align-items:center;gap:12px;">
   <nux-theme-toggle @change="d = $event"></nux-theme-toggle>
@@ -1576,8 +1576,64 @@ widgets: [
 </div>
 `,
         code: `<nux-theme-toggle @change="onTheme"></nux-theme-toggle>
-// 明暗两态切换，持久化 localStorage nx-theme；未选择时跟随系统`,
+// 明暗切换，持久化 localStorage nx-theme；未选择时跟随系统`,
         data() { return { d: document.documentElement.getAttribute('data-theme') === 'dark' }; }
+      },
+      {
+        id: 'theme-picker',
+        tag: 'nux-theme-picker',
+        title: '主题外观选项',
+        desc: '三态主题选项：浅色 / 深色 / 跟随系统（默认，不落盘）；系统项实时显示当前系统外观',
+        tpl: `
+<div class="demo-row" style="align-items:center;gap:12px;">
+  <nux-theme-picker @change="onMode"></nux-theme-picker>
+  <span style="font-size:13px;color:var(--nx-text-secondary,#6b7280);">当前模式：{{ modeText(mode) }}</span>
+</div>
+`,
+        code: `<nux-theme-picker @change="onThemeMode"></nux-theme-picker>
+// 浅色 / 深色 / 跟随系统 三态，存储只保存显式覆盖项`,
+        data() {
+          let saved = 'system';
+          try { saved = localStorage.getItem('nx-theme') || 'system'; } catch (e) { saved = 'system'; }
+          return { mode: (saved === 'dark' || saved === 'light') ? saved : 'system' };
+        },
+        methods: {
+          onMode(value) { this.mode = value; },
+          modeText(value) { return value === 'dark' ? '深色' : (value === 'light' ? '浅色' : '跟随系统'); }
+        }
+      },
+      {
+        id: 'theme-gallery',
+        tag: '主题色',
+        title: '27 套应用主题色',
+        desc: '按产品线分组的全部主题色选项，点击即时换肤；一个 body class 联动主色与明暗',
+        tpl: `
+<div class="theme-gallery">
+  <div v-for="g in groups" :key="g.name" class="theme-gallery-group">
+    <span class="theme-gallery-name">{{ g.name }}</span>
+    <div class="theme-gallery-items">
+      <button v-for="t in g.items" :key="t.cls" type="button" class="theme-gallery-item"
+              :class="{ active: current === t.cls }" :title="t.name"
+              :aria-pressed="current === t.cls ? 'true' : 'false'"
+              @click="pick(t.cls)">
+        <span class="theme-gallery-swatch" :style="{ backgroundColor: t.color }"></span>
+        <span class="theme-gallery-label">{{ t.name }}</span>
+      </button>
+    </div>
+  </div>
+</div>`,
+        code: `<body class="app-one-note">  // 一个 class 切换整套主题色`,
+        data() { return { groups: window.SiteTheme.groups, current: window.SiteTheme.current }; },
+        methods: {
+          pick(cls) { window.SiteTheme.set(cls); this.current = window.SiteTheme.current; }
+        },
+        mounted() {
+          this._onTheme = (e) => { this.current = e.detail; };
+          window.addEventListener('site-theme-change', this._onTheme);
+        },
+        beforeUnmount() {
+          window.removeEventListener('site-theme-change', this._onTheme);
+        }
       }
     ]
   });

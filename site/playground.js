@@ -22,6 +22,9 @@
       copyCode(d, e) {
         window.SiteCopy(d.code, e.target);
       }
+    },
+    mounted() {
+      window.addEventListener('site-theme-change', (e) => { this.current = e.detail; });
     }
   });
 

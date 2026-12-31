@@ -40,10 +40,10 @@
         ],
         busy: false,
         quickCode: [
-          '<link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.138.1/css/nexus-all.css">',
-          '<script src="https://songguokr.com/nexus-ui/v2.138.1/vendor/vue.global.prod.js"><\/script>',
-          '<script src="https://songguokr.com/nexus-ui/v2.138.1/js/nexus-all.js"><\/script>',
-          '<script src="https://songguokr.com/nexus-ui/v2.138.1/js/components/nux-button.js"><\/script>',
+          '<link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.139.0/css/nexus-all.css">',
+          '<script src="https://songguokr.com/nexus-ui/v2.139.0/vendor/vue.global.prod.js"><\/script>',
+          '<script src="https://songguokr.com/nexus-ui/v2.139.0/js/nexus-all.js"><\/script>',
+          '<script src="https://songguokr.com/nexus-ui/v2.139.0/js/components/nux-button.js"><\/script>',
           '<script>NexusComponents.register(app)<\/script>'
         ],
         compCats: [
@@ -74,6 +74,7 @@
       }
     },
     mounted() {
+      window.addEventListener('site-theme-change', (e) => { this.current = e.detail; });
       const desc = document.querySelector('meta[name="description"]');
       if (desc) {
         desc.setAttribute('content', 'Nexus UI 是一套开源的 Vue 3 CDN 设计系统：' + this.compTotal + ' 个组件、' + this.themeTotal + ' 套应用主题、移动端适配内置，两行代码引入即用，零构建。');

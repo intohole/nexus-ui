@@ -1,6 +1,6 @@
 {
- "version": "2.138.1",
- "registryCount": 96,
+ "version": "2.139.0",
+ "registryCount": 97,
  "components": [
   {
    "tag": "nux-about-page",
@@ -1847,6 +1847,18 @@
    "emits": [
     "update:modelValue",
     "blur"
+   ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-theme-picker",
+   "global": "NuxThemePicker",
+   "file": "js/components/nux-theme-picker.js",
+   "kind": "core",
+   "props": {},
+   "emits": [
+    "change"
    ],
    "statics": [],
    "hasTemplate": true

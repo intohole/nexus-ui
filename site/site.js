@@ -1,26 +1,70 @@
 (function() {
   const THEMES = [
-    { name: '品牌蓝', cls: 'app-nexus-ui', color: '#3b82f6' },
-    { name: '青绿', cls: 'app-one-note', color: '#0d9488' },
-    { name: '玫红', cls: 'app-verse-craft', color: '#e11d48' },
-    { name: '暖橘', cls: 'app-ai-pet', color: '#ea580c' },
-    { name: '翠绿', cls: 'app-code-block', color: '#059669' },
-    { name: '琥珀', cls: 'app-wisepath', color: '#ca8a04' },
-    { name: '宝蓝', cls: 'app-golden', color: '#1d4ed8' },
-    { name: '品红', cls: 'app-chroma', color: '#c026d3' }
+    { name: 'NexusUI', cls: 'app-nexus-ui', color: '#3b82f6' },
+    { name: '思悟笔记', cls: 'app-one-note', color: '#0d9488' },
+    { name: 'VerseCraft', cls: 'app-verse-craft', color: '#e11d48' },
+    { name: '宠康管家', cls: 'app-ai-pet', color: '#ea580c' },
+    { name: '码趣星', cls: 'app-code-block', color: '#059669' },
+    { name: '知路', cls: 'app-wisepath', color: '#a16207' },
+    { name: 'GoldenStock', cls: 'app-golden', color: '#1d4ed8' },
+    { name: 'Chroma', cls: 'app-chroma', color: '#c026d3' }
   ];
+
+  const THEME_GROUPS = [
+    { name: 'AI 产品线', items: [
+      { name: 'PromptGenius', cls: 'app-prompt', color: '#0f766e' },
+      { name: 'Prompt工坊', cls: 'app-prompt-manager', color: '#2563eb' },
+      { name: '思悟笔记', cls: 'app-one-note', color: '#0d9488' },
+      { name: '宠康管家', cls: 'app-ai-pet', color: '#ea580c' },
+      { name: 'VerseCraft', cls: 'app-verse-craft', color: '#e11d48' },
+      { name: 'ResumeAI', cls: 'app-resume-ai', color: '#0891b2' },
+      { name: 'BeeMemory', cls: 'app-bee-memory', color: '#d97706' },
+      { name: 'Chroma', cls: 'app-chroma', color: '#c026d3' }
+    ] },
+    { name: '金融 / 数据', items: [
+      { name: 'GoldenStock', cls: 'app-golden', color: '#1d4ed8' },
+      { name: 'FinancialKG', cls: 'app-financial-kg', color: '#0e7490' },
+      { name: 'AdSmart', cls: 'app-ad-smart', color: '#db2777' }
+    ] },
+    { name: '教育', items: [
+      { name: '知路', cls: 'app-wisepath', color: '#a16207' },
+      { name: '码趣星', cls: 'app-code-block', color: '#059669' },
+      { name: '天才学伴', cls: 'app-genius-student', color: '#2F56A7' }
+    ] },
+    { name: '开发工具', items: [
+      { name: 'Lion', cls: 'app-lion', color: '#0369a1' },
+      { name: 'MiniDeploy', cls: 'app-mini-deploy', color: '#0284c7' },
+      { name: 'Spider', cls: 'app-spider', color: '#047857' },
+      { name: 'UserFeedback', cls: 'app-user-feedback', color: '#dc2626' }
+    ] },
+    { name: '基础设施 / 通用', items: [
+      { name: '用户中心', cls: 'app-usercenter', color: '#2f6f8f' },
+      { name: 'GoldenFish', cls: 'app-golden-fish', color: '#c2410c' },
+      { name: 'NexusUI', cls: 'app-nexus-ui', color: '#3b82f6' },
+      { name: 'Admin', cls: 'app-admin', color: '#334155' },
+      { name: 'Docs', cls: 'app-docs', color: '#6b7280' }
+    ] },
+    { name: '新接入应用', items: [
+      { name: '照妖镜', cls: 'app-truemirror', color: '#9333ea' },
+      { name: 'TravelMate', cls: 'app-travel-mate', color: '#2e6b4f' },
+      { name: '妙笔', cls: 'app-miaobi', color: '#1E3A5F' },
+      { name: '格致', cls: 'app-gezhi', color: '#1f4e79' }
+    ] }
+  ];
+
+  const ALL_THEMES = THEME_GROUPS.reduce((list, group) => list.concat(group.items), []);
 
   const SiteTheme = {
     themes: THEMES,
+    groups: THEME_GROUPS,
+    all: ALL_THEMES,
     current: 'app-nexus-ui',
     set(cls) {
-      document.body.classList.remove(...THEMES.map(t => t.cls));
+      document.body.classList.remove(...ALL_THEMES.map(t => t.cls));
       if (cls) document.body.classList.add(cls);
       this.current = cls || 'app-nexus-ui';
       try { localStorage.setItem('nexus-site-theme', this.current); } catch (e) {}
-      document.querySelectorAll('.dial-dot').forEach(d => {
-        d.classList.toggle('active', d.dataset.theme === this.current);
-      });
+      window.dispatchEvent(new CustomEvent('site-theme-change', { detail: this.current }));
     },
     restore() {
       let saved = '';

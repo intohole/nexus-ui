@@ -81,9 +81,14 @@ app.mount('#app');
 document.documentElement.setAttribute('data-theme', 'dark'); // 开启
 document.documentElement.setAttribute('data-theme', 'light'); // 关闭
 
-// 方式2：useTheme composable
-const { isDark, toggleTheme } = useTheme();
+// 方式2：useTheme composable（三态 model：system 默认不落盘 / light / dark 覆盖值）
+const { isDark, mode, systemPref, setTheme, toggleTheme } = useTheme();
+setTheme('system'); // 跟随系统（移除存储键，随 prefers-color-scheme 实时切换；跨标签页同步）
 ```
+
+换肤组件：页头快捷切换用 `nux-theme-toggle`（双态语义，与系统偏好一致时自动回到跟随系统）；设置页/外观面板用 `nux-theme-picker`（浅色 / 深色 / 跟随系统 三态选项）。两者都需先加载 `js/composables/use-theme.js`。
+
+防闪烁：在 `<head>` 里、样式表之前同步引入 `js/nexus-theme-init.js`（读 `nx-theme` 的 light/dark 覆盖值，否则跟随系统）。令牌层已内置 `color-scheme: light`（`:root`）/ `color-scheme: dark`（`[data-theme="dark"]`），原生滚动条与表单控件随主题自适应。
 
 ## API参考
 
@@ -254,7 +259,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 用户协议页面唯一事实源：本仓库 `agreement.html`（协议条款/隐私政策文案直接维护在该页）。
 
-### 全部组件索引（96 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
+### 全部组件索引（97 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
 
 | 分类 | 组件 |
 |------|------|
@@ -263,7 +268,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | 反馈 | nux-undo-toast / nux-modal / nux-drawer / nux-notification-bell / nux-notification-panel† / nux-loading / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-task-progress / nux-reveal-strip |
 | 数据展示 | nux-stat-card / nux-tag / nux-avatar / nux-progress / nux-galaxy / nux-calendar / nux-checkin / nux-result-view / nux-selection-bar / nux-pagination / nux-load-more / nux-qr-code / nux-poster / nux-conversation-list / nux-icon / nux-table / nux-table-column / nux-descriptions / nux-timeline |
 | 表单控件 | nux-form-group / nux-button / nux-input / nux-textarea / nux-select / nux-switch / nux-checkbox / nux-input-number / nux-search-box / nux-segmented / nux-chip-group / nux-accordion / nux-tab-group |
-| 交互增强 | nux-file-upload / nux-swipe-actions / nux-theme-toggle / nux-camera-recognize / nux-voice-input / nux-voice-realtime / nux-voice-media / nux-copy-button |
+| 交互增强 | nux-file-upload / nux-swipe-actions / nux-theme-toggle / nux-theme-picker / nux-camera-recognize / nux-voice-input / nux-voice-realtime / nux-voice-media / nux-copy-button |
 | AI 能力 | nux-ai-badge / nux-ai-chat / nux-ai-indicator / nux-ai-notice / nux-ai-widgets / nux-clarify-card / nux-interrupt-card / nux-subagent-track / nux-suggestion / nux-tool-call / nux-citations / nux-confidence / nux-diff-review / nux-plan-card / nux-run-telemetry |
 | 应用与引导 | nux-app-card / nux-app-switcher / nux-automation / nux-onboarding / nux-onboarding-strip |
 | 配置中心 | nux-config-center（页面级分组表单引擎）/ nux-config-group（分组卡片）/ nux-config-field（字段渲染）/ nux-config-list（数组对象重复器） |
@@ -363,6 +368,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-table-column | NuxTableColumn | core | label, prop, width, minWidth, fixed, cellClass, cellAttrs, type | — |
 | nux-tag | NuxTag | core | type, size, plain | — |
 | nux-textarea | NuxTextarea | core | modelValue, placeholder, rows, disabled, readonly, autoResize, error, hint, maxlength, label, required | update:modelValue, blur |
+| nux-theme-picker | NuxThemePicker | core | — | change |
 | nux-theme-toggle | NuxThemeToggle | core | — | change |
 | nux-timeline | NuxTimeline | core | items | — |
 | nux-tool-call | NuxToolCall | core | items | action |
@@ -371,7 +377,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-voice-media | NuxVoiceMedia | core | — | — |
 | nux-voice-realtime | NuxVoiceRealtime | core | — | — |
 
-注册表 96 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
+注册表 97 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
 
 <!-- nux:generated:components END -->
 
@@ -453,7 +459,7 @@ features: { richSubagents: true, metaStrip: true, speakButton: true }  // attach
 - `NexusStream.subscribe(url, { headers, idleTimeout, maxRetries, backoffBase, backoffMax, terminalTypes, lastEventId, onEvent, onClose })`：默认 GET 订阅，掉线指数退避；非 GET 不重发。`onEvent(data, event, id?)` 只交付以空行结束的完整事件；收到 `id:` 后，下一次 GET 用 `Last-Event-ID` 传回游标。`onClose` 区分终态、`disconnect`、`abort` 与带 HTTP `status` 的 `error`。相对 URL 自动应用 `window.PATH_PREFIX`。
 - 断线续传依赖服务端：用归属校验后的运行 ID 订阅同一运行，服务端严格发送游标之后的事件；缓存不足时返回明确状态（例如 HTTP 410），不能静默从头重发。没有 `id:` 的端点只能重新连接，不能保证补齐增量；普通聊天 POST 不自动启用续传。
 - `.nx-touch`（css/nexus-mobile.css，coarse-pointer 媒体块内）：业务自绘控件的通用触控地板——挂类即得 44px 地板+::after 隐形热区扩展，替代各仓自写 44px @media 规则；随 nexus-all.css 聚合包全量分发。v2.51.0 起。
-- `js/nexus-theme-init.js`：首帧防闪烁 IIFE（同步执行，无导出）。读 `nx-theme`，dark 用之，未设置跟随系统。业务仓如有历史存储 key，在引入前声明 `window.NEXUS_THEME_LEGACY_KEYS = ['旧key1','旧key2']`，首访自动迁移到 `nx-theme` 并清除旧 key；迁移只认 `dark/light` 合法值。
+- `js/nexus-theme-init.js`：首帧防闪烁 IIFE（同步执行，无导出）。读 `nx-theme`，`dark`/`light` 按覆盖值应用，未设置或 `system`/`auto` 跟随系统。业务仓如有历史存储 key，在引入前声明 `window.NEXUS_THEME_LEGACY_KEYS = ['旧key1','旧key2']`，首访自动迁移到 `nx-theme` 并清除旧 key；迁移只认 `dark/light` 合法值。
 - `js/nexus-deep-link.js`：深链承接 `window.NexusDeepLink`（take/stash/popReturn，v2.86.0 起，详见「NexusDeepLink 深链承接」一节）。v2.86.0 起纳入 nexus-all.js 装配。
 - `js/nexus-pager.js`：分页状态机 `window.NexusPager`（create/coerce，v2.86.0 起，详见「NexusPager 分页状态机」一节）。v2.86.0 起纳入 nexus-all.js 装配。
 - `js/nexus-mermaid.js`：mermaid 渲染面单源 `window.NexusMermaid`（attach/ensureMermaid/renderMermaid，v2.104.0 起，随 nexus-all.js 装配）。NexusMarkdown.postProcess 自动拦截 `language-mermaid` 代码块：容器替换+按需 CDN 加载（deps.json 单源 mermaid@10.9.1）+渲染失败降级原文。**htmlLabels:false 幂等钉底**——业务预载 mermaid 同样过 initialize（label 走纯 SVG text/tspan，foreignObject 会被 DOMPurify 剥掉=空框，勿改 true；tutorCrew 12-03 判例）。业务仓存量自管 mermaid 渲染（tutorCrew blocks.js）可直替本面。**mermaidMode:'manual' 懒渲染档（v2.108.0）**：`NexusMarkdown.renderTo(el, text, { mermaidMode: 'manual' })`（v-md 指令 options 同透传）不自动加载 CDN，代码块先落代码形态+「渲染图形」触发钮，点击才渲染——长文多图省 CDN 加载与渲染开销；缺省 'auto' 保持自动渲染零破坏。
@@ -537,13 +543,23 @@ fetch 约定返回 `{items, total?}`，裸数组 / `{data}` / `{data:{items,tota
 
 ### nux-theme-toggle 主题切换
 
-圆形图标按钮，明暗两态切换（图标指示将切换到的目标模式），持久化到 localStorage `nx-theme`，未选择时跟随系统 `prefers-color-scheme`。基于 `useTheme` 组合式，**必须先加载 `composables/use-theme.js`**。桌面 40px、移动端 44px 触控目标，尊重 reduced-motion。
+圆形图标按钮，明暗切换（图标指示当前明暗）。主题模式模型为三态：`system`（跟随系统，默认，不落盘）/ `light` / `dark`（覆盖值存 localStorage `nx-theme`）；toggle 为双态语义——目标色与系统偏好一致时自动回到跟随系统（不钉死），系统偏好变化持续生效，跨标签页同步。基于 `useTheme` 组合式，**必须先加载 `composables/use-theme.js`**。桌面 40px、移动端 44px 触控目标，尊重 reduced-motion。
 
 ```html
 <nux-theme-toggle @change="isDark => onThemeChange(isDark)"></nux-theme-toggle>
 ```
 
 Events: change(isDark:Boolean)
+
+### nux-theme-picker 主题外观选项
+
+三态主题选项控件：浅色 / 深色 / 跟随系统（radiogroup 语义，方向键可选）。用于设置页/外观面板，直连 `useTheme`（`mode` / `setTheme`），「跟随系统」项实时显示当前系统外观（title/aria-label：跟随系统（当前浅色|深色））。**必须先加载 `composables/use-theme.js`**。无 props。
+
+```html
+<nux-theme-picker @change="mode => onThemeMode(mode)"></nux-theme-picker>
+```
+
+Events: change(mode:'light'|'dark'|'system')
 
 
 非组件能力（由 nexus-all.js 直接提供全局函数，**无需引脚本、无需注册**）：`window.showToast(msg, type, duration)` / `window.nuxConfirm(options)` / `window.nuxPrompt(options)`。
@@ -572,7 +588,8 @@ if (reason !== null) { /* 确认提交（含空字符串，required:false 时可
 | nux-button | `<nux-button variant="primary|ghost|danger|text" size="sm|md|lg" :block="true" :loading="loading" @click="fn">文案</nux-button>` |
 | nux-input | `<nux-input v-model="text" label="标题" placeholder required :maxlength="50" clearable hint error @enter="fn"><template #prefix>¥</template></nux-input>` |
 | nux-textarea | `<nux-textarea v-model="text" :rows="4" :auto-resize="true" :maxlength="500" label error hint></nux-textarea>` |
-| nux-theme-toggle | `<nux-theme-toggle @change="fn"></nux-theme-toggle>`（需先加载 composables/use-theme.js，明暗切换持久化 localStorage `nx-theme`） |
+| nux-theme-toggle | `<nux-theme-toggle @change="fn"></nux-theme-toggle>`（需先加载 composables/use-theme.js，三态模型 system/light/dark，覆盖值存 localStorage `nx-theme`） |
+| nux-theme-picker | `<nux-theme-picker @change="fn"></nux-theme-picker>`（需先加载 composables/use-theme.js，三态主题选项：浅色/深色/跟随系统） |
 | nux-select | `<nux-select v-model="val" :options="[{label,value}]" label placeholder></nux-select>`（原生select，移动端原生picker）。**v2.97.0 富选项**（仅 filterable combo 分支；原生 select 分支永远纯 label 文本）：option 支持 `{label,value,desc?,tag?,disabled?}`（desc 副文案次行+tag 徽标），`#option` 作用域插槽完全自绘；`filterFields:['label','desc']` 扩联想检索字段（aiPet 双语判例）；modelValue 不在选项集时显示原值（freeText 兜底）；option disabled 拒点 |
 | nux-input-number | `<nux-input-number v-model="n" :min="0" :max="100" :step="1" unit="个" label></nux-input-number>`（步进器，键盘可用） |
 | nux-swipe-actions | `<nux-swipe-actions :left-actions="[{key,label,icon,tone}]" :right-actions="[]" @action="fn(key)"><div>内容</div></nux-swipe-actions>`（滑动单元格：右滑露左操作、左滑露右操作；tone: accent/danger/success/warning/neutral；触摸+鼠标拖拽，touch-action:pan-y 不影响纵向滚动；同页互斥自动收起；暴露 close()） |
@@ -767,8 +784,10 @@ Events: 无（只读展示面）。静态方法 `NuxRunTelemetry.collect(message
 ```javascript
 // js/composables/use-mobile.js
 const { isMobile, mobileMenuOpen, toggleMenu, closeMenu } = useMobile();
-// js/composables/use-theme.js（仅用户主动 toggleTheme 才持久化；跟随系统的初始应用不落盘，系统偏好变化持续生效）
-const { isDark, toggleTheme } = useTheme();
+// js/composables/use-theme.js（三态 model：system 默认不落盘 / light / dark 覆盖值存 localStorage nx-theme；跨组件共享同一状态与监听）
+const { isDark, mode, systemPref, setTheme, toggleTheme } = useTheme();
+setTheme('system' | 'light' | 'dark'); // system = 移除存储键，跟随 prefers-color-scheme 且随系统变化实时切换
+// toggleTheme() 双态语义：目标色与系统偏好一致时回到 system（移除存储键），否则存覆盖值
 // js/composables/use-recent.js（供 nux-app-switcher 记录最近使用/收藏）
 NexusUseRecent.recordVisit(name); NexusUseRecent.recents(8);
 ```
