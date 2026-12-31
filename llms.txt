@@ -35,7 +35,7 @@ CDN地址（全工作区统一，版本见 `nexus-ui/deps.json`）：`https://so
 
 <!-- toast/confirm/prompt 不需要引脚本：nexus-all.js 已提供全局函数 window.showToast / window.nuxConfirm / window.nuxPrompt -->
 <!-- 积分浮标与反馈浮标随 nexus-all.js 自动激活（详见下方「全局件」一节），不需要任何接入代码 -->
-<!-- 以下 15 个组件已随 nexus-all.js 内置，无需再单引脚本：nux-result-view / nux-ai-badge / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-indicator / nux-reveal-strip / nux-interrupt-card / nux-bottom-nav / nux-app-switcher / nux-chat-input / nux-message-actions / nux-suggestion / nux-chart / nux-env-editor -->
+<!-- 以下 17 个组件已随 nexus-all.js 内置，无需再单引脚本：nux-result-view / nux-ai-badge / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-indicator / nux-reveal-strip / nux-interrupt-card / nux-bottom-nav / nux-app-switcher / nux-chat-input / nux-message-actions / nux-suggestion / nux-chart / nux-env-editor / nux-load-more / nux-qr-code -->
 <!-- NexusPageTransition 视图切换原语随 nexus-all.js 直接可用，无需引脚本（详见「工具脚本」一节） -->
 <!-- NexusDeepLink / NexusPager 全局工厂随 nexus-all.js 直接可用，无需引脚本（详见「工具脚本」一节） -->
 <!-- 图标依赖说明：nux-checkin / nux-app-card / nux-notification-bell / nux-about-page（含 about 数据）使用 font-awesome 6.x 图标类，宿主需自行引入 FA（deps.json 已纳管 CDN）；其余组件均为内联 SVG，无外部图标依赖 -->
@@ -254,14 +254,14 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 
 用户协议页面唯一事实源：本仓库 `agreement.html`（协议条款/隐私政策文案直接维护在该页）。
 
-### 全部组件索引（94 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
+### 全部组件索引（96 个，以 `NexusComponents.list()` 为准；分类为语义策展，机读全清单见下方 GENERATED 区块）
 
 | 分类 | 组件 |
 |------|------|
 | 布局骨架 | nux-layout-sidebar / nux-layout-topnav / nux-bottom-nav / nux-side-panel / nux-section / nux-backtop |
 | 站点级 | nux-footer / nux-about-page / nux-menu-about / nux-login-page / nux-forgot-password / nux-menu-user / nux-settings-drawer |
 | 反馈 | nux-undo-toast / nux-modal / nux-drawer / nux-notification-bell / nux-notification-panel† / nux-loading / nux-skeleton / nux-empty-state / nux-error-state / nux-ai-task-progress / nux-reveal-strip |
-| 数据展示 | nux-stat-card / nux-tag / nux-avatar / nux-progress / nux-galaxy / nux-calendar / nux-checkin / nux-result-view / nux-selection-bar / nux-pagination / nux-poster / nux-conversation-list / nux-icon / nux-table / nux-table-column / nux-descriptions / nux-timeline |
+| 数据展示 | nux-stat-card / nux-tag / nux-avatar / nux-progress / nux-galaxy / nux-calendar / nux-checkin / nux-result-view / nux-selection-bar / nux-pagination / nux-load-more / nux-qr-code / nux-poster / nux-conversation-list / nux-icon / nux-table / nux-table-column / nux-descriptions / nux-timeline |
 | 表单控件 | nux-form-group / nux-button / nux-input / nux-textarea / nux-select / nux-switch / nux-checkbox / nux-input-number / nux-search-box / nux-segmented / nux-chip-group / nux-accordion / nux-tab-group |
 | 交互增强 | nux-file-upload / nux-swipe-actions / nux-theme-toggle / nux-camera-recognize / nux-voice-input / nux-voice-realtime / nux-voice-media / nux-copy-button |
 | AI 能力 | nux-ai-badge / nux-ai-chat / nux-ai-indicator / nux-ai-notice / nux-ai-widgets / nux-clarify-card / nux-interrupt-card / nux-subagent-track / nux-suggestion / nux-tool-call / nux-citations / nux-confidence / nux-diff-review / nux-plan-card / nux-run-telemetry |
@@ -322,6 +322,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-interrupt-card | NuxInterruptCard | core | title, body, payload, actions, allowEdit, inputPlaceholder, resolved, disabled | action |
 | nux-layout-sidebar | NuxLayoutSidebar | core | sidebarWidth, collapsedWidth, headerHeight, appName, appIcon, themeClass, menuItems, menuGroups, currentPath, collapsible, mobileMode, bottomNavLimit, bottomNavItems, headerless, namespace, menuOpen | navigate, toggle-collapsed, update:menuOpen |
 | nux-layout-topnav | NuxLayoutTopNav | core | headerHeight, appName, appIcon, themeClass, navItems, currentPath | navigate |
+| nux-load-more | NuxLoadMore | core | hasMore, loading, label, loadingLabel, doneLabel, disabled, auto, rootMargin | load |
 | nux-loading | NuxLoading | core | text, size, inline | — |
 | nux-login-page | NuxLoginPage | platform | appName, appIcon, appLogo, slogan, description, features, stats, themeColor, showRegister, showPhoneLogin, phoneLogin, showEmailField, requireEmail, showInviteCode, inviteCodeMode, showSmsLogin, showRememberMe, remember, showForgot, sdk, showTerms, termsText, termsUrl, privacyUrl, thirdPartyLogin, authMode, minPasswordLength, loading, smsLoading, smsSentAt, error, useCustomRegister, defaultMode, variant, ageGate, minorAge, captchaEnabled, captchaBase, autoLogin | login, register, registered, sms-login, send-sms, third-party-login, success |
 | nux-menu-about | NuxMenuAbout | platform | label | — |
@@ -337,6 +338,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-poster | NuxPoster | core | blueprint, maxWidth, downloadable | — |
 | nux-progress | NuxProgress | core | value, type, size, strokeWidth, label, showPercent, status | — |
 | nux-prompts | NuxPrompts | core | items, title, columns, loading | pick |
+| nux-qr-code | NuxQrCode | core | text, size, level, dark, light, label, alt | — |
 | nux-result-view | NuxResultView | core | struct, editable, readonly, instruct, busy | edit, instruct |
 | nux-reveal-strip | NuxRevealStrip | core | variant, icon, title, desc, ctaText, ctaLoading, dismissible, dismissKey, dismissTtl | cta, dismiss |
 | nux-run-telemetry | NuxRunTelemetry | core | runs, messages, title, collapsible | — |
@@ -369,7 +371,7 @@ Events: login(emit {username,password,rememberMe})/register(emit {username,passw
 | nux-voice-media | NuxVoiceMedia | core | — | — |
 | nux-voice-realtime | NuxVoiceRealtime | core | — | — |
 
-注册表 94 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
+注册表 96 个，与 NexusComponents.list() 同步。kind 分类真源 contract/component-kinds.json（business-data 禁入聚合包）。
 
 <!-- nux:generated:components END -->
 
@@ -583,6 +585,8 @@ if (reason !== null) { /* 确认提交（含空字符串，required:false 时可
 | nux-chip-group | `<nux-chip-group v-model="sel" :options="[{label,value}]" :multiple="true" :removable="true" @remove="fn"></nux-chip-group>`。**v2.97.0**：`maxVisible:N` 折叠（超出裁渲染+「还有 N 个」开关，N=全部被折叠项数含已选）；option 支持 `stat` 副文案徽标；`variant="action"` 动作钮形态（去 aria-pressed/选中态，change 恒发被点值不回弹——financialKG 关注/建议 chips 判例） |
 | nux-tag | `<nux-tag type="success|warning|danger|info|primary" size="sm|md" :plain="true">文案</nux-tag>`（状态标签，plain 描边款；type 缺省为中性灰） |
 | nux-progress | `<nux-progress :value="66" label="标题"></nux-progress>` 或 `<nux-progress type="circle" :value="66" status="success"></nux-progress>` |
+| nux-qr-code | `<nux-qr-code text="https://example.com/s/abc" :size="160" level="M" label="分享二维码"></nux-qr-code>`（`vendor/qrcode.min.js` 首次按需加载；库缺席时降级为文案占位，不抛错） |
+| nux-load-more | `<nux-load-more :has-more="hasMore" :loading="loading" done-label="没有更多了" @load="loadNext"></nux-load-more>`（`auto` 开启后滚到底自动触发，按钮仍可点；连续触发有 latch 防重复） |
 | nux-galaxy | `<nux-galaxy :total="30" :completed="12" :streak="12" color="#65a30d" icon="🚭"></nux-galaxy>`，或命令式 `NuxGalaxy.render(el, { total: 30, completed: 12, streak: 12 })`（原生视图挂载） |
 | nux-loading | `<nux-loading text="加载中" size="md" :inline="true"></nux-loading>` |
 | nux-accordion | `<nux-accordion v-model="idx" :items="[{title,content}]"><template #item-0="{item}">自定义</template></nux-accordion>`（单开） |

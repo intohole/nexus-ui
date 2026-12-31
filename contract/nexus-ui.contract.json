@@ -1,6 +1,6 @@
 {
  "version": "2.138.0",
- "registryCount": 94,
+ "registryCount": 96,
  "components": [
   {
    "tag": "nux-about-page",
@@ -1023,6 +1023,27 @@
    "hasTemplate": true
   },
   {
+   "tag": "nux-load-more",
+   "global": "NuxLoadMore",
+   "file": "js/components/nux-load-more.js",
+   "kind": "core",
+   "props": {
+    "hasMore": "Boolean",
+    "loading": "Boolean",
+    "label": "String",
+    "loadingLabel": "String",
+    "doneLabel": "String",
+    "disabled": "Boolean",
+    "auto": "Boolean",
+    "rootMargin": "String"
+   },
+   "emits": [
+    "load"
+   ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
    "tag": "nux-loading",
    "global": "NuxLoading",
    "file": "js/components/nux-loading.js",
@@ -1322,6 +1343,24 @@
    "emits": [
     "pick"
    ],
+   "statics": [],
+   "hasTemplate": true
+  },
+  {
+   "tag": "nux-qr-code",
+   "global": "NuxQrCode",
+   "file": "js/components/nux-qr-code.js",
+   "kind": "core",
+   "props": {
+    "text": "String",
+    "size": "Number",
+    "level": "String",
+    "dark": "String",
+    "light": "String",
+    "label": "String",
+    "alt": "String"
+   },
+   "emits": [],
    "statics": [],
    "hasTemplate": true
   },

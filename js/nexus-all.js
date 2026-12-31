@@ -6863,6 +6863,7 @@
         'nux-input': 'NuxInput',
         'nux-layout-sidebar': 'NuxLayoutSidebar',
         'nux-layout-topnav': 'NuxLayoutTopNav',
+        'nux-load-more': 'NuxLoadMore',
         'nux-loading': 'NuxLoading',
         'nux-login-page': 'NuxLoginPage',
         'nux-menu-about': 'NuxMenuAbout',
@@ -6878,6 +6879,7 @@
         'nux-poster': 'NuxPoster',
         'nux-progress': 'NuxProgress',
         'nux-prompts': 'NuxPrompts',
+        'nux-qr-code': 'NuxQrCode',
         'nux-result-view': 'NuxResultView',
         'nux-reveal-strip': 'NuxRevealStrip',
         'nux-run-telemetry': 'NuxRunTelemetry',
@@ -12222,6 +12224,184 @@ try {
   window.NuxChart = NuxChart
   window.NexusChart = NexusChart
 })()
+
+;
+/* ===== components/nux-qr-code.js ===== */
+(function () {
+    'use strict';
+
+    const VENDOR_PATH = 'vendor/qrcode.min.js';
+    const STYLE_ID = 'nux-qr-code-style';
+    const STYLE = '.nux-qr-code{display:inline-flex;align-items:center;justify-content:center;background:var(--nx-bg-elevated,#fff);border-radius:var(--nx-radius-md,8px);overflow:hidden}.nux-qr-code canvas,.nux-qr-code img{display:block;width:100%!important;height:100%!important}.nux-qr-code-fallback{display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:12px;color:var(--nx-text-secondary,#64748b);background:var(--nx-bg-muted,#f1f5f9)}';
+
+    if (window.NexusUtils && typeof window.NexusUtils.injectStyle === 'function') {
+        window.NexusUtils.injectStyle(STYLE_ID, STYLE);
+    }
+
+    let pending = null;
+
+    function vendorBase() {
+        const scripts = (typeof document !== 'undefined' && document.scripts) || [];
+        for (let i = 0; i < scripts.length; i++) {
+            const src = scripts[i].src || (scripts[i].getAttribute && scripts[i].getAttribute('src')) || '';
+            const match = src.match(/^(.*)\/js\/nexus-(?:all|qr-code)\.js(?:[?#].*)?$/);
+            if (match) return match[1] + '/';
+        }
+        return '';
+    }
+
+    function ensureLib() {
+        if (window.QRCode) return Promise.resolve(window.QRCode);
+        if (pending) return pending;
+        const base = vendorBase();
+        if (!base || !window.NexusUtils || typeof window.NexusUtils.loadScript !== 'function') {
+            return Promise.resolve(null);
+        }
+        pending = window.NexusUtils.loadScript(base + VENDOR_PATH)
+            .then(function () { return window.QRCode || null; })
+            .catch(function () { return null; })
+            .then(function (lib) { pending = null; return lib; });
+        return pending;
+    }
+
+    const NuxQrCode = {
+        name: 'NuxQrCode',
+        props: {
+            text: { type: String, default: '' },
+            size: { type: Number, default: 160 },
+            level: { type: String, default: 'M' },
+            dark: { type: String, default: '#0f172a' },
+            light: { type: String, default: '#ffffff' },
+            label: { type: String, default: '' },
+            alt: { type: String, default: '' }
+        },
+        setup(props) {
+            const { ref, watch, onMounted, onBeforeUnmount } = Vue;
+            const qrEl = ref(null);
+            const failed = ref(false);
+
+            function clear() {
+                if (qrEl.value) qrEl.value.innerHTML = '';
+            }
+
+            function draw(lib) {
+                clear();
+                failed.value = false;
+                const text = String(props.text || '').trim();
+                if (!text) return;
+                if (!lib) { failed.value = true; return; }
+                try {
+                    const levels = lib.CorrectLevel || {};
+                    new lib(qrEl.value, {
+                        text: text,
+                        width: props.size,
+                        height: props.size,
+                        colorDark: props.dark,
+                        colorLight: props.light,
+                        correctLevel: levels[props.level] || levels.M
+                    });
+                } catch (e) {
+                    failed.value = true;
+                }
+            }
+
+            function render() {
+                const text = String(props.text || '').trim();
+                if (!text) { failed.value = false; clear(); return; }
+                if (window.QRCode) { draw(window.QRCode); return; }
+                ensureLib().then(function (lib) { if (lib) draw(lib); });
+            }
+
+            onMounted(render);
+            onBeforeUnmount(clear);
+            watch(function () { return [props.text, props.size, props.level, props.dark, props.light]; }, render);
+
+            return { qrEl: qrEl, failed: failed, render: render };
+        },
+        template: `
+            <div class="nux-qr-code" :style="{ width: size + 'px', height: size + 'px' }">
+                <div ref="qrEl" role="img" :aria-label="label || alt || '二维码'" :style="{ width: size + 'px', height: size + 'px' }"></div>
+                <div v-if="failed" class="nux-qr-code-fallback" :style="{ width: size + 'px', height: size + 'px' }">{{ label || alt || '二维码' }}</div>
+            </div>
+        `
+    };
+
+    window.NuxQrCode = NuxQrCode;
+})();
+
+;
+/* ===== components/nux-load-more.js ===== */
+(function () {
+    'use strict';
+
+    const STYLE_ID = 'nux-load-more-style';
+    const STYLE = '.nux-load-more{display:flex;align-items:center;justify-content:center;padding:12px 0}.nux-load-more-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 18px;border:1px solid var(--nx-border,#e2e8f0);border-radius:var(--nx-radius-md,8px);background:var(--nx-bg-elevated,#fff);color:var(--nx-text-primary,#0f172a);font-size:13px;cursor:pointer}.nux-load-more-btn:hover:not(:disabled){border-color:var(--nx-accent,#0f766e);color:var(--nx-accent,#0f766e)}.nux-load-more-btn:disabled{cursor:default;opacity:.65}.nux-load-more-btn:focus-visible{outline:2px solid var(--nx-accent,#0f766e);outline-offset:2px}.nux-load-more-spinner{width:12px;height:12px;border:2px solid var(--nx-border,#e2e8f0);border-top-color:var(--nx-accent,#0f766e);border-radius:50%;animation:nux-lm-spin .8s linear infinite}.nux-load-more-done{font-size:12px;color:var(--nx-text-secondary,#64748b)}@keyframes nux-lm-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.nux-load-more-spinner{animation:none}}';
+
+    if (window.NexusUtils && typeof window.NexusUtils.injectStyle === 'function') {
+        window.NexusUtils.injectStyle(STYLE_ID, STYLE);
+    }
+
+    const NuxLoadMore = {
+        name: 'NuxLoadMore',
+        props: {
+            hasMore: { type: Boolean, default: true },
+            loading: { type: Boolean, default: false },
+            label: { type: String, default: '加载更多' },
+            loadingLabel: { type: String, default: '加载中…' },
+            doneLabel: { type: String, default: '' },
+            disabled: { type: Boolean, default: false },
+            auto: { type: Boolean, default: false },
+            rootMargin: { type: String, default: '120px' }
+        },
+        emits: ['load'],
+        setup(props, ctx) {
+            const { ref, watch, onMounted, onBeforeUnmount } = Vue;
+            const sentinel = ref(null);
+            let observer = null;
+            let awaiting = false;
+
+            function trigger() {
+                if (!props.hasMore || props.loading || props.disabled || awaiting) return;
+                awaiting = true;
+                ctx.emit('load');
+            }
+
+            function disconnect() {
+                if (observer) { observer.disconnect(); observer = null; }
+            }
+
+            function connect() {
+                disconnect();
+                if (!props.auto || typeof IntersectionObserver === 'undefined' || !sentinel.value) return;
+                observer = new IntersectionObserver(function (entries) {
+                    if (entries.some(function (entry) { return entry.isIntersecting; })) trigger();
+                }, { rootMargin: props.rootMargin });
+                observer.observe(sentinel.value);
+            }
+
+            onMounted(connect);
+            onBeforeUnmount(disconnect);
+            watch(function () { return props.auto; }, connect);
+            watch(function () { return props.hasMore; }, function (value) { if (!value) awaiting = false; });
+            watch(function () { return props.loading; }, function (value) { awaiting = value; });
+
+            return { sentinel: sentinel, trigger: trigger };
+        },
+        template: `
+            <div class="nux-load-more" :class="{ 'is-done': !hasMore }">
+                <button v-if="hasMore" ref="sentinel" type="button" class="nux-load-more-btn"
+                    :disabled="loading || disabled" :aria-busy="loading ? 'true' : 'false'"
+                    @click="trigger">
+                    <span v-if="loading" class="nux-load-more-spinner" aria-hidden="true"></span>
+                    {{ loading ? loadingLabel : label }}
+                </button>
+                <span v-else-if="doneLabel" class="nux-load-more-done">{{ doneLabel }}</span>
+            </div>
+        `
+    };
+
+    window.NuxLoadMore = NuxLoadMore;
+})();
 
 ;
 /* ===== components/nux-env-editor.js ===== */

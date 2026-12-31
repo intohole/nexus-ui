@@ -25,9 +25,6 @@
    "hard": {
     "nexus-utils.js": [
      "NexusUtils"
-    ],
-    "nexus-mobile.js": [
-     "NexusMobile"
     ]
    },
    "soft": [
@@ -44,6 +41,7 @@
     "nexus-ai-chat-core.js",
     "nexus-chat.js",
     "nexus-markdown.js",
+    "nexus-mobile.js",
     "nexus-tts.js"
    ]
   },
@@ -174,6 +172,12 @@
     "nexus-utils.js"
    ]
   },
+  "components/nux-load-more.js": {
+   "hard": {},
+   "soft": [
+    "nexus-utils.js"
+   ]
+  },
   "components/nux-login-page-helpers.js": {
    "hard": {
     "nexus-validators.js": [
@@ -187,11 +191,11 @@
   },
   "components/nux-login-page-starter.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "nexus-components.js": [
      "NexusComponents"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ],
     "user-center-sdk.js": [
      "UserCenterSDK"
@@ -243,11 +247,11 @@
   },
   "components/nux-notification-bell.js": {
    "hard": {
-    "nexus-utils.js": [
-     "NexusUtils"
-    ],
     "nexus-api-bundle.js": [
      "NexusApi"
+    ],
+    "nexus-utils.js": [
+     "NexusUtils"
     ]
    },
    "soft": [
@@ -275,11 +279,11 @@
   },
   "components/nux-notification-panel.js": {
    "hard": {
-    "components/nux-notification-digest.js": [
-     "NuxNotificationDigest"
-    ],
     "nexus-utils.js": [
      "NexusUtils"
+    ],
+    "components/nux-notification-digest.js": [
+     "NuxNotificationDigest"
     ],
     "nexus-api-bundle.js": [
      "NexusApi"
@@ -299,6 +303,12 @@
    "soft": []
   },
   "components/nux-poster.js": {
+   "hard": {},
+   "soft": [
+    "nexus-utils.js"
+   ]
+  },
+  "components/nux-qr-code.js": {
    "hard": {},
    "soft": [
     "nexus-utils.js"
@@ -426,11 +436,11 @@
   },
   "nexus-ai-chat-core.js": {
    "hard": {
-    "nexus-streamdown.js": [
-     "NexusStreamdown"
-    ],
     "nexus-tts.js": [
      "NexusTts"
+    ],
+    "nexus-streamdown.js": [
+     "NexusStreamdown"
     ]
    },
    "soft": [
@@ -556,6 +566,7 @@
     "components/nux-interrupt-card.js",
     "components/nux-layout-sidebar.js",
     "components/nux-layout-topnav.js",
+    "components/nux-load-more.js",
     "components/nux-loading.js",
     "components/nux-login-page-helpers.js",
     "components/nux-login-page-template.js",
@@ -573,6 +584,7 @@
     "components/nux-poster.js",
     "components/nux-progress.js",
     "components/nux-prompts.js",
+    "components/nux-qr-code.js",
     "components/nux-result-view.js",
     "components/nux-reveal-strip.js",
     "components/nux-run-telemetry.js",

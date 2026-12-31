@@ -100,6 +100,8 @@ FILES: list[str] = [
     "components/nux-app-switcher.js",
     # 通用图表薄封装（core，echarts 为 peer 依赖，运行期挂在 window.echarts）
     "components/nux-chart.js",
+    "components/nux-qr-code.js",
+    "components/nux-load-more.js",
     "components/nux-env-editor.js",
 ]
 

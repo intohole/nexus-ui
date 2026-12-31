@@ -1544,7 +1544,7 @@ widgets: [
                   ] } },
               { id: 'w-chart', type: 'chart', title: '本周写作字数',
                 data: { chart: 'bar', categories: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
-                  series: [{ name: '字数', data: [820, 1240, 960, 1580, 2100, 1750, 2320] }] } },
+                  series: [{ name: '字数', type: 'bar', data: [820, 1240, 960, 1580, 2100, 1750, 2320] }] } },
               { id: 'w-confirm', type: 'confirm', title: '危险操作',
                 data: { message: '确认删除《星轨旅记》第三章草稿？', detail: '删除后 7 天内可在回收站恢复',
                   items: ['字数：4,218', '最后编辑：10 分钟前'], warning: '此操作会通知所有协作成员', confirm_text: '确认删除' } }
